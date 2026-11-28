@@ -265,7 +265,10 @@ void writeConf(Config conf)
     if (stream)
     {
         fprintf(stream, "version=%s\n", VERSION);
-        fprintf(stream, "charBullet=%c\n", conf.charBullet);
+        if (conf.charBullet == '\0')
+            fprintf(stream, "charBullet=\n");
+        else
+            fprintf(stream, "charBullet=%c\n", conf.charBullet);
         fprintf(stream, "colAccent=%s\n", conf.colAccent);
         fprintf(stream, "colBullet=%s\n", conf.colBullet);
         fprintf(stream, "colPctHigh=%s\n", conf.colPctHigh);

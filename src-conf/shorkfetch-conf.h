@@ -28,41 +28,41 @@ extern int NO_FIELDS;
 
 
 #if defined(__x86_64__) || defined(__i386__)
-void abdMenu(void);
+void abdMenu(MenuItem);
 #endif
 
 int addField(void);
 
 #if defined(__aarch64__) || defined(__arm__)
-void armRevMenu(void);
+void armRevMenu(MenuItem);
 #endif
 
-void asciiArtMenu(void);
-void bulletCharMenu(void);
-void colAccMenu(void);
-void colBulMenu(void);
+void asciiArtMenu(MenuItem);
+void bulletCharMenu(MenuItem);
+void colAccMenu(MenuItem);
+void colBulMenu(MenuItem);
 void colMenu(char*, char*, char*);
-void colPclMenu(void);
-void colPcmMenu(void);
-void colPchMenu(void);
-void colSepMenu(void);
-void compViewMenu(void);
-void escCodesMenu(void);
+void colPclMenu(MenuItem);
+void colPcmMenu(MenuItem);
+void colPchMenu(MenuItem);
+void colSepMenu(MenuItem);
+void compViewMenu(MenuItem);
+void escCodesMenu(MenuItem);
 int fieldActionsMenu(char*, const int);
-void fieldsMenu(void);
+void fieldsMenu(MenuItem);
 
 #if defined(__x86_64__) || defined(__i386__)
-void ihaMenu(void);
+void ihaMenu(MenuItem);
 #endif
 
-void ipMenu(void);
+void ipMenu(MenuItem);
 int mainMenu(void);
-void maxUnitMenu(void);
+void maxUnitMenu(MenuItem);
 int modifyField(MenuItem, const int);
-void osArchMenu(void);
+void osArchMenu(MenuItem);
 int populateFieldsMenu(MenuItem*, const int);
 void saveFields(void);
 void toggleOptionMenu(char*, char*, int*, int);
-void viewModeMenu(void);
+void viewModeMenu(MenuItem);
 
 #endif

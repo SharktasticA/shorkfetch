@@ -51,8 +51,9 @@ int NO_FIELDS = 0;
 
 
 #if defined(__x86_64__) || defined(__i386__)
-void abdMenu(void)
+void abdMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("AMD Bulldozer support",
         "Controls whether AMD Bulldozer family-specific core counting is"
             "used, which replaces the core/thread count with a "
@@ -149,29 +150,39 @@ int addField(void)
 }
 
 #if defined(__aarch64__) || defined(__arm__)
-void armRevMenu(void)
+void armRevMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("ARM revision number",
         "Controls whether the ARM revision number is shown",
         &CONFIG.showRev, 0);
 }
 #endif
 
-void asciiArtMenu(void)
+void asciiArtMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("ASCII art",
         "Controls whether the ASCII art to the left of SHORKFETCH's output "
         "is displayed",
         &CONFIG.showArt, 0);
 }
 
-void bulletCharMenu(void)
+void bulletCharMenu(MenuItem context)
 {
+    (void)context;
+
+    char bullet[10] = {0};
+    if (CONFIG.charBullet == '\0')
+        snprintf(bullet, 10, "(none)");
+    else
+        snprintf(bullet, 10, "%c", CONFIG.charBullet);
+
     char msg[150] = {0};
     snprintf(msg, 150, "Please type a single-byte character to use for "
         "bullet points when in bulleted list mode and for sublists. "
-        "Current character: '%c'", CONFIG.charBullet);
-    int c = printCharInputScreen("Bullet character", msg);
+        "Current character: '%s'", bullet);
+    int c = printCharInputScreen("Bullet character", msg, 1);
 
     if (c != -1)
     {
@@ -180,15 +191,17 @@ void bulletCharMenu(void)
     }
 }
 
-void colAccMenu(void)
+void colAccMenu(MenuItem context)
 {
+    (void)context;
     colMenu("Colour for accents",
         "Sets the general accent colour used for ASCII art and field names",
         CONFIG.colAccent);
 }
 
-void colBulMenu(void)
+void colBulMenu(MenuItem context)
 {
+    (void)context;
     colMenu("Colour for bullets",
         "Sets the bullet character colour when in bulleted list mode and "
             "for sublists",
@@ -332,35 +345,40 @@ void colMenu(char *title, char *desc, char *val)
     }
 }
 
-void colPclMenu(void)
+void colPclMenu(MenuItem context)
 {
+    (void)context;
     colMenu("Colour for low \%",
         "Sets the colour for a percentage when it is lower than 50\%",
         CONFIG.colPctLow);
 }
 
-void colPcmMenu(void)
+void colPcmMenu(MenuItem context)
 {
+    (void)context;
     colMenu("Colour for medium \%",
         "Sets the colour for a percentage when it is between 50% and 79\%",
         CONFIG.colPctMed);
 }
 
-void colPchMenu(void)
+void colPchMenu(MenuItem context)
 {
+    (void)context;
     colMenu("Colour for high \%",
         "Sets the colour for a percentage when it is 80% or higher",
         CONFIG.colPctHigh);
 }
 
-void colSepMenu(void)
+void colSepMenu(MenuItem context)
 {
+    (void)context;
     colMenu("Colour for separators", "Sets the colour for all separators",
         CONFIG.colSep);
 }
 
-void compViewMenu(void)
+void compViewMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("Compact view",
         "Compact mode limits field names to just 3 letters, uses "
         "appropriate shorthands and contractions, and removes any "
@@ -469,8 +487,10 @@ int fieldActionsMenu(char *name, const int ind)
     return returnInd;
 }
 
-void fieldsMenu(void)
+void fieldsMenu(MenuItem context)
 {
+    (void)context;
+
     MenuItem menu[MAX_FIELDS];
     int menuSize = 0;
 
@@ -570,8 +590,9 @@ void fieldsMenu(void)
     }
 }
 
-void escCodesMenu(void)
+void escCodesMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("Escape codes",
         "Controls whether SHORKFETCH is allowed to use ANSI escape codes "
         "in its output. Disabling them can increase compatibility with "
@@ -582,8 +603,9 @@ void escCodesMenu(void)
 }
 
 #if defined(__x86_64__) || defined(__i386__)
-void ihaMenu(void)
+void ihaMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("Intel Hybrid Architecture support",
         "Controls whether Intel Hybrid Architecture-specific core "
             "counting is used, which distinguishes low-power efficient "
@@ -595,8 +617,9 @@ void ihaMenu(void)
 }
 #endif
 
-void ipMenu(void)
+void ipMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("IP addresses",
         "Controls whether fields with IP addresses are shown. If you turn "
             "this option off, it will override any IP address-related "
@@ -689,7 +712,7 @@ int mainMenu(void)
                 break;
 
             case ENTER:
-                menu[cursorY - 1].action();
+                menu[cursorY - 1].action(menu[cursorY - 1]);
                 break;
 
             case QUIT:
@@ -706,8 +729,10 @@ int mainMenu(void)
     return 0;
 }
 
-void maxUnitMenu(void)
+void maxUnitMenu(MenuItem context)
 {
+    (void)context;
+
     MenuItem menu[] = {
         { "b", "Bytes", NULL, NULL, 1, 0 },
         { "k", "Kibibytes", NULL, NULL, 1, 0 },
@@ -880,8 +905,9 @@ int modifyField(MenuItem action, const int ind)
     return returnInd;
 }
 
-void osArchMenu(void)
+void osArchMenu(MenuItem context)
 {
+    (void)context;
     toggleOptionMenu("OS architecture",
         "Controls whether the operating system's compiled architecture is "
             "shown at the end of the OS field's value. This can differ to "
@@ -1035,8 +1061,10 @@ void toggleOptionMenu(char *title, char *desc, int *val, int invert)
     }
 }
 
-void viewModeMenu(void)
+void viewModeMenu(MenuItem context)
 {
+    (void)context;
+
     MenuItem menu[] = {
         { "bul", "Bulleted list", NULL, NULL, 1, 0 },
         { "nrm", "Normal (field names)", NULL, NULL, 1, 0 }

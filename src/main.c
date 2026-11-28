@@ -454,6 +454,9 @@ int main(int argc, char *argv[])
             break;
 
         case 'b':
+            if (!optarg && optind < argc && argv[optind][0] == '\0')
+                optarg = argv[optind++];
+
             if (!optarg)
             {
                 printf("\"%c\"\n", CONFIG.charBullet);
@@ -462,7 +465,7 @@ int main(int argc, char *argv[])
             if (strlen(optarg) > 1)
             {
                 printf("ERROR: custom bullet point character can only "
-                    "be a single character\n");
+                    "be a single character or \"\" for no character\n");
                 return 1;
             }
             CONFIG.charBullet = optarg[0];
