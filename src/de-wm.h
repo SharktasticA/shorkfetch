@@ -51,6 +51,7 @@ static const WM WINDOW_MANAGERS[] = {
     { "blackbox",       "Blackbox",         1 },
     { "bspwm",          "bspwm",            1 },
     { "cwm",            "cwm",              1 },
+    { "driftwm",        "driftwm",          1 },
     { "dwl",            "dwl",              1 },
     { "dwm",            "dwm",              1 },
     { "enlightenment",  "Enlightenment",    1 },
