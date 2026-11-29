@@ -160,6 +160,7 @@ static const char *DELETIONS[] =
     " Graphics Adapter",
     " LTD.",
     " Ltd.",
+    " LTD",
     " Ltd",
     " Mobile Technology",               // For AMD Turion 64 Mobile
     " processor",
