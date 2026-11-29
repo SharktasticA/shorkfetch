@@ -62,6 +62,7 @@ int modifyField(MenuItem, const int);
 void osArchMenu(MenuItem);
 int populateFieldsMenu(MenuItem*, const int);
 void saveFields(void);
+void sepCharMenu(MenuItem);
 void toggleOptionMenu(char*, char*, int*, int);
 void viewModeMenu(MenuItem);
 

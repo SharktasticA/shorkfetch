@@ -98,10 +98,11 @@ Below are some optional parameters you can include when running `make` or `make 
 * `-m`, `--med-col`: Specifies a custom medium percentage colour; no assignment returns the current colour and exits
 * `-o`, `--mode`: Selects which view mode to use: [n]ormal (default), [b]ullet list; no assignment returns the current mode and exits
 * `--os-arch=0|1`: Disable/enable OS architecture at the end of OS field's value; no assignment returns the current setting and exits
-* `-r`, `--reset`: Resets to default, deletes configuration file and exits
+* `--reset`: Resets to default, deletes configuration file and exits
 * `--rev=0|1`: Disable/enable showing ARM revision numbers; no assignment returns the current setting and exits
     * Only available for ARM
-* `-s`, `--save`: Saves chosen options to a configuration file
+* `--save`: Saves chosen options to a configuration file
+* `-s`, `--sep`: Specifies a custom single-byte character to use for separators; empty assignment makes blank lines instead; no assignment returns the current character and exits
 * `-S`, `--sep-col`: Specifies a custom separator colour; no assignment returns the current colour and exits
 * `-v`, `--version`: Displays version number and exits
 
@@ -135,17 +136,17 @@ Below are possible field names you can use with the `--fields` argument. You ent
 | `krn` | Kernel | 1 | ✓ |
 | `upt` | Uptime | 1 | ✓ |
 | `pkgs` | Packages (dpkg, emerge, pacman, pkgtool, rpm, nix, flat & snap) | 1 | ✓ |
-| `loc` | Locale(s) | 1 | ✓|
-| `scn` | Screen(s) | 1-∞ | ✓ |
+| `loc` | Locales | 1 | ✓|
+| `scn` | Screens | 1-∞ | ✓ |
 | `de` | Desktop environment | 1 | ✓ |
 | `wm` | Window manager and/or Wayland compositor | 1 | ✓ |
 | `trm` | Terminal emulator/console size | 1 | ✓ |
 | `sh` | Shell | 1 | ✓ |
 | `cpu` | CPU | 1 | ✓ |
-| `gpu` | GPU(s) | 1-4 | ✓ |
+| `gpu` | GPUs | 1-4 | ✓ |
 | `ram` | Physical memory | 1 | ✓ |
 | `swap` | Swap memory | 1 | ✓ |
-| `dsk` | Disk size(s) | 1-10 | ✓ |
+| `dsk` | Disk sizes | 1-10 | ✓ |
 | `root` | Root partition size | 1 | ✓ |
 | `lip` | Local IP address | 1 | ✓ |
 | `xip` | External IP address | 1 | |

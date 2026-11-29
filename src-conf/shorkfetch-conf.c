@@ -27,6 +27,7 @@
 Config CONFIG = {
     VERSION,
     '*',
+    '-',
     "bright_cyan",
     "cyan",
     "red",
@@ -501,9 +502,9 @@ void fieldsMenu(MenuItem context)
     int cursorYPrev = 0;
     int fullRedraw = 1;
 
-    char msg[200] = "The fields SHORKFETCH should try to display. You can "
-        "select a field to move it, insert around it, replace it, or "
-        "remove it. You may specify a total of 50 fields.";
+    char msg[200] = "The fields you want to see. You can select a field to "
+        "move it, insert around it, replace it, or remove it. You may "
+        "specify a total of 50 fields.";
 
     while (running)
     {
@@ -642,6 +643,7 @@ int mainMenu(void)
         { "com", "Compact view", "", compViewMenu, 1, 0 },
         { "art", "ASCII art", "", asciiArtMenu, 1, 0 },
         { "bul", "Bullet character", "", bulletCharMenu, 1, 0 },
+        { "spB", "Separator character", "", sepCharMenu, 1, 0 },
         { "esc", "Escape codes", "", escCodesMenu, 1, 0 },
         { "ipa", "IP addresses", "", ipMenu, 1, 0 },
         { "osa", "OS architecture", "", osArchMenu, 1, 0 },
@@ -660,7 +662,7 @@ int mainMenu(void)
         { "pcl", "Colour for low \%", "", colPclMenu, 1, 0 },
         { "pcm", "Colour for medium \%", "", colPcmMenu, 1, 0 },
         { "pch", "Colour for high \%", "", colPchMenu, 1, 0 },
-        { "sep", "Colour for separators", "", colSepMenu, 1, 0 },
+        { "spC", "Colour for separators", "", colSepMenu, 1, 0 },
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);
 
@@ -970,6 +972,28 @@ void saveFields(void)
 
     snprintf(CONFIG.fields, sizeof(CONFIG.fields), "%s", buffer);
     writeConf(CONFIG);
+}
+
+void sepCharMenu(MenuItem context)
+{
+    (void)context;
+
+    char bullet[10] = {0};
+    if (CONFIG.charSep == '\0')
+        snprintf(bullet, 10, "(none)");
+    else
+        snprintf(bullet, 10, "%c", CONFIG.charSep);
+
+    char msg[150] = {0};
+    snprintf(msg, 150, "Please type a single-byte character to use for "
+        "separators. Current character: '%s'", bullet);
+    int c = printCharInputScreen("Separator character", msg, 1);
+
+    if (c != -1)
+    {
+        CONFIG.charSep = (char)c;
+        writeConf(CONFIG);
+    }
 }
 
 /**

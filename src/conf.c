@@ -104,6 +104,8 @@ void readConf(Config *conf)
                 snprintf(conf->ver, CONF_VER_LEN, "%s", value);
             else if (strcmp(key, "charBullet") == 0)
                 conf->charBullet = value[0];
+            else if (strcmp(key, "charSep") == 0)
+                conf->charSep = value[0];
             else if (strcmp(key, "colAccent") == 0)
                 snprintf(conf->colAccent, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "colBullet") == 0)
@@ -269,6 +271,10 @@ void writeConf(Config conf)
             fprintf(stream, "charBullet=\n");
         else
             fprintf(stream, "charBullet=%c\n", conf.charBullet);
+        if (conf.charSep == '\0')
+            fprintf(stream, "charSep=\n");
+        else
+            fprintf(stream, "charSep=%c\n", conf.charSep);
         fprintf(stream, "colAccent=%s\n", conf.colAccent);
         fprintf(stream, "colBullet=%s\n", conf.colBullet);
         fprintf(stream, "colPctHigh=%s\n", conf.colPctHigh);

@@ -56,10 +56,12 @@ enum {
     OPT_IHA,
     OPT_IP,
     OPT_OS_ARCH,
-    OPT_REV
+    OPT_RESET,
+    OPT_REV,
+    OPT_SAVE
 };
 
-static const char *shortOpts = "ha::B::b::l::m::H::S::cCf::o::u::rsv";
+static const char *shortOpts = "ha::B::b::l::m::H::S::cCf::o::u::s::v";
 
 static const struct option longOpts[] = {
     { "help",       no_argument,        0,  'h' },
@@ -74,6 +76,7 @@ static const struct option longOpts[] = {
     { "med-col",    optional_argument,  0,  'm' },
     { "high-col",   optional_argument,  0,  'H' },
     { "sep-col",    optional_argument,  0,  'S' },
+    { "sep",        optional_argument,  0,  's' },
     { "compact",    no_argument,        0,  'c' },
     { "conf",       no_argument,        0,  'C' },
     { "esc",        optional_argument,  0,  OPT_ESC },
@@ -88,8 +91,8 @@ static const struct option longOpts[] = {
 #if defined(__aarch64__) || defined(__arm__)
     { "rev",        optional_argument,  0,  OPT_REV },
 #endif
-    { "reset",      no_argument,        0,  'r' },
-    { "save",       no_argument,        0,  's' },
+    { "reset",      no_argument,        0,  OPT_RESET },
+    { "save",       no_argument,        0,  OPT_SAVE },
     { "version",    no_argument,        0,  'v' },
     { 0, 0, 0, 0}
 };
@@ -298,7 +301,7 @@ void showHelp(void)
     free(osArch->str);
     free(osArch);
 
-    WORD_WRAPPED *reset = wordWrap("-r, --reset        Resets to default, "
+    WORD_WRAPPED *reset = wordWrap("    --reset        Resets to default, "
         "deletes configuration file and exits\n", TERM_SIZE.ws_col,
         "                   ", NULL, 0, 0);
     printf("%s", reset->str);
@@ -315,12 +318,21 @@ void showHelp(void)
     free(rev);
 #endif
 
-    WORD_WRAPPED *save = wordWrap("-s, --save         Saves chosen "
+    WORD_WRAPPED *save = wordWrap("    --save         Saves chosen "
         "options to a configuration file\n", TERM_SIZE.ws_col,
         "                   ", NULL, 0, 0);
     printf("%s", save->str);
     free(save->str);
     free(save);
+
+    WORD_WRAPPED *sep = wordWrap("-s, --sep          Specifies a custom "
+        "single-byte character to use for separators; empty assignment "
+        "makes blank lines instead; no assignment returns the current "
+        "character and exits\n", TERM_SIZE.ws_col, "                   ",
+        NULL, 0, 0);
+    printf("%s", sep->str);
+    free(sep->str);
+    free(sep);
 
     WORD_WRAPPED *sepCol = wordWrap("-S, --sep-col      Specifies a "
         "custom separator colour; no assignment returns the current colour "
@@ -417,6 +429,24 @@ int main(int argc, char *argv[])
             snprintf(CONFIG.colBullet, CONF_COL_LEN, "%s", optarg);
             break;
 
+        case 'b':
+            if (!optarg && optind < argc && argv[optind][0] == '\0')
+                optarg = argv[optind++];
+
+            if (!optarg)
+            {
+                printf("\"%c\"\n", CONFIG.charBullet);
+                return 0;
+            }
+            if (strlen(optarg) > 1)
+            {
+                printf("ERROR: custom bullet point character can only "
+                    "be a single character or \"\" for no character\n");
+                return 1;
+            }
+            CONFIG.charBullet = optarg[0];
+            break;
+
         case 'l':
             if (!optarg)
             {
@@ -453,22 +483,22 @@ int main(int argc, char *argv[])
             snprintf(CONFIG.colSep, CONF_COL_LEN, "%s", optarg);
             break;
 
-        case 'b':
+        case 's':
             if (!optarg && optind < argc && argv[optind][0] == '\0')
                 optarg = argv[optind++];
 
             if (!optarg)
             {
-                printf("\"%c\"\n", CONFIG.charBullet);
+                printf("\"%c\"\n", CONFIG.charSep);
                 return 0;
             }
             if (strlen(optarg) > 1)
             {
-                printf("ERROR: custom bullet point character can only "
-                    "be a single character or \"\" for no character\n");
+                printf("ERROR: custom separator character can only be a "
+                    "single character or \"\" for no character\n");
                 return 1;
             }
-            CONFIG.charBullet = optarg[0];
+            CONFIG.charSep = optarg[0];
             break;
 
         case 'c':
@@ -703,7 +733,7 @@ int main(int argc, char *argv[])
             break;
 #endif
 
-        case 'r':
+        case OPT_RESET:
         {
             int result = deleteConf();
             if (result)
@@ -714,7 +744,7 @@ int main(int argc, char *argv[])
             return 0;
         }
 
-        case 's':
+        case OPT_SAVE:
             saveConf = 1;
             break;
 
@@ -884,12 +914,24 @@ int main(int argc, char *argv[])
     char output[OUTPUT_LEN];
     int outputPos = 0;
 
-    // Print header
+    // Preprepared bullet icon
+    char icon[16] = {0};
+    if (CONFIG.charBullet != '\0')
+        snprintf(icon, 16, " %s%c%s ", colBullet, CONFIG.charBullet,
+            colReset);
+
+    // Prepare header
     char *username = getUsername();
     char *hostname = getHostname(u, uStatus);
     int headerWidth = 12;
     if (username[0] != '\0' && hostname[0] != '\0')
         headerWidth = strlen(username) + 1 + strlen(hostname);
+
+    // Preprepared separator
+    char separator[headerWidth + 1];
+    for (int i = 0; i < headerWidth; i++)
+        separator[i] = CONFIG.charSep;
+    separator[headerWidth] = '\0';
 
     // Some things are dependent on others, so we have to look them up
     // regardless
@@ -900,12 +942,6 @@ int main(int argc, char *argv[])
     char *gpuFromCPU = NULL;
     CPU_DATA *cpu = getCPU("/proc/cpuinfo", &gpuFromCPU);
     char *cpuStr = cpu ? interpretCPU(cpu, &gpuFromCPU) : NULL;
-
-    // Preprepared bullet icon to use if needed.
-    char icon[16] = {0};
-    if (CONFIG.charBullet != '\0')
-        snprintf(icon, 16, " %s%c%s ", colBullet, CONFIG.charBullet,
-            colReset);
 
     // Assemble output
     for (int i = 0; i < noFields; i++)
@@ -920,18 +956,13 @@ int main(int argc, char *argv[])
         {
             if (!CONFIG.showEsc) printShorkLine(0);
             outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, colSep);
-            for (int i = 0; i < headerWidth; i++)
-                outputPos += writeOutput(output + outputPos,
-                    OUTPUT_LEN - outputPos, "-");
-            outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, "%s\n", colReset);
+                OUTPUT_LEN - outputPos, "%s%s%s\n", colSep, separator,
+                colReset);
         }
         else if (strcmp(fieldsProcessed[i], "log") == 0)
         {
             if (username[0] != '\0' && hostname[0] != '\0')
             {
-                headerWidth = strlen(username) + 1 + strlen(hostname);
                 if (!CONFIG.showEsc) printShorkLine(0);
                 if (i == 0)
                 {

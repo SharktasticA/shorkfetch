@@ -37,8 +37,10 @@ typedef struct
 {
     // Version (default: current SHORKFETCH version)
     char ver[CONF_VER_LEN];
-    // Bullet point characater (default: '*')
+    // Bullet point character (default: '*')
     char charBullet;
+    // Separator character (default: '-')
+    char charSep;
     // Accent colour (default: "bright_cyan")
     char colAccent[CONF_COL_LEN];
     // Bullet point colour (default: "cyan")
@@ -94,17 +96,17 @@ static const FieldInfo POSSIBLE_FIELDS[] =
     { "krn",    "Kernel" },
     { "upt",    "Uptime" },
     { "pkgs",   "Packages" },
-    { "loc",    "Locale(s)" },
-    { "scn",    "Screen(s)" },
+    { "loc",    "Locales" },
+    { "scn",    "Screens" },
     { "de",     "Desktop environment" },
     { "wm",     "Window manager and/or Wayland compositor" },
     { "trm",    "Terminal emulator/console size" },
     { "sh",     "Shell" },
     { "cpu",    "CPU" },
-    { "gpu",    "GPU(s)" },
+    { "gpu",    "GPUs" },
     { "ram",    "Physical memory" },
     { "swap",   "Swap memory" },
-    { "dsk",    "Disk size(s)" },
+    { "dsk",    "Disk sizes" },
     { "root",   "Root partition size" },
     { "lip",    "Local IP address" },
     { "xip",    "External IP address" },
