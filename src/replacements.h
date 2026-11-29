@@ -122,7 +122,9 @@ static const int COMPACT_OS_REPLACES_LEN = sizeof(COMPACT_OS_REPLACES) /
 static const struct REPLACEMENT COMPANY_REPLACES[] = {
     { "ASUSTeK COMPUTER",           "ASUS",     0 },
     { "LENOVO",                     "Lenovo",   0 },
+    { "MEDIONPC",                   "Medion",   0 },
     { "Micro-Star International",   "MSI",      0 },
+    { "MICRO-STAR INTERNATIONAL",   "MSI",      0 },
     { "SAMSUNG ELECTRONICS",        "Samsung",  0 }
 };
 static const int COMPANY_REPLACES_LEN = sizeof(COMPANY_REPLACES) /
