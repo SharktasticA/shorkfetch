@@ -42,11 +42,11 @@
 #include "username.h"
 
 #include <stdarg.h>
+#include <string.h>
 
 
 
 #ifndef SHORK_DISKETTE
-
 #include <getopt.h>
 
 enum {
@@ -61,7 +61,7 @@ enum {
     OPT_SAVE
 };
 
-static const char *shortOpts = "ha::B::b::l::m::H::S::cCf::o::u::s::v";
+static const char *shortOpts = "ha::B::b::e::l::m::H::S::cCf::o::u::s::v";
 
 static const struct option longOpts[] = {
     { "help",       no_argument,        0,  'h' },
@@ -72,6 +72,7 @@ static const struct option longOpts[] = {
     { "art",        optional_argument,  0,  OPT_ART },
     { "bullet-col", optional_argument,  0,  'B' },
     { "bullet",     optional_argument,  0,  'b' },
+    { "expr",       optional_argument,  0,  'e' },
     { "low-col",    optional_argument,  0,  'l' },
     { "med-col",    optional_argument,  0,  'm' },
     { "high-col",   optional_argument,  0,  'H' },
@@ -96,7 +97,6 @@ static const struct option longOpts[] = {
     { "version",    no_argument,        0,  'v' },
     { 0, 0, 0, 0}
 };
-
 #endif
 
 
@@ -104,39 +104,28 @@ static const struct option longOpts[] = {
 /**
  * Prints a single line of the SHORK ASCII art. It is intended to be used
  * during the "assemble output" loop when in no-escape-codes mode.
- * @param stopOnceDone Flags if this function should stop once the SHORK is
- *                     complete
- * @return 1 if complete or inapplicable; 0 in progress
  */
-int printShorkLine(int stopOnceDone)
+void printShorkLine(void)
 {
     if (!CONFIG.showArt)
-        return 1;
+        return;
 
-    if (COMPACT)
-    {
-        if (SHORK_LINE < SHORK_COMP_HEIGHT - 1)
-            printf("%s", SHORK_COMP[SHORK_LINE++]);
-        else if (!stopOnceDone)
-            printf("%*s", SHORK_COMP_WIDTH, "");
-        else
-            return 1;
-    }
+    int height = COMPACT ? SHORK_COMP_HEIGHT : SHORK_NORM_HEIGHT;
+    int width = COMPACT ? SHORK_COMP_WIDTH + 1 : SHORK_NORM_WIDTH + 1;
+    SHORK_EXPRESSION expr = CONFIG.artExpr;
+    if (expr < 0 || expr >= SE_COUNT)
+        expr = SE_NORMAL;
+
+    const char *art = COMPACT ? SHORKS_COMP[expr] : SHORKS_NORM[expr];
+
+    if (SHORK_LINE < height - 1)
+        printf("%s", art + SHORK_LINE++ * width);
     else
-    {
-        if (SHORK_LINE < SHORK_NORM_HEIGHT - 1)
-            printf("%s", SHORK_NORM[SHORK_LINE++]);
-        else if (!stopOnceDone)
-            printf("%*s", SHORK_NORM_WIDTH, "");
-        else
-            return 1;
-    }
-
-    return 0;
+        printf("%*s", width - 1, "");
+    return;
 }
 
 #ifndef SHORK_DISKETTE
-
 void showHelp(void)
 {
     WORD_WRAPPED *desc = wordWrap("A cute, shark-themed Linux fetch tool "
@@ -212,6 +201,14 @@ void showHelp(void)
     printf("%s", conf->str);
     free(conf->str);
     free(conf);
+
+    WORD_WRAPPED *expr = wordWrap("-e, --expr         Specifies a custom "
+        "SHORK ASCII art expression; no assignment returns the current "
+        "expression and exits\n", TERM_SIZE.ws_col, "                   ",
+        NULL, 0, 0);
+    printf("%s", expr->str);
+    free(expr->str);
+    free(expr);
 
     WORD_WRAPPED *esc = wordWrap("    --esc=0|1      Disable/enable ANSI "
         "escape codes and colour features; no assignment returns the "
@@ -348,13 +345,20 @@ void showHelp(void)
     free(version->str);
     free(version);
 
-    WORD_WRAPPED *colours = wordWrap("Colours: black, blue, bright_blue, "
+    WORD_WRAPPED *colours = wordWrap("Colours: off, black, blue, bright_blue, "
         "bright_cyan, bright_green, bright_magenta, bright_red, "
         "bright_white, bright_yellow, cyan, green, grey, magenta, red, "
-        "white, yellow, off\n\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
+        "white, yellow\n\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s", colours->str); 
     free(colours->str);
     free(colours);
+
+    WORD_WRAPPED *expressions = wordWrap("Expressions: normal, alerted, "
+        "amazed, angry, crying, drunk, greedy, happy, pensive, tired, "
+        "wired\n\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
+    printf("%s", expressions->str); 
+    free(expressions->str);
+    free(expressions);
 
     WORD_WRAPPED *fieldNames = wordWrap("Fields: log (user@hostname), "
         "host, os, krn, upt, pkgs, loc, scn, de, wm, trm, sh, cpu, gpu, "
@@ -365,7 +369,6 @@ void showHelp(void)
     free(fieldNames->str);
     free(fieldNames);
 }
-
 #endif
 
 /**
@@ -446,6 +449,36 @@ int main(int argc, char *argv[])
             }
             CONFIG.charBullet = optarg[0];
             break;
+
+        case 'e':
+        {
+            if (!optarg && optind < argc && argv[optind][0] != '-')
+                optarg = argv[optind++];
+
+            if (!optarg)
+            {
+                printf("\"%s\"\n", POSSIBLE_EXPRESSIONS[CONFIG.artExpr]);
+                return 0;
+            }
+
+            int valid = 0;
+            for (int i = 0; i < SE_COUNT; i++)
+            {
+                if (strcasecmp(POSSIBLE_EXPRESSIONS[i], optarg) == 0)
+                {
+                    CONFIG.artExpr = i;
+                    valid = 1;
+                    break;
+                }
+            }
+
+            if (!valid)
+            {
+                printf("ERROR: unrecognised expression \"%s\"\n", optarg);
+                return 1;
+            }
+            break;
+        }
 
         case 'l':
             if (!optarg)
@@ -894,17 +927,18 @@ int main(int argc, char *argv[])
     // Print SHORK (if needed)
     if (CONFIG.showArt && CONFIG.showEsc)
     {
+        int width = COMPACT ? SHORK_COMP_WIDTH + 1 : SHORK_NORM_WIDTH + 1;
+        int height = COMPACT ? SHORK_COMP_HEIGHT : SHORK_NORM_HEIGHT;
+
+        SHORK_EXPRESSION expr = CONFIG.artExpr;
+        if (expr < 0 || expr >= SE_COUNT)
+            expr = SE_NORMAL;
+
+        const char *art = COMPACT ? SHORKS_COMP[expr] : SHORKS_NORM[expr];
+
         printf("%s", colAccent);
-        if (COMPACT)
-        {
-            for (int i = 0; i < SHORK_COMP_HEIGHT; i++)
-                printf("%s\n", SHORK_COMP[i]);
-        }
-        else
-        {
-            for (int i = 0; i < SHORK_NORM_HEIGHT; i++)
-                printf("%s\n", SHORK_NORM[i]);
-        }
+        for (int i = 0; i < height; i++)
+            printf("%s\n", art + i * width);
         printf("%s", colReset);
     }
 
@@ -948,13 +982,13 @@ int main(int argc, char *argv[])
     {
         if (strcmp(fieldsProcessed[i], " ") == 0)
         {
-            if (!CONFIG.showEsc) printShorkLine(0);
+            if (!CONFIG.showEsc) printShorkLine();
             outputPos += writeOutput(output + outputPos,
                 OUTPUT_LEN - outputPos, "\n");
         }
         else if (strcmp(fieldsProcessed[i], "---") == 0)
         {
-            if (!CONFIG.showEsc) printShorkLine(0);
+            if (!CONFIG.showEsc) printShorkLine();
             outputPos += writeOutput(output + outputPos,
                 OUTPUT_LEN - outputPos, "%s%s%s\n", colSep, separator,
                 colReset);
@@ -963,7 +997,7 @@ int main(int argc, char *argv[])
         {
             if (username[0] != '\0' && hostname[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (i == 0)
                 {
                     outputPos += writeOutput(output + outputPos,
@@ -997,7 +1031,7 @@ int main(int argc, char *argv[])
             char *host = getHost();
             if (host && host[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1019,7 +1053,7 @@ int main(int argc, char *argv[])
         {
             if (os && os[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1043,7 +1077,7 @@ int main(int argc, char *argv[])
             char *kernel = getKernel(u, uStatus);
             if (kernel && kernel[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1068,7 +1102,7 @@ int main(int argc, char *argv[])
             char *uptime = getUptime();
             if (uptime && uptime[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1093,7 +1127,7 @@ int main(int argc, char *argv[])
             char *pkgs = getPackages(os);
             if (pkgs && pkgs[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1118,7 +1152,7 @@ int main(int argc, char *argv[])
             LOCALES *locales = getLocales();
             if (locales && locales->locales)
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1167,7 +1201,7 @@ int main(int argc, char *argv[])
 
                     if (screen && screen[0] != '\0')
                     {
-                        if (!CONFIG.showEsc) printShorkLine(0);
+                        if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
                         {
                             if (!COMPACT)
@@ -1232,7 +1266,7 @@ int main(int argc, char *argv[])
         {
             if (de && de != wm && de[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1255,7 +1289,7 @@ int main(int argc, char *argv[])
         {
             if (wm && wm[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 char server[32] = "";
                 if (!COMPACT)
                 {
@@ -1293,7 +1327,7 @@ int main(int argc, char *argv[])
             char *trm = getTerminal();
             if (trm)
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1322,7 +1356,7 @@ int main(int argc, char *argv[])
             // the console size
             else
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1356,7 +1390,7 @@ int main(int argc, char *argv[])
             char *shell = getShell();
             if (shell && shell[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1380,7 +1414,7 @@ int main(int argc, char *argv[])
         {
             if (cpuStr && cpuStr[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1419,7 +1453,7 @@ int main(int argc, char *argv[])
 
                     if (gpuStr && gpuStr[0] != '\0')
                     {
-                        if (!CONFIG.showEsc) printShorkLine(0);
+                        if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
                         {
                             if (!COMPACT)
@@ -1473,7 +1507,7 @@ int main(int argc, char *argv[])
             // we received a fallback found during CPU name processing
             else if (gpuFromCPU && gpuFromCPU[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1499,7 +1533,7 @@ int main(int argc, char *argv[])
                 colReset);
             if (ram)
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1532,7 +1566,7 @@ int main(int argc, char *argv[])
                 colReset);
             if (swap && swap[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1573,7 +1607,7 @@ int main(int argc, char *argv[])
                 {
                     if (disks->disks[i][0] != '\0')
                     {
-                        if (!CONFIG.showEsc) printShorkLine(0);
+                        if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
                         {
                             if (!COMPACT)
@@ -1637,7 +1671,7 @@ int main(int argc, char *argv[])
                 colReset);
             if (root && root[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1668,7 +1702,7 @@ int main(int argc, char *argv[])
             char *localIP = getLocalIP();
             if (localIP)
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1699,7 +1733,7 @@ int main(int argc, char *argv[])
             char *extIP = getExternalIP();
             if (extIP)
             {
-                if (!CONFIG.showEsc) printShorkLine(0);
+                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
@@ -1820,8 +1854,8 @@ int main(int argc, char *argv[])
             target = SHORK_COMP_HEIGHT;
         for (int i = SHORK_LINE; i < target - 1; i++)
         {
-            if (!printShorkLine(0))
-                putchar ('\n');
+            printShorkLine();
+            putchar('\n');
         }
     }
 

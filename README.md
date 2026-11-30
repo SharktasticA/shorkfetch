@@ -85,6 +85,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `-c`, `--compact`: Compacts field names and field values
 * `-C`, `--conf`: Launches SHORKFETCH Configurator and exits
 * `--esc=0|1`: Disable/enable ANSI escape codes and colour features; no assignment returns the current setting and exits
+* `-e`, `--expr`: Specifies a custom SHORK ASCII art expression; no assignment returns the current expression and exits
 * `-f`, `--fields`: Specifies a custom fields list and order; no assignment returns the list of current fields and exits
 * `-h`, `--help`: Shows help information and exits
 * `-H`, `--high-col`: Specifies a custom high percentage colour; no assignment returns the current colour and exits
@@ -122,9 +123,17 @@ Below are the available colours for each colour-related option. "off" will use y
     bright_magenta  bright_red      bright_white    bright_yellow
     off
 
+### Expressions
+
+Below are the available expressions you can use with the `--expr` option.
+
+    normal          alerted         amazed          angry
+    crying          drunk           greedy          happy
+    pensive         tired           wired
+
 ### Fields
 
-Below are possible field names you can use with the `--fields` argument. You enter them as a comma-separated list in double quotes. You can use any more than once and in any order, though there is a maximum of 50 fields.
+Below are possible field names you can use with the `--fields` option. You enter them as a comma-separated list in double quotes. You can use any more than once and in any order, though there is a maximum of 50 fields.
 
 | Field | Description | Lines | Used by default |
 | ----- | ----------- | ----- | --------------- |

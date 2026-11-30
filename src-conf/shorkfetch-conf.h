@@ -37,7 +37,6 @@ int addField(void);
 void armRevMenu(MenuItem);
 #endif
 
-void asciiArtMenu(MenuItem);
 void bulletCharMenu(MenuItem);
 void colAccMenu(MenuItem);
 void colBulMenu(MenuItem);
@@ -62,6 +61,7 @@ int modifyField(MenuItem, const int);
 void osArchMenu(MenuItem);
 int populateFieldsMenu(MenuItem*, const int);
 void saveFields(void);
+void shorkArtMenu(MenuItem);
 void sepCharMenu(MenuItem);
 void toggleOptionMenu(char*, char*, int*, int);
 void viewModeMenu(MenuItem);

@@ -27,7 +27,56 @@
 
 
 #ifndef SHORK_DISKETTE
+const char *POSSIBLE_EXPRESSIONS[SE_COUNT] =
+{
+    "normal",
+    "alerted",
+    "amazed",
+    "angry",
+    "crying",
+    "drunk",
+    "greedy",
+    "happy",
+    "pensive",
+    "tired",
+    "wired"
+};
+#endif
 
+const FieldInfo POSSIBLE_FIELDS[] =
+{
+    { " ",      "(blank line)" },
+    { "---",    "(separator)" },
+    { "log",    "Login (user@hostname)" },
+    { "host",   "Host computer" },
+    { "os",     "Operating system" },
+    { "krn",    "Kernel" },
+    { "upt",    "Uptime" },
+    { "pkgs",   "Packages" },
+    { "loc",    "Locales" },
+    { "scn",    "Screens" },
+    { "de",     "Desktop environment" },
+    { "wm",     "Window manager and/or Wayland compositor" },
+    { "trm",    "Terminal emulator/console size" },
+    { "sh",     "Shell" },
+    { "cpu",    "CPU" },
+    { "gpu",    "GPUs" },
+    { "ram",    "Physical memory" },
+    { "swap",   "Swap memory" },
+    { "dsk",    "Disk sizes" },
+    { "root",   "Root partition size" },
+    { "lip",    "Local IP address" },
+    { "xip",    "External IP address" },
+    { "clrs",   "ANSI escape code base & bright 16-colour palette" },
+    { "clba",   "ANSI escape code base 8-colour palette" },
+    { "clbr",   "ANSI escape code bright 8-colour palette" }
+};
+const int POSSIBLE_FIELDS_LEN = sizeof(POSSIBLE_FIELDS) /
+    sizeof(POSSIBLE_FIELDS[0]);
+
+
+
+#ifndef SHORK_DISKETTE
 /**
  * Deletes shorkfetch.conf.
  * @return 1 if deleted successfully; 0 if not
@@ -102,6 +151,8 @@ void readConf(Config *conf)
 
             if (strcmp(key, "ver") == 0)
                 snprintf(conf->ver, CONF_VER_LEN, "%s", value);
+            else if (strcmp(key, "artExpr") == 0)
+                conf->artExpr = atoi(value);
             else if (strcmp(key, "charBullet") == 0)
                 conf->charBullet = value[0];
             else if (strcmp(key, "charSep") == 0)
@@ -143,8 +194,13 @@ void readConf(Config *conf)
         }
         fclose(stream);
     }
-}
 
+    // Perform some basic validation
+    if (conf->artExpr >= SE_COUNT)
+        conf->artExpr = SE_NORMAL;
+    if (conf->mode >= VM_COUNT)
+        conf->mode = VM_NORMAL;
+}
 #endif
 
 /**
@@ -247,7 +303,6 @@ int validateFields(const char *fields, char fieldsOut[][5], int showEsc)
 }
 
 #ifndef SHORK_DISKETTE
-
 /**
  * Writes shorkfetch.conf.
  */
@@ -267,6 +322,7 @@ void writeConf(Config conf)
     if (stream)
     {
         fprintf(stream, "version=%s\n", VERSION);
+        fprintf(stream, "artExpr=%d\n", conf.artExpr);
         if (conf.charBullet == '\0')
             fprintf(stream, "charBullet=\n");
         else
@@ -296,12 +352,9 @@ void writeConf(Config conf)
     }
     sync();
 }
-
 #else
-
 int deleteConf(void) { return 1; }
 int launchConf(void) { return 0; }
 void readConf(Config *conf) { (void)conf; }
 void writeConf(Config conf) { (void)conf; }
-
 #endif

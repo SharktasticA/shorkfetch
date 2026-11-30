@@ -19,6 +19,7 @@
 
 Config CONFIG = {
     VERSION,
+    SE_NORMAL,
     '*',
     '-',
     "bright_cyan",

@@ -16,12 +16,12 @@
 #ifndef CONF
 #define CONF
 
-
-
 #define CONF_COL_LEN        16
 #define CONF_FIELDS_LEN     350
 #define CONF_VER_LEN        10
 #define MAX_FIELDS          50
+#define SE_COUNT            11
+#define VM_COUNT            2
 
 
 
@@ -31,12 +31,29 @@ typedef enum
     VM_NORMAL
 } VIEW_MODE;
 
+typedef enum
+{
+    SE_NORMAL,
+    SE_ALERTED,
+    SE_AMAZED,
+    SE_ANGRY,
+    SE_CRYING,
+    SE_DRUNK,
+    SE_GREEDY,
+    SE_HAPPY,
+    SE_PENSIVE,
+    SE_TIRED,
+    SE_WIRED
+} SHORK_EXPRESSION;
+
 
 
 typedef struct
 {
     // Version (default: current SHORKFETCH version)
     char ver[CONF_VER_LEN];
+    // SHORK ASCII art expression (default: SE_NORMAL)
+    SHORK_EXPRESSION artExpr;
     // Bullet point character (default: '*')
     char charBullet;
     // Separator character (default: '-')
@@ -86,36 +103,11 @@ typedef struct
 
 
 
-static const FieldInfo POSSIBLE_FIELDS[] =
-{
-    { " ",      "(blank line)" },
-    { "---",    "(separator)" },
-    { "log",    "Login (user@hostname)" },
-    { "host",   "Host computer" },
-    { "os",     "Operating system" },
-    { "krn",    "Kernel" },
-    { "upt",    "Uptime" },
-    { "pkgs",   "Packages" },
-    { "loc",    "Locales" },
-    { "scn",    "Screens" },
-    { "de",     "Desktop environment" },
-    { "wm",     "Window manager and/or Wayland compositor" },
-    { "trm",    "Terminal emulator/console size" },
-    { "sh",     "Shell" },
-    { "cpu",    "CPU" },
-    { "gpu",    "GPUs" },
-    { "ram",    "Physical memory" },
-    { "swap",   "Swap memory" },
-    { "dsk",    "Disk sizes" },
-    { "root",   "Root partition size" },
-    { "lip",    "Local IP address" },
-    { "xip",    "External IP address" },
-    { "clrs",   "ANSI escape code base & bright 16-colour palette" },
-    { "clba",   "ANSI escape code base 8-colour palette" },
-    { "clbr",   "ANSI escape code bright 8-colour palette" }
-};
-static const int POSSIBLE_FIELDS_LEN = sizeof(POSSIBLE_FIELDS) /
-    sizeof(POSSIBLE_FIELDS[0]);
+#ifndef SHORK_DISKETTE
+extern const char *POSSIBLE_EXPRESSIONS[SE_COUNT];
+extern const FieldInfo POSSIBLE_FIELDS[];
+extern const int POSSIBLE_FIELDS_LEN;
+#endif
 
 
 

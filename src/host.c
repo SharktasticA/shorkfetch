@@ -212,6 +212,8 @@ char *getHost(void)
             }
         }
     }
+#else
+    (void)skipCleaning;
 #endif
 
     return host;

@@ -26,6 +26,7 @@
 
 Config CONFIG = {
     VERSION,
+    SE_NORMAL,
     '*',
     '-',
     "bright_cyan",
@@ -160,15 +161,6 @@ void armRevMenu(MenuItem context)
 }
 #endif
 
-void asciiArtMenu(MenuItem context)
-{
-    (void)context;
-    toggleOptionMenu("ASCII art",
-        "Controls whether the ASCII art to the left of SHORKFETCH's output "
-        "is displayed",
-        &CONFIG.showArt, 0);
-}
-
 void bulletCharMenu(MenuItem context)
 {
     (void)context;
@@ -196,7 +188,8 @@ void colAccMenu(MenuItem context)
 {
     (void)context;
     colMenu("Colour for accents",
-        "Sets the general accent colour used for ASCII art and field names",
+        "Sets the general accent colour used for SHORK ASCII art and field "
+            "names",
         CONFIG.colAccent);
 }
 
@@ -641,7 +634,7 @@ int mainMenu(void)
         { "fld", "Fields", "", fieldsMenu, 1, 0 },
         { "mde", "View mode", "", viewModeMenu, 1, 0 },
         { "com", "Compact view", "", compViewMenu, 1, 0 },
-        { "art", "ASCII art", "", asciiArtMenu, 1, 0 },
+        { "art", "SHORK ASCII art", "", shorkArtMenu, 1, 0 },
         { "bul", "Bullet character", "", bulletCharMenu, 1, 0 },
         { "spB", "Separator character", "", sepCharMenu, 1, 0 },
         { "esc", "Escape codes", "", escCodesMenu, 1, 0 },
@@ -993,6 +986,119 @@ void sepCharMenu(MenuItem context)
     {
         CONFIG.charSep = (char)c;
         writeConf(CONFIG);
+    }
+}
+
+void shorkArtMenu(MenuItem context)
+{
+    (void)context;
+    MenuItem menu[] = {
+        { "", "Enable", NULL, NULL, 1, 0 },
+        { "", "Normal expression", NULL, NULL, 1, 0 },
+        { "", "Alerted expression", NULL, NULL, 1, 0 },
+        { "", "Amazed expression", NULL, NULL, 1, 0 },
+        { "", "Angry expression", NULL, NULL, 1, 0 },
+        { "", "Crying expression", NULL, NULL, 1, 0 },
+        { "", "Drunk expression", NULL, NULL, 1, 0 },
+        { "", "Greedy expression", NULL, NULL, 1, 0 },
+        { "", "Happy expression", NULL, NULL, 1, 0 },
+        { "", "Pensive expression", NULL, NULL, 1, 0 },
+        { "", "Tired expression", NULL, NULL, 1, 0 },
+        { "", "Wired expression", NULL, NULL, 1, 0 }
+    };
+    int realMenuSize = sizeof(menu) / sizeof(menu[0]);
+    int menuSize = realMenuSize;
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    char msg[150] = "Controls whether the SHORK ASCII art to the left of "
+        "SHORKFETCH's output is displayed, and if enabled, what expression "
+        "it should have";
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            // Set enable/disable item's default value
+            if (CONFIG.showArt)
+            {
+                snprintf(menu[0].name, MENU_ITEM_NAME_LEN, "Disable");
+                markEntry(menu[0].name, COL_FOR_RED, 1);
+
+                // Mark/unmark the selected expression
+                for (int i = 1; i < menuSize; i++)
+                {
+                    if ((i-1) == (int)CONFIG.artExpr)
+                        markEntry(menu[i].name, COL_FOR_GREEN, 0);
+                    else
+                        unmarkEntry(menu[i].name);
+                }
+                menuSize = realMenuSize;
+            }
+            else
+            {
+                snprintf(menu[0].name, MENU_ITEM_NAME_LEN, "Enable");
+                markEntry(menu[0].name, COL_FOR_GREEN, 1);
+                menuSize = 1;
+            }
+
+            clearScreen();
+            printHeader("SHORK ASCII art");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Toggle [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                if (cursorY == 1)
+                    CONFIG.showArt = !CONFIG.showArt;
+                else
+                    CONFIG.artExpr = cursorY - 2;
+                writeConf(CONFIG);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
     }
 }
 
