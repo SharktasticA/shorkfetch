@@ -394,12 +394,12 @@ int snprintfStdout(char *__restrict __s, size_t __maxlen,
 
 int main(int argc, char *argv[])
 {
+    readConf(&CONFIG);
+
+    COMPACT = CONFIG.compact;
     HOME = getenv("HOME");
     TERM_SIZE = getTerminalSize();
-
     int saveConf = 0;
-
-    readConf(&CONFIG);
 
 #ifndef SHORK_DISKETTE
     int opt;
@@ -502,7 +502,7 @@ int main(int argc, char *argv[])
             break;
 
         case 'c':
-            COMPACT = 1;
+            CONFIG.compact = COMPACT = 1;
             break;
 
         case 'C':
