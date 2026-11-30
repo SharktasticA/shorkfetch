@@ -15,6 +15,7 @@
 #include "../shorkcommon/colours.h"
 #include "../shorkcommon/shorkmenu.h"
 
+#include "../src/art.h"
 #include "shorkfetch-conf.h"
 
 #include <sys/ioctl.h>
@@ -948,6 +949,27 @@ int populateFieldsMenu(MenuItem *menu, const int menuSize)
     return 0;
 }
 
+void previewShorkArt(MenuItem context, const SHORK_EXPRESSION expr)
+{
+    if (expr >= SE_COUNT)
+        return;
+
+    int width = CONFIG.compact ? SHORK_COMP_WIDTH + 1 :
+        SHORK_NORM_WIDTH + 1;
+    int height = CONFIG.compact ? SHORK_COMP_HEIGHT :
+        SHORK_NORM_HEIGHT;
+    const char *art = CONFIG.compact ? SHORKS_COMP[expr] :
+        SHORKS_NORM[expr];
+
+    char buffer[256] = {0};
+    size_t offset = 0;
+    for (int i = 0; i < height; i++)
+        offset += snprintf(buffer + offset, 256 - offset, "%s\n",
+            art + i * width);
+
+    printTextScreen(context.name, buffer, height - 1, 1);
+}
+
 /**
  * Saves the contents of the FIELDS array into the CONFIG.fields string.
  */
@@ -1051,7 +1073,8 @@ void shorkArtMenu(MenuItem context)
             printHeader("SHORK ASCII art");
             printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
                 menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
-            printFooter("[jk] Navigate [Enter] Toggle [q] Back");
+            printFooter("[jk] Navigate [i] Preview [Enter] Toggle [q] "
+                "Back");
         }
         else
         {
@@ -1089,6 +1112,11 @@ void shorkArtMenu(MenuItem context)
                 else
                     CONFIG.artExpr = cursorY - 2;
                 writeConf(CONFIG);
+                break;
+
+            case INSPECT:
+                if (cursorY > 1)
+                    previewShorkArt(menu[cursorY - 1], cursorY - 2);
                 break;
 
             case QUIT:

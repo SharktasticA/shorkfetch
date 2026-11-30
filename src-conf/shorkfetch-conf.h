@@ -60,6 +60,7 @@ void maxUnitMenu(MenuItem);
 int modifyField(MenuItem, const int);
 void osArchMenu(MenuItem);
 int populateFieldsMenu(MenuItem*, const int);
+void previewShorkArt(MenuItem, const SHORK_EXPRESSION);
 void saveFields(void);
 void shorkArtMenu(MenuItem);
 void sepCharMenu(MenuItem);
