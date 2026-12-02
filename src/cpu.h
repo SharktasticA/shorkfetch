@@ -24,25 +24,25 @@
 // Flag value for PHYS_IDS.noUniquePhysIDs when PHYS_IDS.uniquePhysIDs is
 // unreliable and should be ignored
 #define IGNORE_UNIQUE_PHYS_IDS  -1
-// CPU_DATA.flags string length
+// CPUData.flags string length
 #define FLAGS_LEN               2048
-// CPU_DATA.machine string length
+// CPUData.machine string length
 #define MACHINE_LEN             128
 // Highest processor index no. to try processing
 #define MAX_INDEX               1024
-// CPU_DATA.name string length
+// CPUData.name string length
 #define NAME_LEN                128
-// CPU_DATA.platform string length
+// CPUData.platform string length
 #define PLATFORM_LEN            128
-// CPU_DATA.processor string length
+// CPUData.processor string length
 #define PROCESSOR_LEN           128
-// CPU_DATA.revisionStr string length
+// CPUData.revisionStr string length
 #define REVISION_STR_LEN        128
-// CPU_DATA.uarch string length
+// CPUData.uarch string length
 #define UARCH_LEN               128
 // PHYS_IDS.uniquePhysIDs array size
 #define UNIQUE_PHYS_IDS_SIZE    128
-// CPU_DATA.vendor string length
+// CPUData.vendor string length
 #define VENDOR_LEN              16
 
 
@@ -89,7 +89,7 @@ typedef struct {
     int noUniquePhysIDs;
     // Highest phyiscal ID found
     int maxPhysID;
-} PHYS_IDS;
+} PhysIDs;
 
 // Datapoints for a CPU being read and processed
 typedef struct {
@@ -130,7 +130,7 @@ typedef struct {
     // Processor index count (some ARM, POWER, some RISC-V, x86)
     int index;
     // Physical IDs (x86)
-    PHYS_IDS physIDs;
+    PhysIDs physIDs;
     // Physical core count (x86)
     int cores;
     // Physical low-power Efficient-core count (x86-IHA)
@@ -153,19 +153,19 @@ typedef struct {
     int physAddrSize;
     // Virtual address size (x86)
     int virtAddrSize;
-} CPU_DATA;
+} CPUData;
 
 // Maps an unsigned ID number to some name
 typedef struct {
     unsigned id;
     const char *name;
-} ID_NAME;
+} IDName;
 
 // Maps a canonical/base CPU vendor name to an alias
 typedef struct {
     const char *canonical;
     const char *alias;
-} VENDOR_ALIAS;
+} VendorAlias;
 
 
 
@@ -175,7 +175,7 @@ typedef struct {
 // identification
 // Sources: * https://github.com/AsahiLinux/m1n1/blob/main/src/midr.h
 //          * https://asahilinux.org/docs/hw/soc/soc-codenames/
-static const ID_NAME APPLE_M_PARTS[] = {
+static const IDName APPLE_M_PARTS[] = {
     { 0x22, "M1" },             // T8103 Icestorm
     { 0x23, "M1" },             // T8103 Firestorm
     { 0x24, "M1 Pro" },         // T6000 Icestorm
@@ -212,7 +212,7 @@ static const int APPLE_M_PARTS_LEN = sizeof(APPLE_M_PARTS) /
 
 // Hardcoded ARM CPU implementer values to allow basic ARM CPU vendor
 // identification
-static const ID_NAME ARM_IMPLEMENTERS[] = {
+static const IDName ARM_IMPLEMENTERS[] = {
     { 0x00, "Reserved" },
     { 0x41, "Arm" },
     { 0x42, "Broadcom" },
@@ -255,7 +255,7 @@ static const int GPU_FROM_CPU_NEEDLES_LEN = sizeof(GPU_FROM_CPU_NEEDLES) /
 #endif
 
 // Known CPU vendor canonical-alias name mappings
-static const VENDOR_ALIAS VENDOR_ALIASES[] = {
+static const VendorAlias VENDOR_ALIASES[] = {
     { "Intel",          "GenuineIntel" },
     { "Intel",          "GenuineIotel" },
     { "AMD",            "AuthenticAMD" },
@@ -276,10 +276,10 @@ static const int VENDOR_ALIASES_LEN = sizeof(VENDOR_ALIASES) /
 
 
 char *cleanCPUName(const CPU_ARCH, const char*, int);
-void freeCPU(CPU_DATA*);
-CPU_DATA *getCPU(char*, char**);
-int getIntelHybridCPU(CPU_DATA*);
-int hasFlag(const CPU_DATA*, const char*);
-char *interpretCPU(CPU_DATA*, char**);
+void freeCPU(CPUData*);
+CPUData *getCPU(char*, char**);
+int getIntelHybridCPU(CPUData*);
+int hasFlag(const CPUData*, const char*);
+char *interpretCPU(CPUData*, char**);
 
 #endif

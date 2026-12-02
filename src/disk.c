@@ -32,28 +32,28 @@
 
 /**
  * Gets a list of valid block device names and their total size.
- * @return DISKS pointer countaining the list and entry count; NULL if no
+ * @return Disks pointer countaining the list and entry count; NULL if no
  *         disks found or invalid
  */
-DISKS *getDisks(void)
+Disks *getDisks(void)
 {
     // Get possible block devices 
     DIR *blockDir = opendir("/sys/block");
     if (!blockDir)
         return NULL;
 
-    DISKS *result = malloc(sizeof(DISKS));
+    Disks *result = malloc(sizeof(Disks));
     if (!result)
         return NULL;
     result->count = 0;
 
     // Read possible block devices beforehand
     int noBlockDevs = 0;
-    char blockDevs[DISKS_LEN][256];
+    char blockDevs[DISKS_FOUND_LEN][256];
     struct dirent *dirEntry;
     while ((dirEntry = readdir(blockDir)) != NULL)
     {
-        if (noBlockDevs == DISKS_LEN)
+        if (noBlockDevs == DISKS_FOUND_LEN)
             break;
 
         if (dirEntry->d_name[0] == '.')
@@ -101,7 +101,7 @@ DISKS *getDisks(void)
         }
 
         // Add to disks
-        snprintf(result->disks[result->count], DISK_LEN, "%s (%s)", 
+        snprintf(result->found[result->count], DISK_LEN, "%s (%s)", 
             blockDevs[i], sizeStr);
         free(sizeStr);
         result->count++;

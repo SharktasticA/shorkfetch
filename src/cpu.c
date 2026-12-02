@@ -331,9 +331,9 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
 #endif
 
 /**
- * Frees the memory of a given CPU_DATA struct and its children.
+ * Frees the memory of a given CPUData struct and its children.
  */
-void freeCPU(CPU_DATA *cpu)
+void freeCPU(CPUData *cpu)
 {
     if (!cpu)
         return;
@@ -352,23 +352,23 @@ void freeCPU(CPU_DATA *cpu)
 
 /**
  * Extracts CPU data from the given cpuinfo file and packs it into a
- * CPU_DATA struct for future processing and interpretation.
+ * CPUData struct for future processing and interpretation.
  * @param cpuInfo A file path to a cpuinfo file to read
  * @param gpuFromCPU A pointer to a string for returning an extracted GPU
  *                   name
- * @return A CPU_DATA struct containing CPU data; NULL if no info found/
+ * @return A CPUData struct containing CPU data; NULL if no info found/
  *         error
  */
-CPU_DATA *getCPU(char *cpuInfo, char **gpuFromCPU)
+CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 {
     if (!cpuInfo)
         return NULL;
 
-    CPU_DATA *result = malloc(sizeof(CPU_DATA));
+    CPUData *result = malloc(sizeof(CPUData));
     if (!result)
         return NULL;
 
-    *result = (CPU_DATA) {
+    *result = (CPUData) {
         .arch = CPU_ARCH_UNKNOWN,
         .family = -1,
         .model = -1,
@@ -378,7 +378,7 @@ CPU_DATA *getCPU(char *cpuInfo, char **gpuFromCPU)
 #endif
         .freq = -1,
         .index = 0,
-        .physIDs = (PHYS_IDS) {
+        .physIDs = (PhysIDs) {
             .uniquePhysIDs = {0},
             .noUniquePhysIDs = 0,
             .maxPhysID = -1
@@ -1141,10 +1141,10 @@ CPU_DATA *getCPU(char *cpuInfo, char **gpuFromCPU)
 /**
  * Gets Intel Hybrid Architecture-specific CPU data such as LPE-, E- and
  * P-core counts.
- * @param cpu Initialised CPU_DATA struct to potentially add new data to
+ * @param cpu Initialised CPUData struct to potentially add new data to
  * @return 1 if CPU is Intel Hybrid Architecture; 0 if not; -1 if error
  */
-int getIntelHybridCPU(CPU_DATA *cpu)
+int getIntelHybridCPU(CPUData *cpu)
 {
     if (!fileExists("/sys/devices/system/cpu/cpufreq/policy0/"
             "base_frequency") ||
@@ -1338,12 +1338,12 @@ int getIntelHybridCPU(CPU_DATA *cpu)
 
 /**
  * Checks if the given CPU flag is present in the captured data.
- * @param cpu Initialised CPU_DATA struct containing the flags string to
+ * @param cpu Initialised CPUData struct containing the flags string to
  *            search
  * @param flag The flag to find ("ht", "pae", etc.)
  * @return 1 if flag found; 0 if not found or no data
  */
-int hasFlag(const CPU_DATA *cpu, const char *flag)
+int hasFlag(const CPUData *cpu, const char *flag)
 {
     // No flags were found, so let's exit...
     if (cpu->flags[0] == '\0')
@@ -1376,13 +1376,13 @@ int hasFlag(const CPU_DATA *cpu, const char *flag)
  * Builds a complete CPU string from given CPU data. It also applies various
  * corrections to handle quirks and edgecases, and tries to differentiate
  * processors with similar data.
- * @param cpu A pointer to a CPU_DATA struct containing the data to intepret
+ * @param cpu A pointer to a CPUData struct containing the data to intepret
  * @param gpuFromCPU A pointer to a string for returning an possible GPU
  *                   name decided by a specific CPUs
  * @return String containing the CPU's name and core/thread specs; empty
  *         string if unknown/error
  */
-char *interpretCPU(CPU_DATA *cpu, char **gpuFromCPU)
+char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 {
     if (!cpu) return NULL;
 

@@ -24,18 +24,57 @@
 
 #include <ctype.h>
 #include <linux/limits.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 
 
 
-char *getHost(void)
+/**
+ * Gets any DMI/SMBIOS info useful for identifying the host computer with.
+ * @return Initialised DMIVals struct containing found DMI/SMBIOS info; NULL
+ *         if no DMI/SMBIOS info present or error
+ */
+DMIVals *getDMIVals(void)
+{
+    struct stat st;
+    if (stat("/sys/class/dmi", &st) != 0 || !S_ISDIR(st.st_mode))
+        return NULL;
+
+    DMIVals *vals = calloc(1, sizeof *vals);
+    if (!vals)
+        return NULL;
+
+    readFile("/sys/class/dmi/id/sys_vendor", vals->sysVen, DMI_VAL_LEN);
+    readFile("/sys/class/dmi/id/board_vendor", vals->boardVen, DMI_VAL_LEN);
+    readFile("/sys/class/dmi/id/product_family", vals->prodFam, DMI_VAL_LEN);
+    readFile("/sys/class/dmi/id/board_name", vals->boardName, DMI_VAL_LEN);
+
+    if (vals->sysVen[0] == '\0' && vals->boardVen[0] == '\0' &&
+        vals->prodFam[0] == '\0' && vals->boardName[0] == '\0')
+    {
+        free(vals);
+        return NULL;
+    }
+
+    return vals;
+}
+
+/**
+ * Gets the host computer's name by intepreting DMI/SMBIOS values or
+ * performing some platform-specific tests.
+ * @param vals DMI/SMBIOS values to work with
+ * @return String containing host computer's name; NULL if no host info
+ *         found or error
+ */
+char *getHost(const DMIVals *vals)
 {
     char *host = malloc(HOST_LEN);
     if (!host)
         return NULL;
     host[0] = '\0';
 
+    // Flags if we know that host string-specific cleaning isn't needed
     int skipCleaning = 0;
 
     // Quick test if we're in Windows Subsystem for Linux
@@ -48,107 +87,90 @@ char *getHost(void)
             snprintf(host, HOST_LEN, "Windows Subsystem for Linux 2");
         skipCleaning = 1;
     }
-    else
+    else if (vals)
     {
-        size_t len = 0;
-
-        char sysVendorBuffer[VAL_BUFFER_LEN] = { '\0' };
-        readFile("/sys/class/dmi/id/sys_vendor", sysVendorBuffer,
-            VAL_BUFFER_LEN);
-        int sysVendorJunk = isDMIValJunk(sysVendorBuffer);
-        char boardVendorBuffer[VAL_BUFFER_LEN] = { '\0' };
-        readFile("/sys/class/dmi/id/board_vendor", boardVendorBuffer,
-            VAL_BUFFER_LEN);
-        int boardVendorJunk = isDMIValJunk(boardVendorBuffer);
-
-        if (!sysVendorJunk && boardVendorJunk)
-        {
-            len += snprintf(host + len, HOST_LEN - len,
-                "%s%s", len ? " " : "", sysVendorBuffer);
-            if (len > HOST_LEN - 1)
-                len = HOST_LEN - 1;
-        }
-        else if (sysVendorJunk && !boardVendorJunk)
-        {
-            len += snprintf(host + len, HOST_LEN - len,
-                "%s%s", len ? " " : "", boardVendorBuffer);
-            if (len > HOST_LEN - 1)
-                len = HOST_LEN - 1;
-        }
-        else if (!sysVendorJunk && !boardVendorJunk)
-        {
-            // If both options seem similar, pick the longest, which is
-            // probably the most telling
-            if (strncasecmp(sysVendorBuffer, boardVendorBuffer, 4) == 0)
-            {
-                // Default to system vendor
-                const char *chosenBuffer = sysVendorBuffer;
-                if (strlen(boardVendorBuffer) > strlen(sysVendorBuffer))
-                    chosenBuffer = boardVendorBuffer;
-
-                len += snprintf(host + len, HOST_LEN - len, "%s",
-                    chosenBuffer);
-            }
-            // If they're different, we could be looking at a system
-            // integrator versus motherboard OEM situation, so we should
-            // report both
-            else
-                len += snprintf(host + len, HOST_LEN - len, "%s/%s",
-                    sysVendorBuffer, boardVendorBuffer);
-        }
-
-        // Check if we're in a virtualisation platform
-        if (!strncasecmp(host, "vmware", 6))
+        // Quick test if we're in virtualisation
+        if (!strncasecmp(vals->sysVen, "vmware", 6))
         {
             snprintf(host, HOST_LEN, "VMware virtual machine");
             skipCleaning = 1;
         }
+        // Test if we're an IBM product that may be able to use our IBM type
+        // number references for a precise name
+        else if (isIBMAndChanged(vals, host))
+            skipCleaning = 1;
         else
         {
-            // Get both product family and board name so we can compare them
-            char prodFamilyBuffer[VAL_BUFFER_LEN] = { '\0' };
-            readFile("/sys/class/dmi/id/product_family", prodFamilyBuffer,
-                VAL_BUFFER_LEN);
-            int prodFamilyJunk = isDMIValJunk(prodFamilyBuffer);
-            char boardNameBuffer[VAL_BUFFER_LEN] = { '\0' };
-            readFile("/sys/class/dmi/id/board_name", boardNameBuffer,
-                VAL_BUFFER_LEN);
-            int boardNameJunk = isDMIValJunk(boardNameBuffer);
+            size_t len = 0;
+            int sysVenJunk = isDMIValJunk(vals->sysVen);
+            int boardVenJunk = isDMIValJunk(vals->boardVen);
+            int prodFamJunk = isDMIValJunk(vals->prodFam);
+            int boardNameJunk = isDMIValJunk(vals->boardName);
 
-            if (!prodFamilyJunk && boardNameJunk)
+            if (!sysVenJunk && boardVenJunk)
             {
                 len += snprintf(host + len, HOST_LEN - len,
-                    "%s%s", len ? " " : "", prodFamilyBuffer);
+                    "%s%s", len ? " " : "", vals->sysVen);
                 if (len > HOST_LEN - 1)
                     len = HOST_LEN - 1;
             }
-            else if (prodFamilyJunk && !boardNameJunk)
+            else if (sysVenJunk && !boardVenJunk)
             {
                 len += snprintf(host + len, HOST_LEN - len,
-                    "%s%s", len ? " " : "", boardNameBuffer);
+                    "%s%s", len ? " " : "", vals->boardVen);
+                if (len > HOST_LEN - 1)
+                    len = HOST_LEN - 1;
+            }
+            else if (!sysVenJunk && !boardVenJunk)
+            {
+                // If both options seem similar, pick the longest, which is
+                // probably the most telling
+                if (strncasecmp(vals->sysVen, vals->boardVen, 4) == 0)
+                {
+                    // Default to system vendor
+                    const char *chosenBuffer = vals->sysVen;
+                    if (strlen(vals->boardVen) > strlen(vals->sysVen))
+                        chosenBuffer = vals->boardVen;
+
+                    len += snprintf(host + len, HOST_LEN - len, "%s",
+                        chosenBuffer);
+                }
+                // If they're different, we could be looking at a system
+                // integrator versus motherboard OEM situation, so we should
+                // report both
+                else
+                    len += snprintf(host + len, HOST_LEN - len, "%s/%s",
+                        vals->sysVen, vals->boardVen);
+            }
+
+            if (!prodFamJunk && boardNameJunk)
+            {
+                len += snprintf(host + len, HOST_LEN - len,
+                    "%s%s", len ? " " : "", vals->prodFam);
+                if (len > HOST_LEN - 1)
+                    len = HOST_LEN - 1;
+            }
+            else if (prodFamJunk && !boardNameJunk)
+            {
+                len += snprintf(host + len, HOST_LEN - len,
+                    "%s%s", len ? " " : "", vals->boardName);
                 if (len > HOST_LEN - 1)
                     len = HOST_LEN - 1;
             }
             // If both aren't "junk", we see if they are similar then pick
-            // the longest. Otherwise we default to product family.
-            else if (!prodFamilyJunk && !boardNameJunk)
+            // the longest. Otherwise, we default to product family.
+            else if (!prodFamJunk && !boardNameJunk)
             {
-                const char *chosenBuffer = prodFamilyBuffer;
-                if (strncasecmp(prodFamilyBuffer, boardNameBuffer, 4) ==
-                    0 && strlen(boardNameBuffer) > strlen(prodFamilyBuffer))
-                    chosenBuffer = boardNameBuffer;
+                const char *chosenBuffer = vals->prodFam;
+                if (strncasecmp(vals->prodFam, vals->boardName, 4) ==
+                    0 && strlen(vals->boardName) > strlen(vals->prodFam))
+                    chosenBuffer = vals->boardName;
 
                 len += snprintf(host + len, HOST_LEN - len, "%s%s",
                     len ? " " : "", chosenBuffer);
                 if (len > HOST_LEN - 1)
                     len = HOST_LEN - 1;
             }
-
-#ifndef NO_STR_CLEANING
-            if (!sysVendorJunk || !boardVendorJunk)
-                skipCleaning = isIBMAndChanged(sysVendorJunk ?
-                    boardVendorBuffer : sysVendorBuffer, host);
-#endif
         }
     }
 
@@ -252,56 +274,38 @@ int inWSL(void)
 
 #ifndef NO_STR_CLEANING
 /**
- * Checks if the given vendor is "IBM", and if it is, tries to override the
- * given host name via an IBM type number dictionary.
- * @param vendor Vendor name buffer to test for "IBM"
- * @param host Host name to potentially replace
+ * Tests if we're running inside an IBM computer, and if so, try to assign a
+ * specific host string via an IBM type number dictionary.
+ * @param vals DMI/SMBIOS values to work with
+ * @param host Host string to potentially fill
  * @return 1 if IBM and host replaced; 0 if not IBM or host was not replaced
+ *         or error 
  */
-int isIBMAndChanged(const char *vendor, char *host)
+int isIBMAndChanged(const DMIVals *vals, char *host)
 {
-    // Only proceed if vendor and host strings are present, and vendor
-    // starts  with "IBM"
-    if (!vendor || !host || strncmp(vendor, "IBM", 3) != 0)
+    // Only proceed if the DMI/SMBIOS values and host strings are present,
+    // any vendor value starts with "IBM", and we have a board name value
+    if (!vals || !host || strncmp(vals->sysVen, "IBM", 3) != 0 ||
+        strncmp(vals->boardVen, "IBM", 3) != 0 ||
+        vals->boardName[0] == '\0')
         return 0;
 
-    // Host starts with vendor + " ", so we need to remove that
-    size_t vendorLen = strlen(vendor);
-    if (strncmp(host, vendor, vendorLen) != 0 || host[vendorLen] != ' ')
-        return 0;
-    char hostSansVendor[HOST_LEN];
-    snprintf(hostSansVendor, HOST_LEN, "%s", host + vendorLen + 1);
-
-    // Only proceed if host is at least 4 chars (the size of an IBM type
-    // number) and doesn't already contain "ThinkPad"
-    size_t hostSVLen = strlen(hostSansVendor);
-    if (hostSVLen < 4 || strcasestr(hostSansVendor, "ThinkPad"))
-        return 0;
-
-    // Make sure the 4 chars are numeric
+    // Make sure the 4 chars of vals->boardName are numeric
     for (int i = 0; i < 4; i++)
-        if (!isdigit((unsigned char)hostSansVendor[i]))
+        if (!isdigit((unsigned char)vals->boardName[i]))
             return 0;
 
     char type[5];
-    memcpy(type, hostSansVendor, 4);
+    memcpy(type, vals->boardName, 4);
     type[4] = '\0';
-
-    // If host is exactly 7 chars, we should have type+model
-    /*char model[4];
-    if (hostSVLen == 7)
-    {
-        memcpy(model, hostSansVendor + 4, 3);
-        model[3] = '\0';
-    }*/
 
     for (int i = 0; i < IBM_TYPES_LEN; i++)
     {
         if (strcmp(type, IBM_TYPES[i].type) == 0)
         {
-            char family[VAL_BUFFER_LEN] = {0};
+            char family[HOST_LEN] = {0};
             if (IBM_TYPES[i].family == PF_THINKPAD)
-                snprintf(family, VAL_BUFFER_LEN, "ThinkPad ");
+                snprintf(family, HOST_LEN, "ThinkPad ");
             snprintf(host, HOST_LEN, "IBM %s%s", family, IBM_TYPES[i].name);
             return 1;
         }

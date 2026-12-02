@@ -888,6 +888,7 @@ int main(int argc, char *argv[])
     }
 
 #ifdef TESTS
+    testGetHost();
     testInterpretScreen();
     testInterpretGPU();
     testGetCPU();
@@ -974,7 +975,7 @@ int main(int argc, char *argv[])
     char *de = getDE();
     char *wm = getWM(&de);
     char *gpuFromCPU = NULL;
-    CPU_DATA *cpu = getCPU("/proc/cpuinfo", &gpuFromCPU);
+    CPUData *cpu = getCPU("/proc/cpuinfo", &gpuFromCPU);
     char *cpuStr = cpu ? interpretCPU(cpu, &gpuFromCPU) : NULL;
 
     // Assemble output
@@ -1028,7 +1029,9 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(fieldsProcessed[i], "host") == 0)
         {
-            char *host = getHost();
+            DMIVals *dmiVals = getDMIVals();
+            char *host = getHost(dmiVals);
+            free(dmiVals);
             if (host && host[0] != '\0')
             {
                 if (!CONFIG.showEsc) printShorkLine();
@@ -1149,8 +1152,8 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(fieldsProcessed[i], "loc") == 0)
         {
-            LOCALES *locales = getLocales();
-            if (locales && locales->locales)
+            Locales *locales = getLocales();
+            if (locales && locales->found)
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
@@ -1161,25 +1164,25 @@ int main(int argc, char *argv[])
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
                                 "%sLocale:%s   %s\n", colAccent, colReset,
-                                locales->locales);
+                                locales->found);
                         else
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
                                 "%sLocales:%s  %s\n", colAccent, colReset,
-                                locales->locales);
+                                locales->found);
                     }
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sLoc:%s %s\n",
-                            colAccent, colReset, locales->locales);
+                            colAccent, colReset, locales->found);
                 }
                 else 
                 {
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n", icon,
-                        locales->locales);
+                        locales->found);
                 }
-                free(locales->locales);
+                free(locales->found);
                 free(locales);
             }
         }
@@ -1594,7 +1597,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(fieldsProcessed[i], "dsk") == 0)
         {
-            DISKS *disks = getDisks();
+            Disks *disks = getDisks();
             if (disks && disks->count > 0)
             {
                 int pastFirst = 0;
@@ -1605,7 +1608,7 @@ int main(int argc, char *argv[])
 
                 for (int i = 0; i < disks->count; i++)
                 {
-                    if (disks->disks[i][0] != '\0')
+                    if (disks->found[i][0] != '\0')
                     {
                         if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
@@ -1618,21 +1621,21 @@ int main(int argc, char *argv[])
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
                                         "%sDisk:%s     %s\n", colAccent,
-                                        colReset, disks->disks[i]);
+                                        colReset, disks->found[i]);
                                 // No compact - no bullet - multiple disks -
                                 // first disk
                                 else if (!pastFirst)
                                     outputPos += writeOutput(output + 
                                         outputPos, OUTPUT_LEN - outputPos,
                                         "%sDisks:%s    %s%s\n", colAccent,
-                                        colReset, icon, disks->disks[i]);
+                                        colReset, icon, disks->found[i]);
                                 // No compact - no bullet - multiple disks -
                                 // subsequent disks
                                 else 
                                     outputPos += writeOutput(output +
                                         outputPos, OUTPUT_LEN - outputPos,
                                         "          %s%s\n", icon,
-                                        disks->disks[i]);
+                                        disks->found[i]);
                             }
                             else
                             {
@@ -1643,21 +1646,21 @@ int main(int argc, char *argv[])
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
                                         "%sDsk:%s %s\n", colAccent,
-                                        colReset, disks->disks[i]);
+                                        colReset, disks->found[i]);
                                 // Compact - no bullet - multiple disks -
                                 // subsequent disks
                                 else 
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos, "     %s\n",
-                                        disks->disks[i]);
+                                        disks->found[i]);
                             }
                         }
                         else
                         {
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos, "%s%s\n", icon,
-                                disks->disks[i]);
+                                disks->found[i]);
                         }
                     }
                     pastFirst = 1;

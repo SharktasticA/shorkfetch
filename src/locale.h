@@ -16,18 +16,18 @@
 #ifndef LOCALE
 #define LOCALE
 
-#define LOCALES_LEN     128
+#define LOCALES_FOUND_LEN   128
 
 
 
 typedef struct
 {
-    char *locales;
+    char *found;
     int count;
-} LOCALES;
+} Locales;
 
 
 
-LOCALES *getLocales(void);
+Locales *getLocales(void);
 
 #endif

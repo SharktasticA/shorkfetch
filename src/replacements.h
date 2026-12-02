@@ -21,7 +21,7 @@
 #ifndef REPLACEMENTS
 #define REPLACEMENTS
 
-struct REPLACEMENT {
+struct Replacement {
     const char *match;
     const char *replacement;
     const int standalone;
@@ -29,7 +29,7 @@ struct REPLACEMENT {
 
 
 
-static const struct REPLACEMENT AMD_REPLACES[] = {
+static const struct Replacement AMD_REPLACES[] = {
     { " 486 DX",                " Am486DX",         0 },
     { "Am486DX/2",              "Am486DX2",         0 },
     { "Am486DX/4",              "Am486DX4",         0 },
@@ -52,7 +52,7 @@ static const int AMD_REPLACES_LEN = sizeof(AMD_REPLACES) /
 
 
 
-static const struct REPLACEMENT COMPACT_CPU_REPLACES[] = {
+static const struct Replacement COMPACT_CPU_REPLACES[] = {
     { "Core Solo",              "CS",           0 },
     { "Core Duo",               "CD",           0 },
     { "Core 2 Duo",             "C2D",          0 },
@@ -77,7 +77,7 @@ static const int COMPACT_CPU_REPLACES_LEN = sizeof(COMPACT_CPU_REPLACES) /
 
 
 
-static const struct REPLACEMENT COMPACT_GPU_REPLACES[] = {
+static const struct Replacement COMPACT_GPU_REPLACES[] = {
     { " Adapter",               "",             0 },
     { "Express ",               "",             0 },
     { "Extreme Graphics",       "ET",           0 },
@@ -100,7 +100,7 @@ static const int COMPACT_GPU_REPLACES_LEN = sizeof(COMPACT_GPU_REPLACES) /
 
 
 
-static const struct REPLACEMENT COMPACT_HOST_REPLACES[] = {
+static const struct Replacement COMPACT_HOST_REPLACES[] = {
     { "Windows Subsystem for Linux",    "WSL",      0 },
     { "virtual machine",                "VM",       0 },
 };
@@ -109,7 +109,7 @@ static const int COMPACT_HOST_REPLACES_LEN = sizeof(COMPACT_HOST_REPLACES) /
 
 
 
-static const struct REPLACEMENT COMPACT_OS_REPLACES[] = {
+static const struct Replacement COMPACT_OS_REPLACES[] = {
     { " GNU/Linux", "",     0 },
     { " INDEV",     "",     0 },
     { " Linux",     "",     0 }
@@ -119,7 +119,7 @@ static const int COMPACT_OS_REPLACES_LEN = sizeof(COMPACT_OS_REPLACES) /
 
 
 
-static const struct REPLACEMENT COMPANY_REPLACES[] = {
+static const struct Replacement COMPANY_REPLACES[] = {
     { "ASUSTeK COMPUTER",           "ASUS",     0 },
     { "LENOVO",                     "Lenovo",   0 },
     { "MEDIONPC",                   "Medion",   0 },
@@ -186,7 +186,7 @@ static const int GPU_FROM_CPU_SUFFIXES_LEN = sizeof(GPU_FROM_CPU_SUFFIXES) /
 
 
 
-static const struct REPLACEMENT INTEL_REPLACES[] = {
+static const struct Replacement INTEL_REPLACES[] = {
     { " 486 SX",                " i486SX",              0 },
     { "486SX/2",                "486SX2",               0 },
     { " 486 DX/4",              "DX4",                  0 },
@@ -205,13 +205,13 @@ static const int INTEL_REPLACES_LEN = sizeof(INTEL_REPLACES) /
 
 
 
-static const struct REPLACEMENT IDT_REPLACES[] = {};
+static const struct Replacement IDT_REPLACES[] = {};
 static const int IDT_REPLACES_LEN = sizeof(IDT_REPLACES) /
     sizeof(IDT_REPLACES[0]);
 
 
 
-static const struct REPLACEMENT VIA_REPLACES[] = {
+static const struct Replacement VIA_REPLACES[] = {
     { "Samuel",     "Cyrix III",    0 },
     { "Nehemiah",   "C3/Eden-N",    0 },    // See VIA C3
     { "Esther",     "C7",           0 }     // See VIA C7-M (6-10-9)

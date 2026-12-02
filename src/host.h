@@ -16,8 +16,8 @@
 #ifndef HOST
 #define HOST
 
-#define HOST_LEN        256
-#define VAL_BUFFER_LEN  128
+#define DMI_VAL_LEN     128
+#define HOST_LEN        128
 
 
 
@@ -29,12 +29,23 @@ typedef enum
 
 
 
-struct TYPE_NAME {
+struct TypeName {
     const char *type;
     const ProductFamily family;
     const char *name;
 };
 #endif
+
+typedef struct {
+    // Value of /sys/class/dmi/id/sys_vendor
+    char sysVen[DMI_VAL_LEN];
+    // Value of /sys/class/dmi/id/board_vendor
+    char boardVen[DMI_VAL_LEN];
+    // Value of /sys/class/dmi/id/product_family
+    char prodFam[DMI_VAL_LEN];
+    // Value of /sys/class/dmi/id/board_name
+    char boardName[DMI_VAL_LEN];
+} DMIVals;
 
 
 
@@ -51,7 +62,7 @@ static const int DMI_JUNK_LEN = sizeof(DMI_JUNK) / sizeof(DMI_JUNK[0]);
 // Hardcoded IBM type numbers to use in isIBMAndChanged(). We only record
 // product series that include members post-DMI 2.0 (1998), which for
 // ThinkPads, may provide the IBM type number but not the product name.
-static const struct TYPE_NAME IBM_TYPES[] = {
+static const struct TypeName IBM_TYPES[] = {
     { "1161", PF_THINKPAD, "i Series 1200/1300" },
     { "1171", PF_THINKPAD, "130/i Series 1200/1300" },
     { "1829", PF_THINKPAD, "R50/R51" },
@@ -185,11 +196,12 @@ static const int IBM_TYPES_LEN = sizeof(IBM_TYPES) / sizeof(IBM_TYPES[0]);
 
 
 
-char *getHost(void);
+DMIVals *getDMIVals(void);
+char *getHost(const DMIVals*);
 int inWSL(void);
 int isDMIValJunk(const char*);
 #ifndef NO_STR_CLEANING
-int isIBMAndChanged(const char*, char*);
+int isIBMAndChanged(const DMIVals*, char*);
 #endif
 
 #endif

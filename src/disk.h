@@ -16,20 +16,20 @@
 #ifndef DISK
 #define DISK
 
-#define DISK_LEN    259
-#define DISKS_LEN   10
-#define ROOT_LEN    64
+#define DISK_LEN            259
+#define DISKS_FOUND_LEN     10
+#define ROOT_LEN        64
 
 
 
 typedef struct {
-    char disks[DISKS_LEN][DISK_LEN];
+    char found[DISKS_FOUND_LEN][DISK_LEN];
     int count;
-} DISKS;
+} Disks;
 
 
 
-DISKS *getDisks(void);
+Disks *getDisks(void);
 char *getRoot(char*, char*, char*, const char*);
 
 #endif

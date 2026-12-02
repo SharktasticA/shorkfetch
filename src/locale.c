@@ -27,12 +27,12 @@
  * @return LOCALES pointer containing the locales and locale count; NULL if
  *         no locales found or invalid
  */
-LOCALES *getLocales(void)
+Locales *getLocales(void)
 {
-    LOCALES *result = malloc(sizeof(LOCALES));
+    Locales *result = malloc(sizeof(Locales));
     if (!result)
         return NULL;
-    result->locales = NULL;
+    result->found = NULL;
     result->count = 0;
 
     // Get raw locales value from setlocale
@@ -54,8 +54,8 @@ LOCALES *getLocales(void)
     // locales
     if (strpbrk(localesRaw, "=;") != NULL)
     {
-        result->locales = calloc(1, LOCALES_LEN);
-        if (!result->locales)
+        result->found = calloc(1, LOCALES_FOUND_LEN);
+        if (!result->found)
         {
             free(localesRaw);
             return NULL;
@@ -73,9 +73,9 @@ LOCALES *getLocales(void)
                 {
                     char needle[128];
                     snprintf(needle, sizeof(needle), "%s, ", val);
-                    if (strstr(result->locales, needle) == NULL)
+                    if (strstr(result->found, needle) == NULL)
                     {
-                        strcat(result->locales, needle);
+                        strcat(result->found, needle);
                         result->count++;
                     }
                 }
@@ -83,9 +83,9 @@ LOCALES *getLocales(void)
             semiTok = strtok_r(NULL, ";", &prevPos);
         }
 
-        size_t len = strlen(result->locales);
+        size_t len = strlen(result->found);
         if (len >= 2)
-            result->locales[len - 2] = '\0';
+            result->found[len - 2] = '\0';
 
         free(localesRaw);
     }
@@ -94,7 +94,7 @@ LOCALES *getLocales(void)
     {
         if (strcmp(localesRaw, "C") != 0)
         {
-            result->locales = localesRaw;
+            result->found = localesRaw;
             result->count = 1;
         }
         else
@@ -103,7 +103,7 @@ LOCALES *getLocales(void)
 
     if (result->count == 0)
     {
-        free(result->locales);
+        free(result->found);
         free(result);
         return NULL;
     }
