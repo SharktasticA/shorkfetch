@@ -26,19 +26,6 @@
 
 
 
-static const Battery BATTERIES[] = {
-    {
-        90, "LGC 01AV421", "not charging"
-    },
-    {
-        55, "LGC 01AV490", "discharging"
-    },
-    {
-        10, "BAT3", "discharging"
-    },
-};
-static const int BATTERIES_LEN = sizeof(BATTERIES) / sizeof(BATTERIES[0]);
-
 static const DMIVals DMI_VALS[] = {
     {
         "Acer", "Acer", "BDW", "USOPP_BH"
@@ -465,14 +452,24 @@ void testInterpretBattery(void)
     printf("## INTERPRET BATTERY TEST ##\n");
     printf("############################\n");
 
+    const Battery batteries[] = {
+        { 100, "BAT0", { "Full", "full", "=", "high" } },
+        { 55, "BAT1", { "Charging", "charging", "+", "high" } },
+        { 0, "BAT0", { "Unknown", "unknown", "?", "med" } },
+        { 10, "BAT3", { "Discharging", "draining", "-", "low" } },
+        { 90, "LGC 01AV421", { "Not charging", "constant", "=", "med" } },
+        { 55, "LGC 01AV490", { "Discharging", "draining", "-", "low" } },
+    };
+    const int batteriesLen = sizeof(batteries) / sizeof(batteries[0]);
+
     char *colPctLow = validateColour(CONFIG.colPctLow);
     char *colPctMed = validateColour(CONFIG.colPctMed);
     char *colPctHigh = validateColour(CONFIG.colPctHigh);
     char *colReset = "\033[" COL_RESET "m";
 
-    for (int i = 0; i < BATTERIES_LEN; i++)
+    for (int i = 0; i < batteriesLen; i++)
     {
-        char *battery = interpretBattery(&BATTERIES[i], colPctHigh,
+        char *battery = interpretBattery(&batteries[i], colPctHigh,
             colPctMed, colPctLow, colReset);
         if (battery)
             printf("%s\n", battery);

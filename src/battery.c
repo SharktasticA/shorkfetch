@@ -14,14 +14,27 @@
 
 
 #include "../shorkcommon/general.h"
+#include "../shorkcommon/shorkmenu.h"
 
 #include "battery.h"
 
-#include <ctype.h>
 #include <linux/limits.h>
 #include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+
+
+static const BatteryStatus BATTERY_STATUSES[] = {
+    { "Charging",       "charging", "+", "high" },
+    { "Discharging",    "draining", "-", "low" },
+    { "Full",           "full",     "=", "high" },
+    { "Not charging",   "constant", "=", "med" },
+    { "Unknown",        "unknown",  "?", "med" },
+};
+static const int BATTERY_STATUSES_LEN = sizeof(BATTERY_STATUSES) /
+    sizeof(BATTERY_STATUSES[0]);
 
 
 
@@ -87,10 +100,11 @@ Battery *getBatteries(int *countOut)
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/status", i);
         if (!readFile(path, buffer, BATTERY_VAL_LEN))
         {
-            for (char *c = buffer; *c; c++)
-                *c = (char)tolower((unsigned char)*c);
-            snprintf(batteries[found].status, BATTERY_VAL_LEN, "%s",
-                buffer);
+            for (int i = 0; i < BATTERY_STATUSES_LEN; i++)
+                if (strcmp(BATTERY_STATUSES[i].kernel, buffer) == 0)
+                    batteries[found].status = BATTERY_STATUSES[i];
+            if (batteries[found].status.kernel == NULL)
+                continue;
         }
 
         batteries[found].charge = -1;
@@ -128,7 +142,7 @@ char *interpretBattery(const Battery *battery, char *colPctLow,
     char *colPctMed, char *colPctHigh, const char *colReset)
 {
     if (!battery || battery->charge == -1 || battery->name[0] == '\0' ||
-        battery->status[0] == '\0')
+        battery->status.kernel == NULL)
         return NULL;
 
     char *result = malloc(BATTERY_LEN);
@@ -136,13 +150,20 @@ char *interpretBattery(const Battery *battery, char *colPctLow,
         return NULL;
     result[0] = '\0';
 
-    char *col = colPctLow;
+    char *pctCol = colPctLow;
     if (battery->charge >= 70)
-        col = colPctHigh;
+        pctCol = colPctHigh;
     else if (battery->charge >= 25)
-        col = colPctMed;
+        pctCol = colPctMed;
 
-    snprintf(result, BATTERY_LEN, "%s (%s%d%%%s, %s)", battery->name, col,
-        battery->charge, colReset, battery->status);
+    char *statusCol = colPctMed;
+    if (strcmp(battery->status.colour, "high") == 0)
+        statusCol = colPctHigh;
+    else if (strcmp(battery->status.colour, "low") == 0)
+        statusCol = colPctLow;
+
+    snprintf(result, BATTERY_LEN, "%s (%s%d%%%s, %s%s%s)", battery->name,
+        pctCol, battery->charge, colReset, statusCol,
+        COMPACT ? battery->status.compact : battery->status.normal, colReset);
     return result;
 }
