@@ -108,14 +108,40 @@ Battery *getBatteries(int *countOut)
         }
 
         batteries[found].charge = -1;
-        snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/capacity",
-            i);
+        long now = 0, full = 0;
+
+        // Try to calculate charge based on energy_now and energy_full to
+        // take into account possible battery degradation
+        snprintf(path, PATH_MAX,
+            "/sys/class/power_supply/BAT%d/energy_now", i);
         if (!readFile(path, buffer, BATTERY_VAL_LEN))
         {
             char *end;
-            long v = strtol(buffer, &end, 10);
-            if (end != buffer && v >= 0 && v <= 100)
-                batteries[found].charge = (int)v;
+            now = strtol(buffer, &end, 10);
+        }
+        snprintf(path, PATH_MAX,
+            "/sys/class/power_supply/BAT%d/energy_full", i);
+        if (!readFile(path, buffer, BATTERY_VAL_LEN))
+        {
+            char *end;
+            full = strtol(buffer, &end, 10);
+        }
+        if (full > 0)
+            batteries[found].charge = (now * 100) / full;
+
+        // Fallback: use the given capacity value (does NOT take into
+        // account possible battery degradation)
+        if (batteries[found].charge == -1)
+        {
+            snprintf(path, PATH_MAX,
+                "/sys/class/power_supply/BAT%d/capacity", i);
+            if (!readFile(path, buffer, BATTERY_VAL_LEN))
+            {
+                char *end;
+                long v = strtol(buffer, &end, 10);
+                if (end != buffer && v >= 0 && v <= 100)
+                    batteries[found].charge = (int)v;
+            }
         }
 
         found++;
