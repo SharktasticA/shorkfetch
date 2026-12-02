@@ -1170,7 +1170,7 @@ int main(int argc, char *argv[])
                         else
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
-                                "%sLocales:%s  %s\n", colAccent, colReset,
+                                "%sLocales:%s   %s\n", colAccent, colReset,
                                 locales->found);
                     }
                     else
