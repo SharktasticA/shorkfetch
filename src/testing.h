@@ -274,7 +274,7 @@ const int GPUS_LEN = sizeof(GPUS) / sizeof(GPUS[0]);
 
 /**
  * Tests the getCPU (and by extension the cleanCPUName) function to ensure they
- * intepret our a set ofcpuinfo examples and extract a GPU name if present in
+ * interpret our a set ofcpuinfo examples and extract a GPU name if present in
  * the CPU name
  */
 void testGetCPU(void)
@@ -472,7 +472,7 @@ void testInterpretBattery(void)
 
     for (int i = 0; i < BATTERIES_LEN; i++)
     {
-        char *battery = intepretBattery(&BATTERIES[i], colPctHigh,
+        char *battery = interpretBattery(&BATTERIES[i], colPctHigh,
             colPctMed, colPctLow, colReset);
         if (battery)
             printf("%s\n", battery);

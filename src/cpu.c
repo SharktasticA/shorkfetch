@@ -1376,7 +1376,7 @@ int hasFlag(const CPUData *cpu, const char *flag)
  * Builds a complete CPU string from given CPU data. It also applies various
  * corrections to handle quirks and edgecases, and tries to differentiate
  * processors with similar data.
- * @param cpu A pointer to a CPUData struct containing the data to intepret
+ * @param cpu A pointer to a CPUData struct containing the data to interpret
  * @param gpuFromCPU A pointer to a string for returning an possible GPU
  *                   name decided by a specific CPUs
  * @return String containing the CPU's name and core/thread specs; empty

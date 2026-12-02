@@ -19,6 +19,7 @@
 #include "../shorkcommon/shorkmenu.h"
 
 #include "art.h"
+#include "battery.h"
 #include "conf.h"
 #include "cpu.h"
 #include "de-wm.h"
@@ -1014,7 +1015,7 @@ int main(int argc, char *argv[])
                         if (!COMPACT)
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
-                                "%sLogin:%s    %s@%s\n",
+                                "%sLogin:%s     %s@%s\n",
                                 colAccent, colReset, username, hostname);
                         else
                             outputPos += writeOutput(output + outputPos,
@@ -1040,7 +1041,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sHost:%s     %s\n",
+                            OUTPUT_LEN - outputPos, "%sHost:%s      %s\n",
                             colAccent, colReset, host);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1062,7 +1063,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sOS:%s       %s\n",
+                            OUTPUT_LEN - outputPos, "%sOS:%s        %s\n",
                             colAccent, colReset, os);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1086,7 +1087,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sKernel:%s   %s\n",
+                            OUTPUT_LEN - outputPos, "%sKernel:%s    %s\n",
                             colAccent, colReset, kernel);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1111,7 +1112,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sUptime:%s   %s\n",
+                            OUTPUT_LEN - outputPos, "%sUptime:%s    %s\n",
                             colAccent, colReset, uptime);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1136,7 +1137,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sPackages:%s %s\n",
+                            OUTPUT_LEN - outputPos, "%sPackages:%s  %s\n",
                             colAccent, colReset, pkgs);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1164,7 +1165,7 @@ int main(int argc, char *argv[])
                         if (locales->count == 1)
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
-                                "%sLocale:%s   %s\n", colAccent, colReset,
+                                "%sLocale:%s    %s\n", colAccent, colReset,
                                 locales->found);
                         else
                             outputPos += writeOutput(output + outputPos,
@@ -1215,7 +1216,7 @@ int main(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sScreen:%s   %s\n", colAccent,
+                                        "%sScreen:%s    %s\n", colAccent,
                                         colReset, screen);
                                 // No compact - no bullet - multiple screens
                                 // - first screen
@@ -1223,7 +1224,7 @@ int main(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sScreens:%s  %s%s\n", colAccent,
+                                        "%sScreens:%s   %s%s\n", colAccent,
                                         colReset, icon, screen);
                                 // No compact - no bullet - multiple screens
                                 // - subsequent screens
@@ -1231,7 +1232,7 @@ int main(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "          %s%s\n", icon, screen);
+                                        "           %s%s\n", icon, screen);
                             }
                             else
                             {
@@ -1275,7 +1276,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sDE:%s       %s\n",
+                            OUTPUT_LEN - outputPos, "%sDE:%s        %s\n",
                             colAccent, colReset, de);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1306,7 +1307,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sWM:%s       %s%s\n",
+                            OUTPUT_LEN - outputPos, "%sWM:%s        %s%s\n",
                             colAccent, colReset, wm, server);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1337,7 +1338,7 @@ int main(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos,
-                            "%sTerminal:%s %s\n", colAccent,
+                            "%sTerminal:%s  %s\n", colAccent,
                             colReset, trm);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1365,7 +1366,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sConsole:%s  %dx%d\n",
+                            OUTPUT_LEN - outputPos, "%sConsole:%s   %dx%d\n",
                             colAccent, colReset, TERM_SIZE.ws_col,
                             TERM_SIZE.ws_row);
                     else
@@ -1399,7 +1400,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sShell:%s    %s\n",
+                            OUTPUT_LEN - outputPos, "%sShell:%s     %s\n",
                             colAccent, colReset, shell);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1424,7 +1425,7 @@ int main(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos,
-                            "%sCPU:%s      %s\n", colAccent, colReset,
+                            "%sCPU:%s       %s\n", colAccent, colReset,
                             cpuStr);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1466,19 +1467,19 @@ int main(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sGPU:%s      %s\n", colAccent,
+                                        "%sGPU:%s       %s\n", colAccent,
                                         colReset, gpuStr);
                                 else if (!pastFirst)
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sGPUs:%s     %s%s\n", colAccent,
+                                        "%sGPUs:%s      %s%s\n", colAccent,
                                         colReset, icon, gpuStr);
                                 else
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "          %s%s\n", icon, gpuStr);
+                                        "           %s%s\n", icon, gpuStr);
                             }
                             else
                             {
@@ -1516,7 +1517,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sGPU:%s      %s\n",
+                            OUTPUT_LEN - outputPos, "%sGPU:%s       %s\n",
                             colAccent, colReset, gpuFromCPU);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1542,7 +1543,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sRAM:%s      %s\n",
+                            OUTPUT_LEN - outputPos, "%sRAM:%s       %s\n",
                             colAccent, colReset, ram);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1575,7 +1576,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sSwap:%s     %s\n",
+                            OUTPUT_LEN - outputPos, "%sSwap:%s      %s\n",
                             colAccent, colReset, swap);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1621,21 +1622,21 @@ int main(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sDisk:%s     %s\n", colAccent,
+                                        "%sDisk:%s      %s\n", colAccent,
                                         colReset, disks->found[i]);
                                 // No compact - no bullet - multiple disks -
                                 // first disk
                                 else if (!pastFirst)
                                     outputPos += writeOutput(output + 
                                         outputPos, OUTPUT_LEN - outputPos,
-                                        "%sDisks:%s    %s%s\n", colAccent,
+                                        "%sDisks:%s     %s%s\n", colAccent,
                                         colReset, icon, disks->found[i]);
                                 // No compact - no bullet - multiple disks -
                                 // subsequent disks
                                 else 
                                     outputPos += writeOutput(output +
                                         outputPos, OUTPUT_LEN - outputPos,
-                                        "          %s%s\n", icon,
+                                        "           %s%s\n", icon,
                                         disks->found[i]);
                             }
                             else
@@ -1680,7 +1681,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sRoot:%s     %s\n",
+                            OUTPUT_LEN - outputPos, "%sRoot:%s      %s\n",
                             colAccent, colReset, root);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1701,6 +1702,79 @@ int main(int argc, char *argv[])
             }
             free(root);
         }
+        else if (strcmp(fieldsProcessed[i], "bat") == 0)
+        {
+            int noBatteries = 0;
+            Battery *batteries = getBatteries(&noBatteries);
+
+            if (batteries && noBatteries > 0)
+            {
+                int pastFirst = 0;
+                char icon[100] = {0};
+                if (CONFIG.charBullet != '\0')
+                    snprintf(icon, sizeof(icon), " %s%c%s ", colBullet,
+                        CONFIG.charBullet, colReset);
+
+                for (int j = 0; j < noBatteries; j++)
+                {
+                    char *batteryStr = interpretBattery(&batteries[j],
+                        colPctHigh, colPctMed, colPctLow, colReset);
+
+                    if (batteryStr && batteryStr[0] != '\0')
+                    {
+                        if (!CONFIG.showEsc) printShorkLine();
+                        if (CONFIG.mode == VM_NORMAL)
+                        {
+                            if (!COMPACT)
+                            {
+                                if (noBatteries == 1)
+                                    outputPos += writeOutput(
+                                        output + outputPos,
+                                        OUTPUT_LEN - outputPos,
+                                        "%sBattery:%s   %s\n", colAccent,
+                                        colReset, batteryStr);
+                                else if (!pastFirst)
+                                    outputPos += writeOutput(
+                                        output + outputPos,
+                                        OUTPUT_LEN - outputPos,
+                                        "%sBatteries:%s %s%s\n", colAccent,
+                                        colReset, icon, batteryStr);
+                                else
+                                    outputPos += writeOutput(
+                                        output + outputPos,
+                                        OUTPUT_LEN - outputPos,
+                                        "           %s%s\n", icon,
+                                        batteryStr);
+                            }
+                            else
+                            {
+                                if (noBatteries == 1 || !pastFirst)
+                                    outputPos += writeOutput(
+                                        output + outputPos,
+                                        OUTPUT_LEN - outputPos,
+                                        "%sBat:%s %s\n", colAccent,
+                                        colReset, batteryStr);
+                                else
+                                    outputPos += writeOutput(
+                                        output + outputPos,
+                                        OUTPUT_LEN - outputPos,
+                                        "     %s\n", batteryStr);
+                            }
+                        }
+                        else
+                        {
+                            outputPos += writeOutput(output + outputPos,
+                                OUTPUT_LEN - outputPos, "%s%s\n", icon,
+                                batteryStr);
+                        }
+                    }
+
+                    free(batteryStr);
+                    pastFirst = 1;
+                }
+                free(batteries);
+            }
+        }
         else if (strcmp(fieldsProcessed[i], "lip") == 0 && CONFIG.showIP)
         {
             char *localIP = getLocalIP();
@@ -1711,7 +1785,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sLocal IP:%s %s\n",
+                            OUTPUT_LEN - outputPos, "%sLocal IP:%s  %s\n",
                             colAccent, colReset, localIP);
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1742,7 +1816,7 @@ int main(int argc, char *argv[])
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sExt. IP:%s  %s\n",
+                            OUTPUT_LEN - outputPos, "%sExt. IP:%s   %s\n",
                             colAccent, colReset, extIP);
                     else
                         outputPos += writeOutput(output + outputPos,

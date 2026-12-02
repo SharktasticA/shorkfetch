@@ -61,7 +61,7 @@ DMIVals *getDMIVals(void)
 }
 
 /**
- * Gets the host computer's name by intepreting DMI/SMBIOS values or
+ * Gets the host computer's name by interpreting DMI/SMBIOS values or
  * performing some platform-specific tests.
  * @param vals DMI/SMBIOS values to work with
  * @return String containing host computer's name; NULL if no host info

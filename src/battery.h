@@ -34,6 +34,6 @@ typedef struct {
 
 
 Battery *getBatteries(int*);
-char *intepretBattery(const Battery*, char*, char*, char*, const char*);
+char *interpretBattery(const Battery*, char*, char*, char*, const char*);
 
 #endif

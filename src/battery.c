@@ -59,7 +59,7 @@ Battery *getBatteries(int *countOut)
         // Skip batteries explicitly reported as not installed
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/present",
             i);
-        if (!readFile(path, buffer, BATTERY_VAL_LEN) && buffer[0] == '1')
+        if (!readFile(path, buffer, BATTERY_VAL_LEN) && buffer[0] == '0')
             continue;
 
         size_t nameLen = 0;
@@ -70,7 +70,8 @@ Battery *getBatteries(int *countOut)
         {
             nameLen += snprintf(batteries[found].name, BATTERY_VAL_LEN,
                 "%s", buffer);
-            nameLen = BATTERY_VAL_LEN - 1;
+            if (nameLen >= BATTERY_VAL_LEN)
+                nameLen = BATTERY_VAL_LEN - 1;
         }
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/model_name",
             i);
@@ -118,12 +119,12 @@ Battery *getBatteries(int *countOut)
 }
 
 /**
- * Inteprets the given battery information into a single string summarising
+ * Interprets the given battery information into a single string summarising
  * its values.
  * @return String containing the battery's name, charge percentage and
  *         current status; NULL if error
  */
-char *intepretBattery(const Battery *battery, char *colPctLow,
+char *interpretBattery(const Battery *battery, char *colPctLow,
     char *colPctMed, char *colPctHigh, const char *colReset)
 {
     if (!battery || battery->charge == -1 || battery->name[0] == '\0' ||
@@ -136,9 +137,9 @@ char *intepretBattery(const Battery *battery, char *colPctLow,
     result[0] = '\0';
 
     char *col = colPctLow;
-    if (battery->charge >= 80)
+    if (battery->charge >= 70)
         col = colPctHigh;
-    else if (battery->charge >= 50)
+    else if (battery->charge >= 25)
         col = colPctMed;
 
     snprintf(result, BATTERY_LEN, "%s (%s%d%%%s, %s)", battery->name, col,
