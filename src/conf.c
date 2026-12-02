@@ -349,9 +349,11 @@ void writeConf(Config conf)
         fprintf(stream, "showIP=%d\n", conf.showIP);
         fprintf(stream, "showOSArch=%d\n", conf.showOSArch);
         fprintf(stream, "showRev=%d\n", conf.showRev);
+        
+        fflush(stream);
+        fsync(fileno(stream));
         fclose(stream);
     }
-    sync();
 }
 #else
 int deleteConf(void) { return 1; }
