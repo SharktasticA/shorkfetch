@@ -179,7 +179,7 @@ char *interpretBattery(const Battery *battery, char *colPctLow,
     char *pctCol = colPctLow;
     if (battery->charge >= 70)
         pctCol = colPctHigh;
-    else if (battery->charge >= 25)
+    else if (battery->charge >= 30)
         pctCol = colPctMed;
 
     char *statusCol = colPctMed;

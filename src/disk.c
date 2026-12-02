@@ -142,9 +142,9 @@ char *getRoot(char *colPctLow, char *colPctMed, char *colPctHigh,
     {
         int pct = total ? (int)((used * 100) / total) : 0;
         char *col = colPctLow;
-        if (pct >= 80)
+        if (pct >= 70)
             col = colPctHigh;
-        else if (pct >= 50)
+        else if (pct >= 30)
             col = colPctMed;
         snprintf(root, ROOT_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr,
             col, pct, colReset);

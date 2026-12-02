@@ -1,8 +1,14 @@
 {
     description = "A cute, shark-themed Linux fetch tool that displays system, hardware, and environment information in a summarised format";
     inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    inputs.shorkcommon = { url = "github:SharktasticA/shorkcommon"; flake = false; };
-    inputs.cpuinfo-ds = { url = "github:SharktasticA/cpuinfo-ds"; flake = false; };
+    inputs.shorkcommon = {
+        url = "github:SharktasticA/shorkcommon/6ea055ddd744e12e5dfa35ff62b60e9dce8f4c3f";
+        flake = false;
+    };
+    inputs.cpuinfo-ds = {
+        url = "github:SharktasticA/cpuinfo-ds/6a9e45538c5714179e7e35cd7bb35b998e346578";
+        flake = false;
+    };
 
     outputs = { self, nixpkgs, shorkcommon, cpuinfo-ds, ... }:
     {

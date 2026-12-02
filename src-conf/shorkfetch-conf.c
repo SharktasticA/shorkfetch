@@ -343,25 +343,25 @@ void colMenu(char *title, char *desc, char *val)
 void colPclMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for low \%",
-        "Sets the colour for a percentage when it is lower than 50\%",
-        CONFIG.colPctLow);
+    colMenu("Colour for low data/high charge \%",
+        "Sets the colour for a percentage when it is below 30 (data) or 70 "
+        "or above (charge)", CONFIG.colPctLow);
 }
 
 void colPcmMenu(MenuItem context)
 {
     (void)context;
     colMenu("Colour for medium \%",
-        "Sets the colour for a percentage when it is between 50% and 79\%",
+        "Sets the colour for a percentage when it is between 30 and 69",
         CONFIG.colPctMed);
 }
 
 void colPchMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for high \%",
-        "Sets the colour for a percentage when it is 80% or higher",
-        CONFIG.colPctHigh);
+    colMenu("Colour for high data/low charge \%",
+        "Sets the colour for a percentage when it is 70 or above (data) "
+        "or below 30 (charge)", CONFIG.colPctHigh);
 }
 
 void colSepMenu(MenuItem context)
@@ -653,9 +653,11 @@ int mainMenu(void)
 #endif
         { "acc", "Colour for accents", "", colAccMenu, 1, 0 },
         { "bul", "Colour for bullets", "", colBulMenu, 1, 0 },
-        { "pcl", "Colour for low \%", "", colPclMenu, 1, 0 },
+        { "pcl", "Colour for low data/high charge \%", "", colPclMenu, 1,
+            0 },
         { "pcm", "Colour for medium \%", "", colPcmMenu, 1, 0 },
-        { "pch", "Colour for high \%", "", colPchMenu, 1, 0 },
+        { "pch", "Colour for high data/low charge \%", "", colPchMenu, 1,
+            0 },
         { "spC", "Colour for separators", "", colSepMenu, 1, 0 },
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);

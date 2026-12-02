@@ -235,9 +235,9 @@ void showHelp(void)
     free(help);
 
     WORD_WRAPPED *highCol = wordWrap("-H, --high-col     Specifies a "
-        "custom high percentage colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
-        0, 0);
+        "custom high data/low charge percentage colour; no assignment "
+        "returns the current colour and exits\n", TERM_SIZE.ws_col,
+        "                   ", NULL, 0, 0);
     printf("%s", highCol->str);
     free(highCol->str);
     free(highCol);
@@ -260,8 +260,9 @@ void showHelp(void)
     free(ip);
 
     WORD_WRAPPED *lowCol = wordWrap("-l, --low-col      Specifies a custom "
-        "low percentage colour; no assignment returns the current colour "
-        "and exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        "low data/high charge percentage colour; no assignment returns the "
+        "current colour and exits\n", TERM_SIZE.ws_col,
+        "                   ", NULL, 0, 0);
     printf("%s", lowCol->str);
     free(lowCol->str);
     free(lowCol);
@@ -363,7 +364,7 @@ void showHelp(void)
 
     WORD_WRAPPED *fieldNames = wordWrap("Fields: log (user@hostname), "
         "host, os, krn, upt, pkgs, loc, scn, de, wm, trm, sh, cpu, gpu, "
-        "ram, swap, dsk, root, lip, xip, clrs, clba, clbr, "
+        "ram, swap, dsk, root, bat, lip, xip, clrs, clba, clbr, "
         "--- (separator), single blank space (blank line)\n",
         TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s", fieldNames->str);

@@ -88,15 +88,20 @@ Below are some optional parameters you can include when running `make` or `make 
 * `-e`, `--expr`: Specifies a custom SHORK ASCII art expression; no assignment returns the current expression and exits
 * `-f`, `--fields`: Specifies a custom fields list and order; no assignment returns the list of current fields and exits
 * `-h`, `--help`: Shows help information and exits
-* `-H`, `--high-col`: Specifies a custom high percentage colour; no assignment returns the current colour and exits
+* `-H`, `--high-col`: Specifies a custom high data/low charge percentage colour; no assignment returns the current colour and exits
+    * For data values, this affects percentages 70 or above.
+    * For charge values, this affects percentages 29 or below.
 * `--iha=0|1`: Disable/enable Intel Hybrid Architecture-specific core counting; no assignment returns the current setting and exits
     * Only available for x86
     * Enabled: (e.g.) `Intel Core Ultra 7 155H (2L/8E/6P/22T)`
     * Disabled: (e.g.) `Intel Core Ultra 7 155H (16C/22T)`
 * `--ip=0|1`: Disable/enable IP address fields; no assignment returns the current setting and exits
-* `-l`, `--low-col`: Specifies a custom low percentage colour; no assignment returns the current colour and exits
+* `-l`, `--low-col`: Specifies a custom low data/high charge percentage colour; no assignment returns the current colour and exits
+    * For data values, this affects percentages 29 or below.
+    * For charge values, this affects percentages 70 or above.
 * `-u`, `--max-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
 * `-m`, `--med-col`: Specifies a custom medium percentage colour; no assignment returns the current colour and exits
+    * This affects percentages between 30 and 69.
 * `-o`, `--mode`: Selects which view mode to use: [n]ormal (default), [b]ullet list; no assignment returns the current mode and exits
 * `--os-arch=0|1`: Disable/enable OS architecture at the end of OS field's value; no assignment returns the current setting and exits
 * `--reset`: Resets to default, deletes configuration file and exits
@@ -157,6 +162,7 @@ Below are possible field names you can use with the `--fields` option. You enter
 | `swap` | Swap memory | 1 | ✓ |
 | `dsk` | Disk sizes | 1-10 | ✓ |
 | `root` | Root partition size | 1 | ✓ |
+| `bat` | Batteries | 1-4 | ✓ |
 | `lip` | Local IP address | 1 | ✓ |
 | `xip` | External IP address | 1 | |
 | `clrs` | ANSI escape code base & bright 16-colour palette | 2 | ✓ |

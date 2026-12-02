@@ -82,9 +82,9 @@ char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
     {
         int pct = mi.memTotal ? (int)((used * 100) / mi.memTotal) : 0;
         char *col = colPctLow;
-        if (pct >= 80)
+        if (pct >= 70)
             col = colPctHigh;
-        else if (pct >= 50)
+        else if (pct >= 30)
             col = colPctMed;
         snprintf(ram, RAM_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr, col,
             pct, colReset);
@@ -123,9 +123,9 @@ char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
     {
         int pct = mi.swapTotal ? (int)((used * 100) / mi.swapTotal) : 0;
         char *col = colPctLow;
-        if (pct >= 80)
+        if (pct >= 70)
             col = colPctHigh;
-        else if (pct >= 50)
+        else if (pct >= 30)
             col = colPctMed;
         snprintf(swap, RAM_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr,
             col, pct, colReset);
