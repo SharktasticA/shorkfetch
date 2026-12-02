@@ -892,6 +892,7 @@ int main(int argc, char *argv[])
     testInterpretScreen();
     testInterpretGPU();
     testGetCPU();
+    testInterpretBattery();
     return 0;
 #endif
 

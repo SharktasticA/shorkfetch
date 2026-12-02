@@ -18,7 +18,7 @@
 
 #define DISK_LEN            259
 #define DISKS_FOUND_LEN     10
-#define ROOT_LEN        64
+#define ROOT_LEN            64
 
 
 

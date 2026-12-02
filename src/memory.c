@@ -64,7 +64,7 @@ MemInfo getMemInfo(void)
 /**
  * @param mi /proc/meminfo data
  * @return String containing the system memory used and total amounts both
- *         numerically and as a percentage
+ *         numerically and as a percentage; NULL if error
  */
 char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
     const char *colReset)
@@ -99,21 +99,20 @@ char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
 }
 
 #ifndef SHORK_DISKETTE
-
 /**
  * @param mi /proc/meminfo data
  * @return String containing the system swap used and total amounts both
- *         numerically and as a percentage
+ *         numerically and as a percentage; NULL if error
  */
 char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
     char *colPctHigh, const char *colReset)
 {
     if (mi.swapTotal == 0)
-        return strdup("");
+        return NULL;
 
     char *swap = malloc(RAM_LEN);
     if (!swap)
-        return strdup("");
+        return NULL;
     swap[0] = '\0';
 
     long used = mi.swapTotal - mi.swapFree;
@@ -138,14 +137,11 @@ char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
 
     return swap;
 }
-
 #else
-
 char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
     char *colPctHigh, const char *colReset)
 {
     (void)mi; (void)colPctLow; (void)colPctMed; (void)colPctHigh;
     (void)colReset; return NULL;
 }
-
 #endif

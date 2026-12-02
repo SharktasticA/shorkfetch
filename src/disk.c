@@ -112,14 +112,14 @@ Disks *getDisks(void)
 
 /**
  * @return String containing the root partition's used and total size
- *         amounts both numerically and as a percentage
+ *         amounts both numerically and as a percentage; NULL on error
  */
 char *getRoot(char *colPctLow, char *colPctMed, char *colPctHigh,
     const char*colReset)
 {
     char *root = malloc(ROOT_LEN);
     if (!root)
-        return strdup("");
+        return NULL;
     root[0] = '\0';
 
     struct statvfs fs;

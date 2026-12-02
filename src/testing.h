@@ -15,6 +15,7 @@
 
 #ifdef TESTS
 
+#include "battery.h"
 #include "cpu.h"
 #include "gpu.h"
 #include "host.h"
@@ -24,6 +25,19 @@
 #include <linux/limits.h>
 
 
+
+static const Battery BATTERIES[] = {
+    {
+        90, "LGC 01AV421", "not charging"
+    },
+    {
+        55, "LGC 01AV490", "discharging"
+    },
+    {
+        10, "BAT3", "discharging"
+    },
+};
+static const int BATTERIES_LEN = sizeof(BATTERIES) / sizeof(BATTERIES[0]);
 
 static const DMIVals DMI_VALS[] = {
     {
@@ -443,6 +457,31 @@ void testGetHost(void)
         }
         free(host);
     }
+}
+
+void testInterpretBattery(void)
+{
+    printf("############################\n");
+    printf("## INTERPRET BATTERY TEST ##\n");
+    printf("############################\n");
+
+    char *colPctLow = validateColour(CONFIG.colPctLow);
+    char *colPctMed = validateColour(CONFIG.colPctMed);
+    char *colPctHigh = validateColour(CONFIG.colPctHigh);
+    char *colReset = "\033[" COL_RESET "m";
+
+    for (int i = 0; i < BATTERIES_LEN; i++)
+    {
+        char *battery = intepretBattery(&BATTERIES[i], colPctHigh,
+            colPctMed, colPctLow, colReset);
+        if (battery)
+            printf("%s\n", battery);
+        free(battery);
+    }
+
+    free(colPctLow);
+    free(colPctMed);
+    free(colPctHigh);
 }
 
 /**

@@ -65,6 +65,7 @@ const FieldInfo POSSIBLE_FIELDS[] =
     { "swap",   "Swap memory" },
     { "dsk",    "Disk sizes" },
     { "root",   "Root partition size" },
+    { "bat",    "Batteries" },
     { "lip",    "Local IP address" },
     { "xip",    "External IP address" },
     { "clrs",   "ANSI escape code base & bright 16-colour palette" },
