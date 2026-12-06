@@ -17,6 +17,7 @@ SHORKFETCH is young, and I would love to hear from you if you have tried SHORKFE
     * `cat /sys/class/dmi/id/board_vendor`
     * `cat /sys/class/dmi/id/product_family`
     * `cat /sys/class/dmi/id/board_name`
+    * `cat /sys/class/dmi/id/product_name`
 * DE/WM: `echo $XDG_CURRENT_DESKTOP`
 * CPU: `cat /proc/cpuinfo`
 * GPU: `lspci -nn | grep 0300`

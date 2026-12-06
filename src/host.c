@@ -108,6 +108,7 @@ char *getHost(const DMIVals *vals)
             int boardVenJunk = isDMIValJunk(vals->boardVen);
             int prodFamJunk = isDMIValJunk(vals->prodFam);
             int boardNameJunk = isDMIValJunk(vals->boardName);
+            int prodNameJunk = isDMIValJunk(vals->prodName);
 
             if (!sysVenJunk && boardVenJunk)
             {
@@ -145,7 +146,16 @@ char *getHost(const DMIVals *vals)
                         vals->sysVen, vals->boardVen);
             }
 
-            if (!prodFamJunk && boardNameJunk)
+            // Handle known vendors whose useful product name is ONLY in
+            // prodName
+            if (!prodNameJunk && strncasecmp(host, "acer", 4) == 0)
+            {
+                len += snprintf(host + len, HOST_LEN - len,
+                    "%s%s", len ? " " : "", vals->prodName);
+                if (len > HOST_LEN - 1)
+                    len = HOST_LEN - 1;
+            }
+            else if (!prodFamJunk && boardNameJunk)
             {
                 len += snprintf(host + len, HOST_LEN - len,
                     "%s%s", len ? " " : "", vals->prodFam);

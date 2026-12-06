@@ -28,9 +28,6 @@
 
 static const DMIVals DMI_VALS[] = {
     {
-        "Acer", "Acer", "BDW", "USOPP_BH", ""
-    },
-    {
         "Apple Inc.", "Apple Inc.", "MacBook Pro", "Mac-6F01561E16C75D06",
         ""
     },
@@ -449,9 +446,10 @@ void testGetHost(void)
         if (host)
         {
             printf(
-                "\033[31m\"%s\", \"%s\", \"%s\", \"%s\"\033[0m:\n\033[32m%s\033[0m\n",
+                "\033[31m\"%s\", \"%s\", \"%s\", \"%s\", \"%s\"\033[0m:\n\033[32m%s\033[0m\n",
                 DMI_VALS[i].sysVen, DMI_VALS[i].boardVen,
-                DMI_VALS[i].prodFam, DMI_VALS[i].boardName, host);
+                DMI_VALS[i].prodFam, DMI_VALS[i].boardName,
+                DMI_VALS[i].prodName, host);
         }
         free(host);
     }

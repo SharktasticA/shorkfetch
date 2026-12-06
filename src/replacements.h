@@ -134,11 +134,13 @@ static const int COMPANY_REPLACES_LEN = sizeof(COMPANY_REPLACES) /
 
 static const char *DELETIONS[] =
 {
+    ", inc.",
     ", Inc.",
     ", Inc",
     " INC.",
     " Inc.",
     " Inc",
+    " inc",
     "(R)",
     "(tm)",
     "(tm )",                            // For AMD Duron
