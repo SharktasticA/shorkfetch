@@ -320,15 +320,28 @@ int isIBMAndChanged(const DMIVals *vals, char *host)
 /**
  * Tests if a given /sys/class/dmi/id/... value is "junk".
  * @param str String to test
- * @return 1 if junk or empty; 0 if not
+ * @return 1 if junk, empty or all-zero; 0 if not
  */
 int isDMIValJunk(const char *str)
 {
     if (!str || str[0] == '\0')
         return 1;
 
+    int allZero = 1;
+    for (; *str != '\0'; str++)
+    {
+        if (*str != '0')
+        {
+            allZero = 0;
+            break;
+        }
+    }
+    if (allZero)
+        return 1;
+
     for (int i = 0; i < DMI_JUNK_LEN; i++)
         if (strcasecmp(str, DMI_JUNK[i]) == 0)
             return 1;
+
     return 0;
 }
