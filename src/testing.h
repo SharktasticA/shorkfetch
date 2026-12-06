@@ -28,71 +28,82 @@
 
 static const DMIVals DMI_VALS[] = {
     {
-        "Acer", "Acer", "BDW", "USOPP_BH"
+        "Acer", "Acer", "BDW", "USOPP_BH", ""
     },
     {
-        "Apple Inc.", "Apple Inc.", "MacBook Pro", "Mac-6F01561E16C75D06"
+        "Apple Inc.", "Apple Inc.", "MacBook Pro", "Mac-6F01561E16C75D06",
+        ""
     },
     {
         "ASUS", "ASUSTeK COMPUTER INC.", "To be filled by O.E.M.",
-        "ROG STRIX X870E-H GAMING WIFI7 HATSUNE MIKU EDITION"
+        "ROG STRIX X870E-H GAMING WIFI7 HATSUNE MIKU EDITION", ""
     },
     {
         "ASUSTeK COMPUTER INC.", "ASUSTeK COMPUTER INC.", "ROG Strix G16",
-        "G614PR"
+        "G614PR", ""
     },
     {
-        "Framework", "Framework", "Desktop", "FRANMFCP06"
+        "Framework", "Framework", "Desktop", "FRANMFCP06", ""
     },
     {
-        "FUJITSU", "FUJITSU", "FUTRO-FTS", "D3313-E1"
-    },
-    {
-        "Gigabyte Technology Co., Ltd.", "Gigabyte Technology Co., Ltd.",
-        "B550 MB", "B550I AORUS PRO AX"
+        "FUJITSU", "FUJITSU", "FUTRO-FTS", "D3313-E1", ""
     },
     {
         "Gigabyte Technology Co., Ltd.", "Gigabyte Technology Co., Ltd.",
-        "B650 MB", "B650 GAMING X AX V2"
+        "B550 MB", "B550I AORUS PRO AX", ""
     },
     {
         "Gigabyte Technology Co., Ltd.", "Gigabyte Technology Co., Ltd.",
-        "To be filled by O.E.M.", "B85N PHOENIX-CF"
+        "B650 MB", "B650 GAMING X AX V2", ""
     },
     {
-        "HP", "HP", "103C_53311M HP Pavilion Desktop PC", "8906"
+        "Gigabyte Technology Co., Ltd.", "Gigabyte Technology Co., Ltd.",
+        "To be filled by O.E.M.", "B85N PHOENIX-CF", ""
     },
     {
-        "IBM", "IBM", "265365U", "265365U"
+        "IBM", "IBM", "265365U", "265365U", ""
     },
     {
-        "Intel", "Intel Corporation", "", "NUC5i5RYB"
+        "Intel", "Intel Corporation", "", "NUC5i5RYB", ""
     },
     {
-        "LENOVO", "LENOVO", "LOQ 15APH8", "LNVNB161216"
+        "LENOVO", "LENOVO", "LOQ 15APH8", "LNVNB161216", ""
     },
     {
-        "MEDIONPC", "MICRO-STAR INTERNATIONAL CO., LTD", "", "MS-7012"
+        "MEDIONPC", "MICRO-STAR INTERNATIONAL CO., LTD", "", "MS-7012", ""
     },
     {
         "Micro-Star International Co., Ltd.",
-        "Micro-Star International Co., Ltd.", "GF", "MS-16W2"
+        "Micro-Star International Co., Ltd.", "GF", "MS-16W2", ""
     },
     {
         "Micro-Star International Co., Ltd.",
         "Micro-Star International Co., Ltd.",
-        "To be filled by O.E.M.", "PRO B850-P WIFI (MS-7E56)"
+        "To be filled by O.E.M.", "PRO B850-P WIFI (MS-7E56)", ""
     },
     {
         "Microsoft Corporation", "Microsoft Corporation", "Surface",
-        "Surface Pro 9"
+        "Surface Pro 9", ""
     },
     {
-        "System76", "System76", "Default string", "Thelio Mira"
+        "System76", "System76", "Default string", "Thelio Mira", ""
     },
     {
         "VMware, Inc.", "Intel Corporation", "",
-        "440BX Desktop Reference Platform"
+        "440BX Desktop Reference Platform", ""
+    },
+    {
+        "HP", "HP", "103C_53311M HP Pavilion Desktop PC", "8906", ""
+    },
+    {
+        "TOSHIBA", "TOSHIBA", "0000000000", "Satellite Pro R50-B",
+        "Satellite Pro R50-B"
+    },
+    {
+        "Acer", "Acer", "BDW", "USOPP_BH", "Aspire V3-574G"
+    },
+    {
+        "Acer, inc.", "Acer, Inc.", "", "Crane II", "TravelMate 4100"
     }
 };
 static const int DMI_VALS_LEN = sizeof(DMI_VALS) / sizeof(DMI_VALS[0]);

@@ -49,9 +49,11 @@ DMIVals *getDMIVals(void)
     readFile("/sys/class/dmi/id/board_vendor", vals->boardVen, DMI_VAL_LEN);
     readFile("/sys/class/dmi/id/product_family", vals->prodFam, DMI_VAL_LEN);
     readFile("/sys/class/dmi/id/board_name", vals->boardName, DMI_VAL_LEN);
+    readFile("/sys/class/dmi/id/product_name", vals->prodName, DMI_VAL_LEN);
 
     if (vals->sysVen[0] == '\0' && vals->boardVen[0] == '\0' &&
-        vals->prodFam[0] == '\0' && vals->boardName[0] == '\0')
+        vals->prodFam[0] == '\0' && vals->boardName[0] == '\0' &&
+        vals->prodName[0] == '\0')
     {
         free(vals);
         return NULL;

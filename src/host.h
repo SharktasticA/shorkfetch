@@ -29,13 +29,6 @@ typedef enum
 
 
 
-struct TypeName {
-    const char *type;
-    const ProductFamily family;
-    const char *name;
-};
-#endif
-
 typedef struct {
     // Value of /sys/class/dmi/id/sys_vendor
     char sysVen[DMI_VAL_LEN];
@@ -45,7 +38,16 @@ typedef struct {
     char prodFam[DMI_VAL_LEN];
     // Value of /sys/class/dmi/id/board_name
     char boardName[DMI_VAL_LEN];
+    // Value of /sys/class/dmi/id/product_name
+    char prodName[DMI_VAL_LEN];
 } DMIVals;
+
+struct TypeName {
+    const char *type;
+    const ProductFamily family;
+    const char *name;
+};
+#endif
 
 
 
