@@ -201,8 +201,29 @@ char *getHost(const DMIVals *vals)
             else if (strstr(host, COMPANY_REPLACES[i].match))
             {
                 char *tmp = findReplace(host, HOST_LEN,
-                        COMPANY_REPLACES[i].match,
-                        COMPANY_REPLACES[i].replacement);
+                    COMPANY_REPLACES[i].match,
+                    COMPANY_REPLACES[i].replacement);
+                if (tmp)
+                {
+                    strncpy(host, tmp, HOST_LEN - 1);
+                    host[HOST_LEN - 1] = '\0';
+                    free(tmp);
+                    replaces++;
+                }
+            }
+        }
+
+        // Apply product name replacements
+        replaces = 0;
+        for (int i = 0; i < PROD_NAME_REPLACES_LEN; i++)
+        {
+            if (PROD_NAME_REPLACES[i].standalone && replaces > 0)
+                continue;
+            else if (strstr(host, PROD_NAME_REPLACES[i].match))
+            {
+                char *tmp = findReplace(host, HOST_LEN,
+                    PROD_NAME_REPLACES[i].match,
+                    PROD_NAME_REPLACES[i].replacement);
                 if (tmp)
                 {
                     strncpy(host, tmp, HOST_LEN - 1);
@@ -303,10 +324,11 @@ int isASUSAndChanged(const DMIVals *vals, char *host)
         strncmp(vals->boardVen, "ASUS", 4) != 0)
         return 0;
 
-    // Catch if a VivoBook with a product name like
+    // Catch Vivobooks with a product name like
     // "VivoBook 12_ASUS Laptop E203MAH_E203MAH" that we can extract just
     // "VivoBook 12" from
-    if (strstr(vals->prodName, "VivoBook") &&
+    if ((strstr(vals->prodName, "VivoBook 1") ||
+            strstr(vals->prodName, "Vivobook 1")) &&
         strstr(vals->prodName, "_ASUS"))
     {
         const char *needle = strstr(vals->prodName, "_ASUS");
@@ -314,8 +336,22 @@ int isASUSAndChanged(const DMIVals *vals, char *host)
         {
             snprintf(host, HOST_LEN, "ASUS %.*s",
                 (int)(needle - vals->prodName), vals->prodName);
+            // Normalise to "Vivobook"
+            char *c = strstr(host, "VivoBook");
+            if (c) c[4] = 'b';
             return 1;
         }
+    }
+    // Catch Vivobooks that do not have their size in their product name,
+    // but can still be inferred from their board name. For example, the
+    // "15" in "M1502IA".
+    else if (strcasecmp(vals->prodFam, "Vivobook") == 0 && 
+        strlen(vals->boardName) >= 7 && vals->boardName[1] == '1' &&
+        isdigit((unsigned char)vals->boardName[2]))
+    {
+        snprintf(host, HOST_LEN, "ASUS Vivobook %c%c", vals->boardName[1],
+            vals->boardName[2]);
+        return 1;
     }
 
     return 0;

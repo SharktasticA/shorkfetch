@@ -101,6 +101,14 @@ static const DMIVals DMI_VALS[] = {
     },
     {
         "Acer, inc.", "Acer, Inc.", "", "Crane II", "TravelMate 4100"
+    },
+    {
+        "ASUSTeK COMPUTER INC.", "ASUSTeK COMPUTER INC.", "VivoBook",
+        "E203MAH", "VivoBook 12_ASUS Laptop E203MAH_E203MAH"
+    },
+    {
+        "ASUSTeK COMPUTER INC.", "ASUSTeK COMPUTER INC.", "Vivobook",
+        "M1502IA", "Vivobook_ASUSLaptop M1502IA_M1502IA"
     }
 };
 static const int DMI_VALS_LEN = sizeof(DMI_VALS) / sizeof(DMI_VALS[0]);

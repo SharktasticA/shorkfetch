@@ -213,6 +213,14 @@ static const int IDT_REPLACES_LEN = sizeof(IDT_REPLACES) /
 
 
 
+static const struct Replacement PROD_NAME_REPLACES[] = {
+    { "VivoBook",   "Vivobook",     0 },
+};
+static const int PROD_NAME_REPLACES_LEN = sizeof(PROD_NAME_REPLACES) /
+    sizeof(PROD_NAME_REPLACES[0]);
+
+
+
 static const struct Replacement VIA_REPLACES[] = {
     { "Samuel",     "Cyrix III",    0 },
     { "Nehemiah",   "C3/Eden-N",    0 },    // See VIA C3
