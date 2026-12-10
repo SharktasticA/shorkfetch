@@ -90,7 +90,8 @@ static const DMIVals DMI_VALS[] = {
         "440BX Desktop Reference Platform", ""
     },
     {
-        "HP", "HP", "103C_53311M HP Pavilion Desktop PC", "8906", ""
+        "HP", "HP", "103C_53311M HP Pavilion Desktop PC", "8906",
+        "HP Pavilion Gaming Desktop TG01-2xxx"
     },
     {
         "TOSHIBA", "TOSHIBA", "0000000000", "Satellite Pro R50-B",

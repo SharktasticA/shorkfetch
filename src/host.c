@@ -151,7 +151,8 @@ char *getHost(const DMIVals *vals)
 
             // Handle known vendors whose useful product name is ONLY in
             // prodName
-            if (!prodNameJunk && strncasecmp(host, "acer", 4) == 0)
+            if (!prodNameJunk && (strncasecmp(host, "acer", 4) == 0 ||
+                    strncasecmp(host, "hp", 2) == 0))
             {
                 len += snprintf(host + len, HOST_LEN - len,
                     "%s%s", len ? " " : "", vals->prodName);
@@ -274,6 +275,17 @@ char *getHost(const DMIVals *vals)
     (void)skipCleaning;
 #endif
 
+    // Catch if the first and second words are duplicates
+    size_t firstWordLen = strcspn(host, " ");
+    char *secondWordStart = host + firstWordLen + 1;
+    if (host[firstWordLen] == ' ' &&
+        strncmp(host, secondWordStart, firstWordLen) == 0)
+    {
+        char charAfterSecond = secondWordStart[firstWordLen];
+        if (charAfterSecond == ' ' || charAfterSecond == '\0')
+            memmove(host, secondWordStart, strlen(secondWordStart) + 1);
+    }
+
     return host;
 }
 
@@ -320,8 +332,7 @@ int isASUSAndChanged(const DMIVals *vals, char *host)
 {
     // Only proceed if the DMI/SMBIOS values and host strings are present,
     // any vendor value starts with "ASUS", and we have a board name value
-    if (!vals || !host || strncmp(vals->sysVen, "ASUS", 4) != 0 ||
-        strncmp(vals->boardVen, "ASUS", 4) != 0)
+    if (!vals || !host || strncmp(vals->sysVen, "ASUS", 4) != 0)
         return 0;
 
     // Catch Vivobooks with a product name like
