@@ -201,6 +201,9 @@ static const int IBM_TYPES_LEN = sizeof(IBM_TYPES) / sizeof(IBM_TYPES[0]);
 DMIVals *getDMIVals(void);
 char *getHost(const DMIVals*);
 int inWSL(void);
+#ifndef NO_STR_CLEANING
+int isASUSAndChanged(const DMIVals*, char*);
+#endif
 int isDMIValJunk(const char*);
 #ifndef NO_STR_CLEANING
 int isIBMAndChanged(const DMIVals*, char*);

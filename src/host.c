@@ -97,6 +97,9 @@ char *getHost(const DMIVals *vals)
             snprintf(host, HOST_LEN, "VMware virtual machine");
             skipCleaning = 1;
         }
+        // Test for ASUS-specific quirks
+        else if (isASUSAndChanged(vals, host))
+            skipCleaning = 1;
         // Test if we're an IBM product that may be able to use our IBM type
         // number references for a precise name
         else if (isIBMAndChanged(vals, host))
@@ -286,39 +289,31 @@ int inWSL(void)
 
 #ifndef NO_STR_CLEANING
 /**
- * Tests if we're running inside an IBM computer, and if so, try to assign a
- * specific host string via an IBM type number dictionary.
+ * Tests if we're running inside an ASUS computer, and if so, tries to get a
+ * host string via known ASUS-specific DMI value quirks.
  * @param vals DMI/SMBIOS values to work with
  * @param host Host string to potentially fill
- * @return 1 if IBM and host replaced; 0 if not IBM or host was not replaced
- *         or error 
+ * @return 1 if ASUS and host replaced; 0 if not or error 
  */
-int isIBMAndChanged(const DMIVals *vals, char *host)
+int isASUSAndChanged(const DMIVals *vals, char *host)
 {
     // Only proceed if the DMI/SMBIOS values and host strings are present,
-    // any vendor value starts with "IBM", and we have a board name value
-    if (!vals || !host || strncmp(vals->sysVen, "IBM", 3) != 0 ||
-        strncmp(vals->boardVen, "IBM", 3) != 0 ||
-        vals->boardName[0] == '\0')
+    // any vendor value starts with "ASUS", and we have a board name value
+    if (!vals || !host || strncmp(vals->sysVen, "ASUS", 4) != 0 ||
+        strncmp(vals->boardVen, "ASUS", 4) != 0)
         return 0;
 
-    // Make sure the 4 chars of vals->boardName are numeric
-    for (int i = 0; i < 4; i++)
-        if (!isdigit((unsigned char)vals->boardName[i]))
-            return 0;
-
-    char type[5];
-    memcpy(type, vals->boardName, 4);
-    type[4] = '\0';
-
-    for (int i = 0; i < IBM_TYPES_LEN; i++)
+    // Catch if a VivoBook with a product name like
+    // "VivoBook 12_ASUS Laptop E203MAH_E203MAH" that we can extract just
+    // "VivoBook 12" from
+    if (strstr(vals->prodName, "VivoBook") &&
+        strstr(vals->prodName, "_ASUS"))
     {
-        if (strcmp(type, IBM_TYPES[i].type) == 0)
+        const char *needle = strstr(vals->prodName, "_ASUS");
+        if (needle)
         {
-            char family[HOST_LEN] = {0};
-            if (IBM_TYPES[i].family == PF_THINKPAD)
-                snprintf(family, HOST_LEN, "ThinkPad ");
-            snprintf(host, HOST_LEN, "IBM %s%s", family, IBM_TYPES[i].name);
+            snprintf(host, HOST_LEN, "ASUS %.*s",
+                (int)(needle - vals->prodName), vals->prodName);
             return 1;
         }
     }
@@ -355,3 +350,45 @@ int isDMIValJunk(const char *str)
 
     return 0;
 }
+
+#ifndef NO_STR_CLEANING
+/**
+ * Tests if we're running inside an IBM computer, and if so, try to assign a
+ * specific host string via an IBM type number dictionary.
+ * @param vals DMI/SMBIOS values to work with
+ * @param host Host string to potentially fill
+ * @return 1 if IBM and host replaced; 0 if not or error 
+ */
+int isIBMAndChanged(const DMIVals *vals, char *host)
+{
+    // Only proceed if the DMI/SMBIOS values and host strings are present,
+    // any vendor value starts with "IBM", and we have a board name value
+    if (!vals || !host || strncmp(vals->sysVen, "IBM", 3) != 0 ||
+        strncmp(vals->boardVen, "IBM", 3) != 0 ||
+        vals->boardName[0] == '\0')
+        return 0;
+
+    // Make sure the 4 chars of vals->boardName are numeric
+    for (int i = 0; i < 4; i++)
+        if (!isdigit((unsigned char)vals->boardName[i]))
+            return 0;
+
+    char type[5];
+    memcpy(type, vals->boardName, 4);
+    type[4] = '\0';
+
+    for (int i = 0; i < IBM_TYPES_LEN; i++)
+    {
+        if (strcmp(type, IBM_TYPES[i].type) == 0)
+        {
+            char family[HOST_LEN] = {0};
+            if (IBM_TYPES[i].family == PF_THINKPAD)
+                snprintf(family, HOST_LEN, "ThinkPad ");
+            snprintf(host, HOST_LEN, "IBM %s%s", family, IBM_TYPES[i].name);
+            return 1;
+        }
+    }
+
+    return 0;
+}
+#endif
