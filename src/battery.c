@@ -59,7 +59,7 @@ Battery *getBatteries(int *countOut)
         return NULL;
 
     char path[PATH_MAX] = {0};
-    char buffer[BATTERY_VAL_LEN] = {0};
+    char buffer[BATTERY_VAL_LEN - 1] = {0};
     int found = 0;
 
     for (int i = 0; i < MAX_BATTERIES; i++)
@@ -72,14 +72,17 @@ Battery *getBatteries(int *countOut)
         // Skip batteries explicitly reported as not installed
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/present",
             i);
-        if (!readFile(path, buffer, BATTERY_VAL_LEN) && buffer[0] == '0')
+        if (!readFile(path, buffer, sizeof(buffer)) && buffer[0] == '0')
             continue;
+
+        // Clear leftovers from a potential previously skipped battery
+        memset(&batteries[found], 0, sizeof batteries[found]);
 
         size_t nameLen = 0;
         // Try to get manufacturer + model name as battery's name
         snprintf(path, PATH_MAX,
             "/sys/class/power_supply/BAT%d/manufacturer", i);
-        if (!readFile(path, buffer, BATTERY_VAL_LEN))
+        if (!readFile(path, buffer, sizeof(buffer)))
         {
             nameLen += snprintf(batteries[found].name, BATTERY_VAL_LEN,
                 "%s", buffer);
@@ -88,7 +91,7 @@ Battery *getBatteries(int *countOut)
         }
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/model_name",
             i);
-        if (!readFile(path, buffer, BATTERY_VAL_LEN))
+        if (!readFile(path, buffer, sizeof(buffer)))
             snprintf(batteries[found].name + nameLen,
                 BATTERY_VAL_LEN - nameLen, "%s%s", nameLen ? " " : "",
                 buffer);
@@ -98,7 +101,7 @@ Battery *getBatteries(int *countOut)
             snprintf(batteries[found].name, BATTERY_VAL_LEN, "BAT%d", i);
 
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/status", i);
-        if (!readFile(path, buffer, BATTERY_VAL_LEN))
+        if (!readFile(path, buffer, sizeof(buffer)))
         {
             for (int i = 0; i < BATTERY_STATUSES_LEN; i++)
                 if (strcmp(BATTERY_STATUSES[i].kernel, buffer) == 0)
@@ -114,14 +117,14 @@ Battery *getBatteries(int *countOut)
         // take into account possible battery degradation
         snprintf(path, PATH_MAX,
             "/sys/class/power_supply/BAT%d/energy_now", i);
-        if (!readFile(path, buffer, BATTERY_VAL_LEN))
+        if (!readFile(path, buffer, sizeof(buffer)))
         {
             char *end;
             now = strtol(buffer, &end, 10);
         }
         snprintf(path, PATH_MAX,
             "/sys/class/power_supply/BAT%d/energy_full", i);
-        if (!readFile(path, buffer, BATTERY_VAL_LEN))
+        if (!readFile(path, buffer, sizeof(buffer)))
         {
             char *end;
             full = strtol(buffer, &end, 10);
@@ -135,7 +138,7 @@ Battery *getBatteries(int *countOut)
         {
             snprintf(path, PATH_MAX,
                 "/sys/class/power_supply/BAT%d/capacity", i);
-            if (!readFile(path, buffer, BATTERY_VAL_LEN))
+            if (!readFile(path, buffer, sizeof(buffer)))
             {
                 char *end;
                 long v = strtol(buffer, &end, 10);
