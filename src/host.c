@@ -428,9 +428,9 @@ int isIBMAndChanged(const DMIVals *vals, char *host)
     {
         if (strcmp(type, IBM_TYPES[i].type) == 0)
         {
-            char family[HOST_LEN] = {0};
+            char family[16] = {0};
             if (IBM_TYPES[i].family == PF_THINKPAD)
-                snprintf(family, HOST_LEN, "ThinkPad ");
+                snprintf(family, sizeof family, "ThinkPad ");
             snprintf(host, HOST_LEN, "IBM %s%s", family, IBM_TYPES[i].name);
             return 1;
         }
