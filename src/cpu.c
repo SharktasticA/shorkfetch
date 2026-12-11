@@ -2928,7 +2928,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 
 
     // Compile our cores/threads substring
-    char coresAndThreads[16] = "";
+    char coresAndThreads[56] = "";
 
     // Simple core/thread safety net
     if (cpu->threads > 0 && cpu->cores > cpu->threads)
@@ -2945,47 +2945,53 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
             // and most POWER CPUs at the moment, so let's not imply our
             // value is for cores
             if (cpu->arch == ARM || cpu->arch == POWER)
-                snprintf(coresAndThreads, 16, "%dT", cpu->index);
+                snprintf(coresAndThreads, sizeof coresAndThreads, "%dT",
+                    cpu->index);
             else
 #endif
-                snprintf(coresAndThreads, 16, "%dC", cpu->index);
+                snprintf(coresAndThreads, sizeof coresAndThreads, "%dC",
+                    cpu->index);
         }
         // If we any Intel Hybrid Architecture-specific counts, show each
         // found core type and threads
         else if (cpu->lpeCores > 0 || cpu->eCores > 0 || cpu->pCores > 0)
         {
             if (cpu->lpeCores > 0)
-                snprintf(coresAndThreads, 16, "%dL/%dE/%dP/%dT",
-                    cpu->lpeCores, cpu->eCores, cpu->pCores, cpu->threads);
-            else
-                snprintf(coresAndThreads, 16, "%dE/%dP/%dT", cpu->eCores,
+                snprintf(coresAndThreads, sizeof coresAndThreads,
+                    "%dL/%dE/%dP/%dT", cpu->lpeCores, cpu->eCores,
                     cpu->pCores, cpu->threads);
+            else
+                snprintf(coresAndThreads, sizeof coresAndThreads,
+                    "%dE/%dP/%dT", cpu->eCores, cpu->pCores, cpu->threads);
         }
         // If we have AMD Bulldozer module-specific counts, show
         // floating-point and integer unit counts instead of cores and
         // threads
         else if (cpu->fUnits > 0 && cpu->iUnits > 0)
         {
-            snprintf(coresAndThreads, 16, "%dF/%dI", cpu->fUnits,
-                cpu->iUnits);
+            snprintf(coresAndThreads, sizeof coresAndThreads, "%dF/%dI",
+                cpu->fUnits, cpu->iUnits);
         }
         // If we don't have cores but have threads, just show threads
         else if (cpu->cores <= 0 && cpu->threads > 0)
-            snprintf(coresAndThreads, 16, "%dT", cpu->threads);
+            snprintf(coresAndThreads, sizeof coresAndThreads, "%dT",
+                cpu->threads);
         // If we have cores but no threads, show cores as threads because we
         // can't determine if SMT and better to not suggest all processors
         // counted are real cores
         else if (cpu->cores > 0 && cpu->threads <= 0)
-            snprintf(coresAndThreads, 16, "%dT", cpu->cores);
+            snprintf(coresAndThreads, sizeof coresAndThreads, "%dT",
+                cpu->cores);
         // If we have cores and threads, and they are the same value, just
         // show cores
         else if (cpu->cores > 0 && cpu->cores == cpu->threads)
-            snprintf(coresAndThreads, 16, "%dC", cpu->cores);
+            snprintf(coresAndThreads, sizeof coresAndThreads, "%dC",
+                cpu->cores);
         // If we have cores and threads, and they are different values, show
         // both
         else if (cpu->cores > 0 && cpu->threads > 0)
-            snprintf(coresAndThreads, 16, "%dC/%dT", cpu->cores,
-                cpu->threads);
+            snprintf(coresAndThreads, sizeof coresAndThreads, "%dC/%dT",
+                cpu->cores, cpu->threads);
 
         // If successful, add the substring to the result string
         if (coresAndThreads[0] != '\0')
