@@ -75,8 +75,9 @@ char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
     ram[0] = '\0';
 
     long used = mi.memTotal - mi.memAvailable;
-    char *usedStr = bytesToReadable("KiB", used, CONFIG.maxUnit);
-    char *totalStr = bytesToReadable("KiB", mi.memTotal, CONFIG.maxUnit);
+    char *usedStr = bytesToReadable("KiB", used, CONFIG.maxDataUnit);
+    char *totalStr = bytesToReadable("KiB", mi.memTotal,
+        CONFIG.maxDataUnit);
 
     if (!COMPACT)
     {
@@ -116,8 +117,9 @@ char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
     swap[0] = '\0';
 
     long used = mi.swapTotal - mi.swapFree;
-    char *usedStr = bytesToReadable("KiB", used, CONFIG.maxUnit);
-    char *totalStr = bytesToReadable("KiB", mi.swapTotal, CONFIG.maxUnit);
+    char *usedStr = bytesToReadable("KiB", used, CONFIG.maxDataUnit);
+    char *totalStr = bytesToReadable("KiB", mi.swapTotal,
+        CONFIG.maxDataUnit);
 
     if (!COMPACT)
     {

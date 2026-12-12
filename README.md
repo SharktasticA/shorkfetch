@@ -86,6 +86,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `-B`, `--bullet-col`: Specifies a custom bullet colour; no assignment returns the current colour and exits
 * `-c`, `--compact`: Compacts field names and field values
 * `-C`, `--conf`: Launches SHORKFETCH Configurator and exits
+* `-d`, `--data-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
 * `--esc=0|1`: Disable/enable ANSI escape codes and colour features; no assignment returns the current setting and exits
 * `-e`, `--expr`: Specifies a custom SHORK ASCII art expression; no assignment returns the current expression and exits
 * `-f`, `--fields`: Specifies a custom fields list and order; no assignment returns the list of current fields and exits
@@ -101,7 +102,6 @@ Below are some optional parameters you can include when running `make` or `make 
 * `-l`, `--low-col`: Specifies a custom low data/high charge percentage colour; no assignment returns the current colour and exits
     * For data values, this affects percentages 29 or below.
     * For charge values, this affects percentages 70 or above.
-* `-u`, `--max-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
 * `-m`, `--med-col`: Specifies a custom medium percentage colour; no assignment returns the current colour and exits
     * This affects percentages between 30 and 69.
 * `-o`, `--mode`: Selects which view mode to use: [n]ormal (default), [b]ullet list; no assignment returns the current mode and exits

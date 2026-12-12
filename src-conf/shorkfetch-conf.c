@@ -641,7 +641,7 @@ int mainMenu(void)
         { "esc", "Escape codes", "", escCodesMenu, 1, 0 },
         { "ipa", "IP addresses", "", ipMenu, 1, 0 },
         { "osa", "OS architecture", "", osArchMenu, 1, 0 },
-        { "unt", "Maximum data unit", "", maxUnitMenu, 1, 0 },
+        { "unt", "Maximum data unit", "", maxDataUnitMenu, 1, 0 },
 #if defined(__x86_64__) || defined(__i386__)
         { "abd", "AMD Bulldozer support", "", abdMenu, 1, 0 },
 #endif
@@ -727,7 +727,7 @@ int mainMenu(void)
     return 0;
 }
 
-void maxUnitMenu(MenuItem context)
+void maxDataUnitMenu(MenuItem context)
 {
     (void)context;
 
@@ -758,7 +758,7 @@ void maxUnitMenu(MenuItem context)
         {
             for (int i = 0; i < menuSize; i++)
             {
-                if (menu[i].id[0] == CONFIG.maxUnit)
+                if (menu[i].id[0] == CONFIG.maxDataUnit)
                 {
                     markEntry(menu[i].name, COL_FOR_GREEN, 0);
                     cursorY = i + 1;
@@ -804,7 +804,7 @@ void maxUnitMenu(MenuItem context)
                 break;
 
             case ENTER:
-                CONFIG.maxUnit = menu[cursorY - 1].id[0];
+                CONFIG.maxDataUnit = menu[cursorY - 1].id[0];
                 writeConf(CONFIG);
                 break;
 

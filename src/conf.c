@@ -174,8 +174,8 @@ void readConf(Config *conf)
                 conf->compact = atoi(value);
             else if (strcmp(key, "fields") == 0)
                 snprintf(conf->fields, CONF_FIELDS_LEN, "%s", value);
-            else if (strcmp(key, "maxUnit") == 0)
-                conf->maxUnit = value[0];
+            else if (strcmp(key, "maxDataUnit") == 0)
+                conf->maxDataUnit = value[0];
             else if (strcmp(key, "mode") == 0)
                 conf->mode = atoi(value);
             else if (strcmp(key, "showABD") == 0)
@@ -199,10 +199,41 @@ void readConf(Config *conf)
     // Perform some basic validation
     if (conf->artExpr >= SE_COUNT)
         conf->artExpr = SE_NORMAL;
+
+    char possibleMDU[2];
+    snprintf(possibleMDU, sizeof possibleMDU, "%c", conf->maxDataUnit);
+    if (validateDataUnit(possibleMDU) == '\0')
+        conf->maxDataUnit = 'p';
+
     if (conf->mode >= VM_COUNT)
         conf->mode = VM_NORMAL;
 }
 #endif
+
+/**
+ * Validates if the given possible data unit shorthand is valid and one
+ * supported by SHORKFETCH.
+ * @param unit Possible data unit to validate
+ * @return 'b' for bytes, 'k' for kibibytes, 'm' for mebibytes, 'g' for
+ *         gibibytes, 't' for tebibytes, 'p' for pebibytes; '\0' if
+ *         unrecognised or invalid 
+ */
+char validateDataUnit(const char *unit)
+{
+    if (strcasecmp(unit, "b") == 0 || strcasecmp(unit, "byte") == 0)
+        return 'b';
+    else if (strcasecmp(unit, "k") == 0 || strcasecmp(unit, "kibi") == 0)
+        return 'k';
+    else if (strcasecmp(unit, "m") == 0 || strcasecmp(unit, "mebi") == 0)
+        return 'm';
+    else if (strcasecmp(unit, "g") == 0 || strcasecmp(unit, "gibi") == 0)
+        return 'g';
+    else if (strcasecmp(unit, "t") == 0 || strcasecmp(unit, "tebi") == 0)
+        return 't';
+    else if (strcasecmp(unit, "p") == 0 || strcasecmp(unit, "pebi") == 0)
+        return 'p';
+    return '\0';
+}
 
 /**
  * Validates the given CONFIG.fields string, breaking it up and putting it
@@ -340,7 +371,7 @@ void writeConf(Config conf)
         fprintf(stream, "colSep=%s\n", conf.colSep);
         fprintf(stream, "compact=%d\n", conf.compact);
         fprintf(stream, "fields=%s\n", conf.fields);
-        fprintf(stream, "maxUnit=%c\n", conf.maxUnit);
+        fprintf(stream, "maxDataUnit=%c\n", conf.maxDataUnit);
         fprintf(stream, "mode=%d\n", conf.mode);
         fprintf(stream, "showABD=%d\n", conf.showABD);
         fprintf(stream, "showArt=%d\n", conf.showArt);

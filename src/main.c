@@ -62,40 +62,40 @@ enum {
     OPT_SAVE
 };
 
-static const char *shortOpts = "ha::B::b::e::l::m::H::S::cCf::o::u::s::v";
+static const char *shortOpts = "ha::B::b::d::e::l::m::H::S::cCf::o::s::v";
 
 static const struct option longOpts[] = {
-    { "help",       no_argument,        0,  'h' },
+    { "help",           no_argument,        0,  'h' },
 #if defined(__x86_64__) || defined(__i386__)
-    { "abd",        optional_argument,  0,  OPT_ABD },
+    { "abd",            optional_argument,  0,  OPT_ABD },
 #endif
-    { "accent-col", optional_argument,  0,  'a' },
-    { "art",        optional_argument,  0,  OPT_ART },
-    { "bullet-col", optional_argument,  0,  'B' },
-    { "bullet",     optional_argument,  0,  'b' },
-    { "expr",       optional_argument,  0,  'e' },
-    { "low-col",    optional_argument,  0,  'l' },
-    { "med-col",    optional_argument,  0,  'm' },
-    { "high-col",   optional_argument,  0,  'H' },
-    { "sep-col",    optional_argument,  0,  'S' },
-    { "sep",        optional_argument,  0,  's' },
-    { "compact",    no_argument,        0,  'c' },
-    { "conf",       no_argument,        0,  'C' },
-    { "esc",        optional_argument,  0,  OPT_ESC },
-    { "fields",     optional_argument,  0,  'f' },
+    { "accent-col",     optional_argument,  0,  'a' },
+    { "art",            optional_argument,  0,  OPT_ART },
+    { "bullet-col",     optional_argument,  0,  'B' },
+    { "bullet",         optional_argument,  0,  'b' },
+    { "data-unit",      optional_argument,  0,  'd' },
+    { "expr",           optional_argument,  0,  'e' },
+    { "low-col",        optional_argument,  0,  'l' },
+    { "med-col",        optional_argument,  0,  'm' },
+    { "high-col",       optional_argument,  0,  'H' },
+    { "sep-col",        optional_argument,  0,  'S' },
+    { "sep",            optional_argument,  0,  's' },
+    { "compact",        no_argument,        0,  'c' },
+    { "conf",           no_argument,        0,  'C' },
+    { "esc",            optional_argument,  0,  OPT_ESC },
+    { "fields",         optional_argument,  0,  'f' },
 #if defined(__x86_64__) || defined(__i386__)
-    { "iha",        optional_argument,  0,  OPT_IHA },
+    { "iha",            optional_argument,  0,  OPT_IHA },
 #endif
-    { "ip",         optional_argument,  0,  OPT_IP },
-    { "mode",       optional_argument,  0,  'o' },
-    { "max-unit",   optional_argument,  0,  'u' },
-    { "os-arch",    optional_argument,  0,  OPT_OS_ARCH },
+    { "ip",             optional_argument,  0,  OPT_IP },
+    { "mode",           optional_argument,  0,  'o' },
+    { "os-arch",        optional_argument,  0,  OPT_OS_ARCH },
 #if defined(__aarch64__) || defined(__arm__)
-    { "rev",        optional_argument,  0,  OPT_REV },
+    { "rev",            optional_argument,  0,  OPT_REV },
 #endif
-    { "reset",      no_argument,        0,  OPT_RESET },
-    { "save",       no_argument,        0,  OPT_SAVE },
-    { "version",    no_argument,        0,  'v' },
+    { "reset",          no_argument,        0,  OPT_RESET },
+    { "save",           no_argument,        0,  OPT_SAVE },
+    { "version",        no_argument,        0,  'v' },
     { 0, 0, 0, 0}
 };
 #endif
@@ -203,13 +203,14 @@ void showHelp(void)
     free(conf->str);
     free(conf);
 
-    WORD_WRAPPED *expr = wordWrap("-e, --expr         Specifies a custom "
-        "SHORK ASCII art expression; no assignment returns the current "
-        "expression and exits\n", TERM_SIZE.ws_col, "                   ",
-        NULL, 0, 0);
-    printf("%s", expr->str);
-    free(expr->str);
-    free(expr);
+    WORD_WRAPPED *dataUnit = wordWrap("-d, --data-unit    Specifies the "
+        "largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, "
+        "[g]ibi, [t]ebi, [p]ebi (default); no assignment returns the "
+        "current unit and exits\n", TERM_SIZE.ws_col,
+        "                   ", NULL, 0, 0);
+    printf("%s", dataUnit->str);
+    free(dataUnit->str);
+    free(dataUnit);
 
     WORD_WRAPPED *esc = wordWrap("    --esc=0|1      Disable/enable ANSI "
         "escape codes and colour features; no assignment returns the "
@@ -218,6 +219,14 @@ void showHelp(void)
     printf("%s", esc->str);
     free(esc->str);
     free(esc);
+
+    WORD_WRAPPED *expr = wordWrap("-e, --expr         Specifies a custom "
+        "SHORK ASCII art expression; no assignment returns the current "
+        "expression and exits\n", TERM_SIZE.ws_col, "                   ",
+        NULL, 0, 0);
+    printf("%s", expr->str);
+    free(expr->str);
+    free(expr);
 
     WORD_WRAPPED *fields = wordWrap("-f, --fields       Specifies a custom "
         "fields list and order; no assignment returns list of current "
@@ -266,15 +275,6 @@ void showHelp(void)
     printf("%s", lowCol->str);
     free(lowCol->str);
     free(lowCol);
-
-    WORD_WRAPPED *maxUnit = wordWrap("-u, --max-unit     Specifies the "
-        "largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, "
-        "[g]ibi, [t]ebi, [p]ebi (default); no assignment returns the "
-        "current unit and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
-    printf("%s", maxUnit->str);
-    free(maxUnit->str);
-    free(maxUnit);
 
     WORD_WRAPPED *medCol = wordWrap("-m, --med-col      Specifies a custom "
         "medium percentage colour; no assignment returns the current "
@@ -589,53 +589,6 @@ int main(int argc, char *argv[])
             }
             break;
 
-        case 'u':
-            if (!optarg)
-            {
-                printf("'%c'\n", CONFIG.maxUnit);
-                return 0;
-            }
-            if (optarg[0] == '\0')
-            {
-                printf("ERROR: no unit given\n");
-                return 1;
-            }
-            else if (strcmp(optarg, "b") == 0 ||
-                strcmp(optarg, "B") == 0 ||
-                strcmp(optarg, "byte") == 0)
-                CONFIG.maxUnit = 'b';
-            else if (strcmp(optarg, "k") == 0 ||
-                strcmp(optarg, "K") == 0 ||
-                strcmp(optarg, "kibi") == 0 ||
-                strcmp(optarg, "Kibi") == 0)
-                CONFIG.maxUnit = 'k';
-            else if (strcmp(optarg, "m") == 0 ||
-                strcmp(optarg, "M") == 0 ||
-                strcmp(optarg, "mebi") == 0 ||
-                strcmp(optarg, "Mebi") == 0)
-                CONFIG.maxUnit = 'm';
-            else if (strcmp(optarg, "g") == 0 ||
-                strcmp(optarg, "G") == 0 ||
-                strcmp(optarg, "gibi") == 0 ||
-                strcmp(optarg, "Gibi") == 0)
-                CONFIG.maxUnit = 'g';
-            else if (strcmp(optarg, "t") == 0 ||
-                strcmp(optarg, "T") == 0 ||
-                strcmp(optarg, "tebi") == 0 ||
-                strcmp(optarg, "Tebi") == 0)
-                CONFIG.maxUnit = 't';
-            else if (strcmp(optarg, "p") == 0 ||
-                strcmp(optarg, "P") == 0 ||
-                strcmp(optarg, "pebi") == 0 ||
-                strcmp(optarg, "Pebi") == 0)
-                CONFIG.maxUnit = 'p';
-            else
-            {
-                printf("ERROR: unrecognised unit \"%s\"\n", optarg);
-                return 1;
-            }
-            break;
-
 #if defined(__x86_64__) || defined(__i386__)
         case OPT_ABD:
             if (!optarg)
@@ -672,6 +625,23 @@ int main(int argc, char *argv[])
                     optarg);
                 return 1;
             }
+            break;
+
+        case 'd':
+            if (!optarg)
+            {
+                printf("'%c'\n", CONFIG.maxDataUnit);
+                return 0;
+            }
+
+            char possibleMDU = validateDataUnit(optarg);
+            if (possibleMDU == '\0')
+            {
+                printf("ERROR: no or invalid unit given\n");
+                return 1;
+            }
+            else
+                CONFIG.maxDataUnit = possibleMDU;
             break;
 
         case OPT_ESC:

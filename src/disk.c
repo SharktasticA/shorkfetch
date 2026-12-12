@@ -93,7 +93,7 @@ Disks *getDisks(void)
         unsigned long long size = sectors * 512ULL;
 
         // Convert size to str with appropriate unit
-        char *sizeStr = bytesToReadable("B", size, CONFIG.maxUnit);
+        char *sizeStr = bytesToReadable("B", size, CONFIG.maxDataUnit);
         if (!sizeStr || sizeStr[0] == '\0')
         {
             free(sizeStr);
@@ -135,8 +135,8 @@ char *getRoot(char *colPctLow, char *colPctMed, char *colPctHigh,
     long long freeRoot  = (long long)fs.f_bfree * fs.f_frsize;
     long long used  = total - freeRoot;
 
-    char *usedStr = bytesToReadable("B", used, CONFIG.maxUnit);
-    char *totalStr = bytesToReadable("B", total, CONFIG.maxUnit);
+    char *usedStr = bytesToReadable("B", used, CONFIG.maxDataUnit);
+    char *totalStr = bytesToReadable("B", total, CONFIG.maxDataUnit);
 
     if (!COMPACT)
     {
