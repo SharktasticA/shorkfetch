@@ -62,7 +62,7 @@ enum {
     OPT_SAVE
 };
 
-static const char *shortOpts = "ha::B::b::d::e::l::m::H::S::cCf::o::s::v";
+static const char *shortOpts = "ha::B::b::d::e::l::m::H::S::cCf::o::s::t::v";
 
 static const struct option longOpts[] = {
     { "help",           no_argument,        0,  'h' },
@@ -95,6 +95,7 @@ static const struct option longOpts[] = {
 #endif
     { "reset",          no_argument,        0,  OPT_RESET },
     { "save",           no_argument,        0,  OPT_SAVE },
+    { "time-unit",      optional_argument,  0,  't' },
     { "version",        no_argument,        0,  'v' },
     { 0, 0, 0, 0}
 };
@@ -340,6 +341,14 @@ void showHelp(void)
     free(sepCol->str);
     free(sepCol);
 
+    WORD_WRAPPED *timeUnit = wordWrap("-t, --time-unit    Specifies the "
+        "largest time unit that can be displayed: [d]ays (default), "
+        "[h]ours, [m]inutes; no assignment returns the current unit and "
+        "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+    printf("%s", timeUnit->str);
+    free(timeUnit->str);
+    free(timeUnit);
+
     WORD_WRAPPED *version = wordWrap("-v, --version      Displays version "
         "number and exits\n\n", TERM_SIZE.ws_col, "                   ",
         NULL, 0, 0);
@@ -347,10 +356,11 @@ void showHelp(void)
     free(version->str);
     free(version);
 
-    WORD_WRAPPED *colours = wordWrap("Colours: off, black, blue, bright_blue, "
-        "bright_cyan, bright_green, bright_magenta, bright_red, "
-        "bright_white, bright_yellow, cyan, green, grey, magenta, red, "
-        "white, yellow\n\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
+    WORD_WRAPPED *colours = wordWrap("Colours: off, black, blue, "
+        "bright_blue, bright_cyan, bright_green, bright_magenta, "
+        "bright_red, bright_white, bright_yellow, cyan, green, grey, "
+        "magenta, red, white, yellow\n\n", TERM_SIZE.ws_col, NULL, NULL, 0,
+        0);
     printf("%s", colours->str); 
     free(colours->str);
     free(colours);
@@ -751,6 +761,23 @@ int main(int argc, char *argv[])
 
         case OPT_SAVE:
             saveConf = 1;
+            break;
+
+        case 't':
+            if (!optarg)
+            {
+                printf("'%c'\n", CONFIG.maxTimeUnit);
+                return 0;
+            }
+
+            char possibleMTU = validateTimeUnit(optarg);
+            if (possibleMTU == '\0')
+            {
+                printf("ERROR: no or invalid unit given\n");
+                return 1;
+            }
+            else
+                CONFIG.maxTimeUnit = possibleMTU;
             break;
 
         case 'v':

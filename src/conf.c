@@ -176,6 +176,8 @@ void readConf(Config *conf)
                 snprintf(conf->fields, CONF_FIELDS_LEN, "%s", value);
             else if (strcmp(key, "maxDataUnit") == 0)
                 conf->maxDataUnit = value[0];
+            else if (strcmp(key, "maxTimeUnit") == 0)
+                conf->maxTimeUnit = value[0];
             else if (strcmp(key, "mode") == 0)
                 conf->mode = atoi(value);
             else if (strcmp(key, "showABD") == 0)
@@ -200,10 +202,13 @@ void readConf(Config *conf)
     if (conf->artExpr >= SE_COUNT)
         conf->artExpr = SE_NORMAL;
 
-    char possibleMDU[2];
-    snprintf(possibleMDU, sizeof possibleMDU, "%c", conf->maxDataUnit);
-    if (validateDataUnit(possibleMDU) == '\0')
+    char possibleUnit[2] = { conf->maxDataUnit, '\0' };
+    if (validateDataUnit(possibleUnit) == '\0')
         conf->maxDataUnit = 'p';
+
+    possibleUnit[0] = conf->maxTimeUnit;
+    if (validateTimeUnit(possibleUnit) == '\0')
+        conf->maxTimeUnit = 'd';
 
     if (conf->mode >= VM_COUNT)
         conf->mode = VM_NORMAL;
@@ -232,6 +237,24 @@ char validateDataUnit(const char *unit)
         return 't';
     else if (strcasecmp(unit, "p") == 0 || strcasecmp(unit, "pebi") == 0)
         return 'p';
+    return '\0';
+}
+
+/**
+ * Validates if the given possible time unit shorthand is valid and one
+ * supported by SHORKFETCH.
+ * @param unit Possible data unit to validate
+ * @return 'm' for minutes, 'h' for hours, 'd' for days; '\0' if
+ *         unrecognised or invalid 
+ */
+char validateTimeUnit(const char *unit)
+{
+    if (strcasecmp(unit, "m") == 0 || strcasecmp(unit, "min") == 0)
+        return 'm';
+    else if (strcasecmp(unit, "h") == 0 || strcasecmp(unit, "hour") == 0)
+        return 'h';
+    else if (strcasecmp(unit, "d") == 0 || strcasecmp(unit, "day") == 0)
+        return 'd';
     return '\0';
 }
 
@@ -372,6 +395,7 @@ void writeConf(Config conf)
         fprintf(stream, "compact=%d\n", conf.compact);
         fprintf(stream, "fields=%s\n", conf.fields);
         fprintf(stream, "maxDataUnit=%c\n", conf.maxDataUnit);
+        fprintf(stream, "maxTimeUnit=%c\n", conf.maxTimeUnit);
         fprintf(stream, "mode=%d\n", conf.mode);
         fprintf(stream, "showABD=%d\n", conf.showABD);
         fprintf(stream, "showArt=%d\n", conf.showArt);

@@ -57,6 +57,7 @@ void ihaMenu(MenuItem);
 void ipMenu(MenuItem);
 int mainMenu(void);
 void maxDataUnitMenu(MenuItem);
+void maxTimeUnitMenu(MenuItem);
 int modifyField(MenuItem, const int);
 void osArchMenu(MenuItem);
 int populateFieldsMenu(MenuItem*, const int);

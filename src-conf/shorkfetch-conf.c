@@ -39,6 +39,7 @@ Config CONFIG = {
     0,
     "log,---,host,os,krn,upt,pkgs,loc,scn,de,wm,trm,sh,cpu,gpu,ram,swap,dsk,root,bat,lip, ,clrs, ",
     'p',
+    'd',
     VM_NORMAL,
     1,
     1,
@@ -641,7 +642,8 @@ int mainMenu(void)
         { "esc", "Escape codes", "", escCodesMenu, 1, 0 },
         { "ipa", "IP addresses", "", ipMenu, 1, 0 },
         { "osa", "OS architecture", "", osArchMenu, 1, 0 },
-        { "unt", "Maximum data unit", "", maxDataUnitMenu, 1, 0 },
+        { "mdu", "Largest data unit", "", maxDataUnitMenu, 1, 0 },
+        { "mtu", "Largest time unit", "", maxTimeUnitMenu, 1, 0 },
 #if defined(__x86_64__) || defined(__i386__)
         { "abd", "AMD Bulldozer support", "", abdMenu, 1, 0 },
 #endif
@@ -748,9 +750,9 @@ void maxDataUnitMenu(MenuItem context)
     int cursorYPrev = 0;
     int fullRedraw = 1;
 
-    char msg[200] = "The largest data unit SHORKFETCH will display on "
+    char msg[200] = "The largest data unit SHORKFETCH can display on "
         "applicable fields. Any smaller units than selected will still be "
-        "used if appropriate for the given data's magnitude.";
+        "used if appropriate.";
 
     while (running)
     {
@@ -768,7 +770,7 @@ void maxDataUnitMenu(MenuItem context)
             }
 
             clearScreen();
-            printHeader("Maximum data unit");
+            printHeader("Largest data unit");
             printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
                 menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
             printFooter("[jk] Navigate [Enter] Select [q] Back");
@@ -805,6 +807,95 @@ void maxDataUnitMenu(MenuItem context)
 
             case ENTER:
                 CONFIG.maxDataUnit = menu[cursorY - 1].id[0];
+                writeConf(CONFIG);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
+}
+
+void maxTimeUnitMenu(MenuItem context)
+{
+    (void)context;
+
+    MenuItem menu[] = {
+        { "m", "Minutes", NULL, NULL, 1, 0 },
+        { "h", "Hours", NULL, NULL, 1, 0 },
+        { "d", "Days", NULL, NULL, 1, 0 }
+    };
+    int menuSize = sizeof(menu) / sizeof(menu[0]);
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    char msg[200] = "The largest time unit SHORKFETCH can display on "
+        "applicable fields. Any smaller units than selected will still be "
+        "used if appropriate.";
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            for (int i = 0; i < menuSize; i++)
+            {
+                if (menu[i].id[0] == CONFIG.maxTimeUnit)
+                {
+                    markEntry(menu[i].name, COL_FOR_GREEN, 0);
+                    cursorY = i + 1;
+                }
+                else
+                    unmarkEntry(menu[i].name);
+            }
+
+            clearScreen();
+            printHeader("Largest time unit");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Select [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                CONFIG.maxTimeUnit = menu[cursorY - 1].id[0];
                 writeConf(CONFIG);
                 break;
 

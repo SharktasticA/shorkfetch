@@ -112,6 +112,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `--save`: Saves chosen options to a configuration file
 * `-s`, `--sep`: Specifies a custom single-byte character to use for separators; empty assignment makes blank lines instead; no assignment returns the current character and exits
 * `-S`, `--sep-col`: Specifies a custom separator colour; no assignment returns the current colour and exits
+* `-t`, `--time-unit`: Specifies the largest time unit that can be displayed: [d]ays (default), [h]ours, [m]inutes; no assignment returns the current unit and exits
 * `-v`, `--version`: Displays version number and exits
 
 ### SHORKFETCH Configurator Options

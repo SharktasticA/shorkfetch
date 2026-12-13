@@ -76,6 +76,8 @@ typedef struct
     char fields[CONF_FIELDS_LEN];
     // Maximum data unit (default: 'p')
     char maxDataUnit;
+    // Maximum time unit (default: 'd')
+    char maxTimeUnit;
     // View mode (default: VM_NORMAL)
     VIEW_MODE mode;
     // Show AMD Bulldozer-specific core counting (default: 1)
@@ -115,6 +117,7 @@ int deleteConf(void);
 int launchConf(void);
 void readConf(Config*);
 char validateDataUnit(const char*);
+char validateTimeUnit(const char*);
 int validateFields(const char*, char[][5], int);
 void writeConf(Config);
 

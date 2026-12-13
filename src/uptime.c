@@ -15,6 +15,7 @@
 
 #include "../shorkcommon/shorkmenu.h"
 
+#include "globals.h"
 #include "uptime.h"
 
 #include <stdio.h>
@@ -40,32 +41,33 @@ char *getUptime(void)
         double seconds;
         if (fscanf(fStream, "%lf", &seconds) == 1)
         {
-            int sec = (int)seconds;
-            int days = sec / 86400;
-            int hours = (sec % 86400) / 3600;
-            int minutes = (sec % 3600) / 60;
+            long totalMin = (long)seconds / 60;
+            long days = 0, hours = 0, minutes;
+            switch (CONFIG.maxTimeUnit)
+            {
+                case 'd':
+                    days = totalMin / 1440;
+                    hours = (totalMin % 1440) / 60;
+                    minutes = totalMin % 60;
+                    break;
+                case 'h':
+                    hours = totalMin / 60;
+                    minutes = totalMin % 60;
+                    break;
+                default:
+                    minutes = totalMin;
+                    break;
+            }
 
-            if (!COMPACT)
-            {
-                if (days > 0)
-                    snprintf(uptime, UPTIME_LEN, "%dd, %dh, %dm", days,
-                        hours, minutes);
-                else if (hours > 0)
-                    snprintf(uptime, UPTIME_LEN, "%dh, %dm", hours,
-                        minutes);
-                else
-                    snprintf(uptime, UPTIME_LEN, "%dm", minutes);
-            }
-            else
-            {
-                if (days > 0)
-                    snprintf(uptime, UPTIME_LEN, "%dd:%dh:%dm", days, hours,
+            const char *sep = COMPACT ? ":" : ", ";
+            if (days > 0)
+                snprintf(uptime, UPTIME_LEN, "%ldd%s%ldh%s%ldm", days, sep,
+                    hours, sep, minutes);
+            else if (hours > 0)
+                snprintf(uptime, UPTIME_LEN, "%ldh%s%ldm", hours, sep,
                     minutes);
-                else if (hours > 0)
-                    snprintf(uptime, UPTIME_LEN, "%dh:%dm", hours, minutes);
-                else
-                    snprintf(uptime, UPTIME_LEN, "%dm", minutes);
-            }
+            else
+                snprintf(uptime, UPTIME_LEN, "%ldm", minutes);
         }
         fclose(fStream);
     }
