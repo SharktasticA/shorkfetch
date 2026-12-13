@@ -26,6 +26,10 @@
 
 
 
+int LOADED_CONF = 0;
+
+
+
 #ifndef SHORK_DISKETTE
 const char *POSSIBLE_EXPRESSIONS[SE_COUNT] =
 {
@@ -194,8 +198,11 @@ void readConf(Config *conf)
                 conf->showOSArch = atoi(value);
             else if (strcmp(key, "showRev") == 0)
                 conf->showRev = atoi(value);
+            else if (strcmp(key, "suppVerWarning") == 0)
+                conf->suppVerWarning = atoi(value);
         }
         fclose(stream);
+        LOADED_CONF = 1;
     }
 
     // Perform some basic validation
@@ -359,9 +366,33 @@ int validateFields(const char *fields, char fieldsOut[][5], int showEsc)
 
 #ifndef SHORK_DISKETTE
 /**
+ * Checks if the SHORKFETCH version in a read shorkfetch.conf is valid and
+ * compatible with the current SHORKFETCH version. It specifically checks
+ * the first two numbers, as a change in them could mean a significant
+ * internal change. This automatically handles if no conf file was loaded
+ * and we're using default values instead.
+ * @param conf Given conf
+ * @return 1 if compatible; 0 if not
+ */
+int versionCompatible(Config conf)
+{
+    // If no conf is loaded, we are already using valid default values
+    if (!LOADED_CONF)
+        return 1;
+
+    // If no loaded version given, we must assume conf may be
+    // invalid/compromised
+    if (conf.ver[0] == '\0')
+        return 0;
+
+    // The first three chars will contain the two numbers we need to compare
+    return strncmp(conf.ver, VERSION, 3) == 0;
+}
+
+/**
  * Writes shorkfetch.conf.
  */
-void writeConf(Config conf)
+void writeConf(Config conf, int suppVerWarning)
 {
     char path[PATH_MAX];
 
@@ -376,7 +407,13 @@ void writeConf(Config conf)
     FILE *stream = fopen(path, "w");
     if (stream)
     {
-        fprintf(stream, "version=%s\n", VERSION);
+        if (!suppVerWarning)
+        {
+            snprintf(conf.ver, CONF_VER_LEN, "%s", VERSION);
+            fprintf(stream, "ver=%s\n", conf.ver);
+        }
+        else if (conf.ver[0] != '\0')
+            fprintf(stream, "ver=%s\n", conf.ver);
         fprintf(stream, "artExpr=%d\n", conf.artExpr);
         if (conf.charBullet == '\0')
             fprintf(stream, "charBullet=\n");
@@ -404,6 +441,7 @@ void writeConf(Config conf)
         fprintf(stream, "showIP=%d\n", conf.showIP);
         fprintf(stream, "showOSArch=%d\n", conf.showOSArch);
         fprintf(stream, "showRev=%d\n", conf.showRev);
+        fprintf(stream, "suppVerWarning=%d\n", suppVerWarning);
         
         fflush(stream);
         fsync(fileno(stream));
@@ -414,5 +452,14 @@ void writeConf(Config conf)
 int deleteConf(void) { return 1; }
 int launchConf(void) { return 0; }
 void readConf(Config *conf) { (void)conf; }
-void writeConf(Config conf) { (void)conf; }
+int versionCompatible(Config conf)
+{
+    (void)conf;
+    return 1;
+}
+void writeConf(Config conf, int suppVerWarning)
+{
+    (void)conf;
+    (void)suppVerWarning;
+}
 #endif

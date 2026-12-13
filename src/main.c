@@ -405,9 +405,7 @@ int snprintfStdout(char *__restrict __s, size_t __maxlen,
     return r;
 }
 
-
-
-int main(int argc, char *argv[])
+int shorkfetch(int argc, char *argv[])
 {
     readConf(&CONFIG);
 
@@ -1936,7 +1934,7 @@ int main(int argc, char *argv[])
     }
 
     if (saveConf)
-        writeConf(CONFIG);
+        writeConf(CONFIG, 0);
 
     free(colAccent);
     free(colBullet);
@@ -1954,4 +1952,28 @@ int main(int argc, char *argv[])
     free(cpuStr);
 
     return 0;
+}
+
+
+
+int main(int argc, char *argv[])
+{
+    int ret = shorkfetch(argc, argv);
+#ifndef SHORK_DISKETTE
+    if (!CONFIG.suppVerWarning && !versionCompatible(CONFIG))
+    {
+        WORD_WRAPPED *warning = wordWrap("Warning: SHORKFETCH read a "
+            "configuration file from a different or unknown version. If "
+            "you think something is missing or doesn't look quite right, "
+            "or experience errors from unrecognised configuration options, "
+            "please run shorkfetch-conf (manually fix config) or "
+            "shorkfetch --reset (reset config). This warning will not be "
+            "repeated.", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
+        printf("%s\n", warning->str);
+        free(warning->str);
+        free(warning);
+        writeConf(CONFIG, 1);
+    }
+#endif
+    return ret;
 }

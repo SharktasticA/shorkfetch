@@ -95,6 +95,8 @@ typedef struct
     int showOSArch;
     // Show ARM revision number (default: 0)
     int showRev;
+    // Suppress version warning (default: 0)
+    int suppVerWarning;
 } Config;
 
 typedef struct
@@ -104,6 +106,8 @@ typedef struct
 } FieldInfo;
 
 
+
+extern int LOADED_CONF;
 
 #ifndef SHORK_DISKETTE
 extern const char *POSSIBLE_EXPRESSIONS[SE_COUNT];
@@ -119,6 +123,7 @@ void readConf(Config*);
 char validateDataUnit(const char*);
 char validateTimeUnit(const char*);
 int validateFields(const char*, char[][5], int);
-void writeConf(Config);
+int versionCompatible(Config);
+void writeConf(Config, int);
 
 #endif

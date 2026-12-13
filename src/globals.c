@@ -18,7 +18,7 @@
 
 
 Config CONFIG = {
-    VERSION,
+    "",
     SE_NORMAL,
     '*',
     '-',
@@ -39,6 +39,7 @@ Config CONFIG = {
     1,
     1,
     1,
+    0,
     0
 };
 char *HOME;

@@ -26,7 +26,7 @@
 
 
 Config CONFIG = {
-    VERSION,
+    "",
     SE_NORMAL,
     '*',
     '-',
@@ -47,6 +47,7 @@ Config CONFIG = {
     1,
     1,
     1,
+    0,
     0
 };
 char FIELDS[MAX_FIELDS][5];
@@ -182,7 +183,7 @@ void bulletCharMenu(MenuItem context)
     if (c != -1)
     {
         CONFIG.charBullet = (char)c;
-        writeConf(CONFIG);
+        writeConf(CONFIG, 0);
     }
 }
 
@@ -327,7 +328,7 @@ void colMenu(char *title, char *desc, char *val)
 
             case ENTER:
                 snprintf(val, CONF_COL_LEN, "%s", menu[cursorY-1].id);
-                writeConf(CONFIG);
+                writeConf(CONFIG, 0);
                 break;
 
             case QUIT:
@@ -807,7 +808,7 @@ void maxDataUnitMenu(MenuItem context)
 
             case ENTER:
                 CONFIG.maxDataUnit = menu[cursorY - 1].id[0];
-                writeConf(CONFIG);
+                writeConf(CONFIG, 0);
                 break;
 
             case QUIT:
@@ -896,7 +897,7 @@ void maxTimeUnitMenu(MenuItem context)
 
             case ENTER:
                 CONFIG.maxTimeUnit = menu[cursorY - 1].id[0];
-                writeConf(CONFIG);
+                writeConf(CONFIG, 0);
                 break;
 
             case QUIT:
@@ -1079,7 +1080,7 @@ void saveFields(void)
     }
 
     snprintf(CONFIG.fields, sizeof(CONFIG.fields), "%s", buffer);
-    writeConf(CONFIG);
+    writeConf(CONFIG, 0);
 }
 
 void sepCharMenu(MenuItem context)
@@ -1100,7 +1101,7 @@ void sepCharMenu(MenuItem context)
     if (c != -1)
     {
         CONFIG.charSep = (char)c;
-        writeConf(CONFIG);
+        writeConf(CONFIG, 0);
     }
 }
 
@@ -1204,7 +1205,7 @@ void shorkArtMenu(MenuItem context)
                     CONFIG.showArt = !CONFIG.showArt;
                 else
                     CONFIG.artExpr = cursorY - 2;
-                writeConf(CONFIG);
+                writeConf(CONFIG, 0);
                 break;
 
             case INSPECT:
@@ -1298,7 +1299,7 @@ void toggleOptionMenu(char *title, char *desc, int *val, int invert)
 
             case ENTER:
                 *val = !*val;
-                writeConf(CONFIG);
+                writeConf(CONFIG, 0);
                 break;
 
             case QUIT:
@@ -1384,7 +1385,7 @@ void viewModeMenu(MenuItem context)
 
             case ENTER:
                 CONFIG.mode = cursorY - 1;
-                writeConf(CONFIG);
+                writeConf(CONFIG, 0);
                 break;
 
             case QUIT:
