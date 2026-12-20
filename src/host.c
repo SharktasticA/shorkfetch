@@ -372,11 +372,11 @@ int isASUSAndChanged(const DMIVals *vals, char *host)
 /**
  * Tests if a given /sys/class/dmi/id/... value is "junk".
  * @param str String to test
- * @return 1 if junk, empty or all-zero; 0 if not
+ * @return 1 if junk, length less than 2, all-zero; 0 if not
  */
 int isDMIValJunk(const char *str)
 {
-    if (!str || str[0] == '\0')
+    if (!str || str[0] == '\0' || strlen(str) <= 1)
         return 1;
 
     int allZero = 1;
