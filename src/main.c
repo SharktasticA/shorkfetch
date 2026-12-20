@@ -856,9 +856,12 @@ int shorkfetch(int argc, char *argv[])
         {
             int result = deleteConf();
             if (result)
+            {
                 printf("SHORKFETCH configuration reset\n");
+                CONFIG.suppVerWarning = 1;
+            }
             else
-                printf("WARNING: SHORKFETCH configuration already "
+                printf("Warning: SHORKFETCH configuration already "
                     "default\n");
             return 0;
         }
