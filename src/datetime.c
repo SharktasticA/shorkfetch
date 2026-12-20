@@ -2,8 +2,8 @@
     ######################################################
     ##            SHORK UTILITY - SHORKFETCH            ##
     ######################################################
-    ## Functions and data relating to handling the      ##
-    ## operating system's name                          ##
+    ## Functions and data relating to handling date and ##
+    ## time                                             ##
     ######################################################
     ## Licence: GNU GENERAL PUBLIC LICENSE Version 3    ##
     ######################################################
@@ -15,15 +15,41 @@
 
 #include "../shorkcommon/shorkmenu.h"
 
+#include "datetime.h"
 #include "globals.h"
-#include "uptime.h"
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <time.h>
 #include <sys/utsname.h>
 
 
+
+/**
+ * @return String containing current date and time; NULL if error
+ */
+char *getDatetime(void)
+{
+    char *result = malloc(DATETIME_LEN);
+    if (!result)
+        return NULL;
+
+    time_t now = time(NULL);
+    struct tm *localTZ = localtime(&now);
+    if (!localTZ)
+    {
+        free(result);
+        return NULL;
+    }
+
+    if (strftime(result, DATETIME_LEN, CONFIG.dtFormat, localTZ) == 0)
+    {
+        free(result);
+        return NULL;
+    }
+
+    return result;
+}
 
 /**
  * @return String containing uptime; NULL if undetermined/error

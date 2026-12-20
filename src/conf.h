@@ -16,20 +16,25 @@
 #ifndef CONF
 #define CONF
 
-#define CONF_COL_LEN        16
-#define CONF_FIELDS_LEN     350
-#define CONF_VER_LEN        10
-#define MAX_FIELDS          50
-#define SE_COUNT            11
-#define VM_COUNT            2
+#define CONF_COL_LEN            16
+#define CONF_DT_FORMAT_LEN      51
+#define CONF_FIELDS_LEN         350
+#define CONF_VER_LEN            10
+#define DTFC_COUNT              4
+#define MAX_FIELDS              50
+#define SE_COUNT                11
+#define VM_COUNT                2
 
 
 
 typedef enum
 {
-    VM_BULLETS,
-    VM_NORMAL
-} VIEW_MODE;
+    DTFC_DATETIME,
+    DTFC_DATE,
+    DTFC_NOW,
+    DTFC_TIME,
+    DTFC_UNKNOWN
+} DT_FIELD_CAPT;
 
 typedef enum
 {
@@ -45,6 +50,12 @@ typedef enum
     SE_TIRED,
     SE_WIRED
 } SHORK_EXPRESSION;
+
+typedef enum
+{
+    VM_BULLETS,
+    VM_NORMAL
+} VIEW_MODE;
 
 
 
@@ -72,6 +83,10 @@ typedef struct
     char colSep[CONF_COL_LEN];
     // Compact view (default: 0)
     int compact;
+    // Datetime field caption (default: DTFC_DATETIME)
+    DT_FIELD_CAPT dtCapt;
+    // Datetime field format (default: "%Y-%m-%d %H:%M:%S %Z")
+    char dtFormat[CONF_DT_FORMAT_LEN];
     // Fields
     char fields[CONF_FIELDS_LEN];
     // Maximum data unit (default: 'p')
@@ -121,6 +136,7 @@ int deleteConf(void);
 int launchConf(void);
 void readConf(Config*);
 char validateDataUnit(const char*);
+DT_FIELD_CAPT validateDTFieldCapt(const char*);
 char validateTimeUnit(const char*);
 int validateFields(const char*, char[][5], int);
 int versionCompatible(Config);

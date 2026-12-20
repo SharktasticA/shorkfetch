@@ -22,6 +22,7 @@
 #include "battery.h"
 #include "conf.h"
 #include "cpu.h"
+#include "datetime.h"
 #include "de-wm.h"
 #include "disk.h"
 #include "globals.h"
@@ -39,7 +40,6 @@
 #include "shell.h"
 #include "terminal.h"
 #include "testing.h"
-#include "uptime.h"
 #include "username.h"
 
 #include <stdarg.h>
@@ -53,7 +53,10 @@
 enum {
     OPT_ABD = 256,
     OPT_ART,
+    OPT_DT_CAPT,
+    OPT_DT_FORMAT,
     OPT_ESC,
+    OPT_FIELDS,
     OPT_IHA,
     OPT_IP,
     OPT_OS_ARCH,
@@ -62,7 +65,7 @@ enum {
     OPT_SAVE
 };
 
-static const char *shortOpts = "ha::B::b::d::e::l::m::H::S::cCf::o::s::t::v";
+static const char *shortOpts = "ha::B::b::d::e::l::m::H::S::cC::o::s::t::v";
 
 static const struct option longOpts[] = {
     { "help",           no_argument,        0,  'h' },
@@ -74,6 +77,8 @@ static const struct option longOpts[] = {
     { "bullet-col",     optional_argument,  0,  'B' },
     { "bullet",         optional_argument,  0,  'b' },
     { "data-unit",      optional_argument,  0,  'd' },
+    { "dt-capt",        optional_argument,  0,  OPT_DT_CAPT },
+    { "dt-format",      optional_argument,  0,  OPT_DT_FORMAT },
     { "expr",           optional_argument,  0,  'e' },
     { "low-col",        optional_argument,  0,  'l' },
     { "med-col",        optional_argument,  0,  'm' },
@@ -83,7 +88,7 @@ static const struct option longOpts[] = {
     { "compact",        no_argument,        0,  'c' },
     { "conf",           no_argument,        0,  'C' },
     { "esc",            optional_argument,  0,  OPT_ESC },
-    { "fields",         optional_argument,  0,  'f' },
+    { "fields",         optional_argument,  0,  OPT_FIELDS },
 #if defined(__x86_64__) || defined(__i386__)
     { "iha",            optional_argument,  0,  OPT_IHA },
 #endif
@@ -102,6 +107,42 @@ static const struct option longOpts[] = {
 #endif
 
 
+
+/**
+ * Returns the appropriate field caption for the given field ID.
+ * @param field Field ID
+ * @param colAccent Accent colour escape code to use
+ * @param colReset Reset colour escape code to use
+ * @return Field caption to use; NULL if field ID could not be matched
+ */
+char *getFieldCaption(const char *field, const char *colAccent,
+    const char *colReset)
+{
+    char text[10] = {0};
+    if (strcmp(field, "date") == 0)
+    {
+        if (CONFIG.dtCapt == DTFC_DATETIME)
+            snprintf(text, sizeof text, "%s", COMPACT ? "D&T" : "Datetime");
+        else if (CONFIG.dtCapt == DTFC_DATE)
+            snprintf(text, sizeof text, "%s", COMPACT ? "Dte" : "Date");
+        else if (CONFIG.dtCapt == DTFC_NOW)
+            snprintf(text, sizeof text, "%s", "Now");
+        else if (CONFIG.dtCapt == DTFC_TIME)
+            snprintf(text, sizeof text, "%s", COMPACT ? "Tme" : "Time");
+    }
+    else
+        return NULL;
+
+    char colon = ':';
+    const int visibleWidth = COMPACT ? 5 : 11;
+    char formattedText[12] = {0};
+    snprintf(formattedText, sizeof formattedText, "%s%c", text, colon);
+
+    static char result[24] = {0};
+    snprintf(result, sizeof result, "%s%-*s%s", colAccent, visibleWidth,
+        formattedText, colReset);
+    return result;
+}
 
 /**
  * Prints a single line of the SHORK ASCII art. It is intended to be used
@@ -213,6 +254,23 @@ void showHelp(void)
     free(dataUnit->str);
     free(dataUnit);
 
+    WORD_WRAPPED *dtCapt = wordWrap("    --dt-capt      Specifies "
+        "the current date & time field's caption: \"&\" (\"Datetime\", "
+        "default), \"d\" (\"Date\"), \"n\" (\"Now\"), \"t\" (\"Time\"); no "
+        "assignment returns the current option and exits\n",
+        TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+    printf("%s", dtCapt->str);
+    free(dtCapt->str);
+    free(dtCapt);
+
+    WORD_WRAPPED *dtFormat = wordWrap("    --dt-format    Specifies the "
+        "strftime-style datetime format the current date & time field "
+        "should use; no assignment returns the current format and exits\n",
+        TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+    printf("%s", dtFormat->str);
+    free(dtFormat->str);
+    free(dtFormat);
+
     WORD_WRAPPED *esc = wordWrap("    --esc=0|1      Disable/enable ANSI "
         "escape codes and colour features; no assignment returns the "
         "current setting and exits\n", TERM_SIZE.ws_col,
@@ -229,7 +287,7 @@ void showHelp(void)
     free(expr->str);
     free(expr);
 
-    WORD_WRAPPED *fields = wordWrap("-f, --fields       Specifies a custom "
+    WORD_WRAPPED *fields = wordWrap("    --fields       Specifies a custom "
         "fields list and order; no assignment returns list of current "
         "fields and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
         0, 0);
@@ -372,11 +430,10 @@ void showHelp(void)
     free(expressions->str);
     free(expressions);
 
-    WORD_WRAPPED *fieldNames = wordWrap("Fields: log (user@hostname), "
-        "host, os, krn, upt, pkgs, loc, scn, de, wm, trm, sh, cpu, gpu, "
-        "ram, swap, dsk, root, bat, lip, xip, clrs, clba, clbr, "
-        "--- (separator), single blank space (blank line)\n",
-        TERM_SIZE.ws_col, NULL, NULL, 0, 0);
+    WORD_WRAPPED *fieldNames = wordWrap("Fields: log, date, host, os, krn, "
+        "upt, pkgs, loc, scn, de, wm, trm, sh, cpu, gpu, ram, swap, dsk, "
+        "root, bat, lip, xip, clrs, clba, clbr, --- (separator), single "
+        "blank space (blank line)\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s", fieldNames->str);
     free(fieldNames->str);
     free(fieldNames);
@@ -418,6 +475,7 @@ int shorkfetch(int argc, char *argv[])
     int opt;
     while ((opt = getopt_long(argc, argv, shortOpts, longOpts, NULL)) != -1)
     {
+        size_t optargLen = optarg ? strlen(optarg) : 0;
         switch (opt)
         {
         case 'h':
@@ -451,7 +509,7 @@ int shorkfetch(int argc, char *argv[])
                 printf("\"%c\"\n", CONFIG.charBullet);
                 return 0;
             }
-            if (strlen(optarg) > 1)
+            if (optargLen > 1)
             {
                 printf("ERROR: custom bullet point character can only "
                     "be a single character or \"\" for no character\n");
@@ -535,7 +593,7 @@ int shorkfetch(int argc, char *argv[])
                 printf("\"%c\"\n", CONFIG.charSep);
                 return 0;
             }
-            if (strlen(optarg) > 1)
+            if (optargLen > 1)
             {
                 printf("ERROR: custom separator character can only be a "
                     "single character or \"\" for no character\n");
@@ -551,7 +609,7 @@ int shorkfetch(int argc, char *argv[])
         case 'C':
             return launchConf();
 
-        case 'f':
+        case OPT_FIELDS:
         {
             if (!optarg)
             {
@@ -651,6 +709,54 @@ int shorkfetch(int argc, char *argv[])
             else
                 CONFIG.maxDataUnit = possibleMDU;
             break;
+
+        case OPT_DT_CAPT:
+            if (!optarg)
+            {
+                if (CONFIG.dtCapt == DTFC_DATETIME)
+                    printf("\"date&time\"\n");
+                else if (CONFIG.dtCapt == DTFC_DATE)
+                    printf("\"date\"\n");
+                else if (CONFIG.dtCapt == DTFC_NOW)
+                    printf("\"now\"\n");
+                else if (CONFIG.dtCapt == DTFC_TIME)
+                    printf("\"time\"\n");
+                return 0;
+            }
+
+            if (optarg[0] == '\0')
+            {
+                printf("ERROR: no datetime field caption type given\n");
+                return 1;
+            }
+            DT_FIELD_CAPT possibleDTFC = validateDTFieldCapt(optarg);
+            if (possibleDTFC == DTFC_UNKNOWN)
+            {
+                printf("ERROR: unrecognised datetime field caption type "
+                    "\"%s\"\n", optarg);
+                return 1;
+            }
+            else
+                CONFIG.dtCapt = possibleDTFC;
+            break;
+
+        case OPT_DT_FORMAT:
+        {
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.dtFormat);
+                return 0;
+            }
+            if (optargLen >= CONF_DT_FORMAT_LEN)
+            {
+                printf("ERROR: given datetime format is too long "
+                    "(%zu characters given, %d max)\n", optargLen,
+                    CONF_DT_FORMAT_LEN - 1);
+                return 1;
+            }
+            snprintf(CONFIG.dtFormat, CONF_DT_FORMAT_LEN, "%s", optarg);
+            break;
+        }
 
         case OPT_ESC:
             if (!optarg)
@@ -1024,6 +1130,24 @@ int shorkfetch(int argc, char *argv[])
                             username, hostname);
                     }
             }
+        }
+        else if (strcmp(fieldsProcessed[i], "date") == 0)
+        {
+            char *dt = getDatetime();
+            if (dt && dt[0] != '\0')
+            {
+                if (!CONFIG.showEsc) printShorkLine();
+                if (CONFIG.mode == VM_NORMAL)
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colAccent,
+                            colReset),
+                        dt);
+                else
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n", icon, dt);
+            }
+            free(dt);
         }
         else if (strcmp(fieldsProcessed[i], "host") == 0)
         {

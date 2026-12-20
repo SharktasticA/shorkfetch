@@ -46,6 +46,8 @@ void colPcmMenu(MenuItem);
 void colPchMenu(MenuItem);
 void colSepMenu(MenuItem);
 void compViewMenu(MenuItem);
+void dtCaptMenu(MenuItem);
+void dtFieldFormatMenu(MenuItem);
 void escCodesMenu(MenuItem);
 int fieldActionsMenu(char*, const int);
 void fieldsMenu(MenuItem);

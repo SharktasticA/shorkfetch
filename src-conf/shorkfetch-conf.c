@@ -37,6 +37,8 @@ Config CONFIG = {
     "yellow",
     "off",
     0,
+    DTFC_DATETIME,
+    "%Y-%m-%d %H:%M:%S %Z",
     "log,---,host,os,krn,upt,pkgs,loc,scn,de,wm,trm,sh,cpu,gpu,ram,swap,dsk,root,bat,lip, ,clrs, ",
     'p',
     'd',
@@ -383,6 +385,134 @@ void compViewMenu(MenuItem context)
         &CONFIG.compact, 0);
 }
 
+void dtCaptMenu(MenuItem context)
+{
+    (void)context;
+    MenuItem menu[] = {
+        { "", "Datetime/D&T", NULL, NULL, 1, 0 },
+        { "", "Date/Dte", NULL, NULL, 1, 0 },
+        { "", "Now", NULL, NULL, 1, 0 },
+        { "", "Time/Tme", NULL, NULL, 1, 0 },
+    };
+    int realMenuSize = sizeof(menu) / sizeof(menu[0]);
+    int menuSize = realMenuSize;
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    char msg[150] = "Selects the current date & time field's caption. If "
+        "present, the text before the slash is used in normal view, and "
+        "after for compact view.";
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            // Mark/unmark the selected expression
+            for (int i = 0; i < menuSize; i++)
+            {
+                if (i == (int)CONFIG.dtCapt)
+                {
+                    markEntry(menu[i].name, COL_FOR_GREEN, 0);
+                    cursorY = i + 1;
+                }
+                else
+                    unmarkEntry(menu[i].name);
+            }
+            menuSize = realMenuSize;
+
+            clearScreen();
+            printHeader("Date & time field caption");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [i] Preview [Enter] Toggle [q] "
+                "Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                CONFIG.dtCapt = cursorY - 1;
+                writeConf(CONFIG, 0);
+                break;
+
+            case INSPECT:
+                if (cursorY > 1)
+                    previewShorkArt(menu[cursorY - 1], cursorY - 2);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
+}
+
+void dtFieldFormatMenu(MenuItem context)
+{
+    (void)context;
+
+    char msg[100] = {0};
+    snprintf(msg, 100, "Please enter the strftime-style datetime format "
+        "for the current date & time field.");
+
+    char *str = printStringInputScreen("Date & time field format", msg,
+        CONFIG.dtFormat, CONF_DT_FORMAT_LEN - 1);
+    if (str)
+    {
+        snprintf(CONFIG.dtFormat, CONF_DT_FORMAT_LEN, "%s", str);
+        free(str);
+        writeConf(CONFIG, 0);
+    }
+}
+
+void escCodesMenu(MenuItem context)
+{
+    (void)context;
+    toggleOptionMenu("Escape codes",
+        "Controls whether SHORKFETCH is allowed to use ANSI escape codes "
+        "in its output. Disabling them can increase compatibility with "
+        "programs that interpret and/or modify the output of another, but "
+        "it will also disable SHORKFETCH's colour output, colour palette "
+        "fields and word-wrapping for small terminals.",
+        &CONFIG.showEsc, 0);
+}
+
 /**
  * Shows a menu to select what action (move, add, remove, etc.) to apply at
  * the selected field.
@@ -396,8 +526,8 @@ int fieldActionsMenu(char *name, const int ind)
     int returnInd = ind;
 
     MenuItem rawMenu[] = {
-        { "movB", "Move to bottom", NULL, NULL, ind < (NO_FIELDS - 1), 0 },
         { "movT", "Move to top", NULL, NULL, ind > 0, 0 },
+        { "movB", "Move to bottom", NULL, NULL, ind < (NO_FIELDS - 1), 0 },
         { "movU", "Move up", NULL, NULL, ind > 0, 0 },
         { "movD", "Move down", NULL, NULL, ind < (NO_FIELDS - 1), 0 },
         { "addA", "Add above", NULL, NULL, NO_FIELDS < MAX_FIELDS, 0 },
@@ -587,18 +717,6 @@ void fieldsMenu(MenuItem context)
     }
 }
 
-void escCodesMenu(MenuItem context)
-{
-    (void)context;
-    toggleOptionMenu("Escape codes",
-        "Controls whether SHORKFETCH is allowed to use ANSI escape codes "
-        "in its output. Disabling them can increase compatibility with "
-        "programs that interpret and/or modify the output of another, but "
-        "it will also disable SHORKFETCH's colour output, colour palette "
-        "fields and word-wrapping for small terminals.",
-        &CONFIG.showEsc, 0);
-}
-
 #if defined(__x86_64__) || defined(__i386__)
 void ihaMenu(MenuItem context)
 {
@@ -642,6 +760,8 @@ int mainMenu(void)
         { "spB", "Separator character", "", sepCharMenu, 1, 0 },
         { "esc", "Escape codes", "", escCodesMenu, 1, 0 },
         { "ipa", "IP addresses", "", ipMenu, 1, 0 },
+        { "dfn", "Date & time field caption", "", dtCaptMenu, 1, 0 },
+        { "dfn", "Date & time field format", "", dtFieldFormatMenu, 1, 0 },
         { "osa", "OS architecture", "", osArchMenu, 1, 0 },
         { "mdu", "Largest data unit", "", maxDataUnitMenu, 1, 0 },
         { "mtu", "Largest time unit", "", maxTimeUnitMenu, 1, 0 },

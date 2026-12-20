@@ -29,6 +29,8 @@ Config CONFIG = {
     "yellow",
     "off",
     0,
+    DTFC_DATETIME,
+    "%Y-%m-%d %H:%M:%S %Z",
     "log,---,host,os,krn,upt,pkgs,loc,scn,de,wm,trm,sh,cpu,gpu,ram,swap,dsk,root,bat,lip, ,clrs, ",
     'p',
     'd',

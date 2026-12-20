@@ -2,8 +2,8 @@
     ######################################################
     ##            SHORK UTILITY - SHORKFETCH            ##
     ######################################################
-    ## Functions and data relating to handling the      ##
-    ## operating system's name                          ##
+    ## Functions and data relating to handling date and ##
+    ## time                                             ##
     ######################################################
     ## Licence: GNU GENERAL PUBLIC LICENSE Version 3    ##
     ######################################################
@@ -13,13 +13,15 @@
 
 
 
-#ifndef UPTIME
-#define UPTIME
+#ifndef DATETIME
+#define DATETIME
 
-#define UPTIME_LEN  128
+#define DATETIME_LEN        768
+#define UPTIME_LEN          128
 
 
 
+char *getDatetime(void);
 char *getUptime(void);
 
 #endif

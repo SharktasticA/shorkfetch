@@ -51,6 +51,7 @@ const FieldInfo POSSIBLE_FIELDS[] =
 {
     { " ",      "(blank line)" },
     { "---",    "(separator)" },
+    { "date",   "Current date & time" },
     { "log",    "Login (user@hostname)" },
     { "host",   "Host computer" },
     { "os",     "Operating system" },
@@ -141,7 +142,7 @@ void readConf(Config *conf)
     FILE *stream = fopen(path, "r");
     if (stream)
     {
-        char line[512];
+        char line[1024];
         while (fgets(line, sizeof(line), stream))
         {
             if (line[0] == '\n') continue;
@@ -176,6 +177,10 @@ void readConf(Config *conf)
                 snprintf(conf->colSep, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "compact") == 0)
                 conf->compact = atoi(value);
+            else if (strcmp(key, "dtCapt") == 0)
+                conf->dtCapt = atoi(value);
+            else if (strcmp(key, "dtFormat") == 0)
+                snprintf(conf->dtFormat, CONF_DT_FORMAT_LEN, "%s", value);
             else if (strcmp(key, "fields") == 0)
                 snprintf(conf->fields, CONF_FIELDS_LEN, "%s", value);
             else if (strcmp(key, "maxDataUnit") == 0)
@@ -209,6 +214,9 @@ void readConf(Config *conf)
     if (conf->artExpr >= SE_COUNT)
         conf->artExpr = SE_NORMAL;
 
+    if (conf->dtCapt >= DTFC_COUNT)
+        conf->dtCapt = DTFC_DATETIME;
+
     char possibleUnit[2] = { conf->maxDataUnit, '\0' };
     if (validateDataUnit(possibleUnit) == '\0')
         conf->maxDataUnit = 'p';
@@ -223,8 +231,8 @@ void readConf(Config *conf)
 #endif
 
 /**
- * Validates if the given possible data unit shorthand is valid and one
- * supported by SHORKFETCH.
+ * Validates if the given possible data unit is valid and one supported by
+ * SHORKFETCH.
  * @param unit Possible data unit to validate
  * @return 'b' for bytes, 'k' for kibibytes, 'm' for mebibytes, 'g' for
  *         gibibytes, 't' for tebibytes, 'p' for pebibytes; '\0' if
@@ -248,8 +256,29 @@ char validateDataUnit(const char *unit)
 }
 
 /**
- * Validates if the given possible time unit shorthand is valid and one
- * supported by SHORKFETCH.
+ * Validates if the given possible datetime field caption is valid and one
+ * supported by SHORKFETCH, and if so, returns the appropriate DT_FIELD_CAPT
+ * for it.
+ * @param capt Possible datetime field caption to validate
+ * @return Matched DT_FIELD_CAPT; DTFC_UNKNOWN if unknown
+ */
+DT_FIELD_CAPT validateDTFieldCapt(const char *capt)
+{
+    if (strcasecmp(capt, "&") == 0 || strcasecmp(capt, "date&time") == 0 ||
+        strcasecmp(capt, "datetime") == 0)
+        return DTFC_DATETIME;
+    else if (strcasecmp(capt, "d") == 0 || strcasecmp(capt, "date") == 0)
+        return DTFC_DATE;
+    else if (strcasecmp(capt, "n") == 0 || strcasecmp(capt, "now") == 0)
+        return DTFC_NOW;
+    else if (strcasecmp(capt, "t") == 0 || strcasecmp(capt, "time") == 0)
+        return DTFC_TIME;
+    return DTFC_UNKNOWN;
+}
+
+/**
+ * Validates if the given possible time unit is valid and one supported by
+ * SHORKFETCH.
  * @param unit Possible data unit to validate
  * @return 'm' for minutes, 'h' for hours, 'd' for days; '\0' if
  *         unrecognised or invalid 
@@ -430,6 +459,8 @@ void writeConf(Config conf, int suppVerWarning)
         fprintf(stream, "colPctMed=%s\n", conf.colPctMed);
         fprintf(stream, "colSep=%s\n", conf.colSep);
         fprintf(stream, "compact=%d\n", conf.compact);
+        fprintf(stream, "dtCapt=%d\n", conf.dtCapt);
+        fprintf(stream, "dtFormat=%s\n", conf.dtFormat);
         fprintf(stream, "fields=%s\n", conf.fields);
         fprintf(stream, "maxDataUnit=%c\n", conf.maxDataUnit);
         fprintf(stream, "maxTimeUnit=%c\n", conf.maxTimeUnit);

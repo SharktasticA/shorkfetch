@@ -87,9 +87,12 @@ Below are some optional parameters you can include when running `make` or `make 
 * `-c`, `--compact`: Compacts field names and field values
 * `-C`, `--conf`: Launches SHORKFETCH Configurator and exits
 * `-d`, `--data-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
+* `--dt-capt`: Specifies the current date & time field's caption: "&" ("Datetime", default), "d" ("Date"), "n" ("Now"), "t" ("Time"); no assignment returns the current option and exits
+* `--dt-format`: Specifies the strftime-style datetime format the current date & time field should use; no assignment returns the current format and exits
+    * [See this reference](https://man7.org/linux/man-pages/man3/strftime.3.html) for a list of specifiers you can use.
 * `--esc=0|1`: Disable/enable ANSI escape codes and colour features; no assignment returns the current setting and exits
 * `-e`, `--expr`: Specifies a custom SHORK ASCII art expression; no assignment returns the current expression and exits
-* `-f`, `--fields`: Specifies a custom fields list and order; no assignment returns the list of current fields and exits
+* `--fields`: Specifies a custom fields list and order; no assignment returns the list of current fields and exits
 * `-h`, `--help`: Shows help information and exits
 * `-H`, `--high-col`: Specifies a custom high data/low charge percentage colour; no assignment returns the current colour and exits
     * For data values, this affects percentages 70 or above.
@@ -148,6 +151,7 @@ Below are possible field names you can use with the `--fields` option. You enter
 | (single blank space) | (blank line) | 1 | ✓ |
 | `---` | (separator) | 1 | ✓ |
 | `log` | Login (user@hostname) | 1 | ✓ |
+| `date` | Current date & time | 1 | |
 | `host` | Host computer | 1 | ✓ |
 | `os` | Operating system | 1 | ✓ |
 | `krn` | Kernel | 1 | ✓ |
