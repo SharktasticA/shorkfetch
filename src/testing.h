@@ -490,12 +490,13 @@ void testInterpretBattery(void)
     char *colPctLow = validateColour(CONFIG.colPctLow);
     char *colPctMed = validateColour(CONFIG.colPctMed);
     char *colPctHigh = validateColour(CONFIG.colPctHigh);
+    char *colPlhldr = validateColour(CONFIG.colPlhldr);
     char *colReset = "\033[" COL_RESET "m";
 
     for (int i = 0; i < batteriesLen; i++)
     {
         char *battery = interpretBattery(&batteries[i], colPctHigh,
-            colPctMed, colPctLow, colReset);
+            colPctMed, colPctLow, colPlhldr, colReset);
         if (battery)
             printf("%s\n", battery);
         free(battery);

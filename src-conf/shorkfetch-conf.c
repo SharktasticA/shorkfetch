@@ -28,13 +28,17 @@
 Config CONFIG = {
     "",
     SE_NORMAL,
+    9,
+    '#',
     '*',
+    '.',
     '-',
     "bright_cyan",
     "cyan",
     "red",
     "green",
     "yellow",
+    "grey",
     "off",
     0,
     DTFC_DATETIME,
@@ -43,6 +47,7 @@ Config CONFIG = {
     'p',
     'd',
     VM_NORMAL,
+    PT_NUM,
     1,
     1,
     1,
@@ -166,20 +171,55 @@ void armRevMenu(MenuItem context)
 }
 #endif
 
+void barCharMenu(MenuItem context)
+{
+    (void)context;
+
+    char current[10] = {0};
+    if (CONFIG.charBullet == '\0')
+        snprintf(current, 10, "(none)");
+    else
+        snprintf(current, 10, "%c", CONFIG.charBar);
+
+    char msg[150] = {0};
+    snprintf(msg, 150, "Please type a single-byte character to use for "
+        "filling in percentage bars. Current character: '%s'", current);
+    int c = printCharInputScreen("Percentage bar character", msg, 1);
+
+    if (c != -1)
+    {
+        CONFIG.charBar = (char)c;
+        writeConf(CONFIG, 0);
+    }
+}
+
+void barSizeMenu(MenuItem context)
+{
+    (void)context;
+
+    char msg[150] = {0};
+    snprintf(msg, 150, "Please enter the number of segments the percentage "
+        "bar (if enabled) should have. Current size: %d", CONFIG.barSize);
+    int i = printIntInputScreen("Percentage bar size", msg,
+        CONF_BAR_SIZE_MIN, CONF_BAR_SIZE_MAX, 0);
+    CONFIG.barSize = i;
+    writeConf(CONFIG, 0);
+}
+
 void bulletCharMenu(MenuItem context)
 {
     (void)context;
 
-    char bullet[10] = {0};
+    char current[10] = {0};
     if (CONFIG.charBullet == '\0')
-        snprintf(bullet, 10, "(none)");
+        snprintf(current, 10, "(none)");
     else
-        snprintf(bullet, 10, "%c", CONFIG.charBullet);
+        snprintf(current, 10, "%c", CONFIG.charBullet);
 
     char msg[150] = {0};
     snprintf(msg, 150, "Please type a single-byte character to use for "
         "bullet points when in bulleted list mode and for sublists. "
-        "Current character: '%s'", bullet);
+        "Current character: '%s'", current);
     int c = printCharInputScreen("Bullet character", msg, 1);
 
     if (c != -1)
@@ -366,6 +406,13 @@ void colPchMenu(MenuItem context)
     colMenu("Colour for high data/low charge \%",
         "Sets the colour for a percentage when it is 70 or above (data) "
         "or below 30 (charge)", CONFIG.colPctHigh);
+}
+
+void colPlhldrMenu(MenuItem context)
+{
+    (void)context;
+    colMenu("Colour for placeholders",
+        "Sets the colour for placeholder characters", CONFIG.colPlhldr);
 }
 
 void colSepMenu(MenuItem context)
@@ -752,36 +799,39 @@ int mainMenu(void)
     readConf(&CONFIG);
 
     MenuItem menu[] = {
-        { "fld", "Fields", "", fieldsMenu, 1, 0 },
-        { "mde", "View mode", "", viewModeMenu, 1, 0 },
-        { "com", "Compact view", "", compViewMenu, 1, 0 },
-        { "art", "SHORK ASCII art", "", shorkArtMenu, 1, 0 },
-        { "bul", "Bullet character", "", bulletCharMenu, 1, 0 },
-        { "spB", "Separator character", "", sepCharMenu, 1, 0 },
-        { "esc", "Escape codes", "", escCodesMenu, 1, 0 },
-        { "ipa", "IP addresses", "", ipMenu, 1, 0 },
-        { "dfn", "Date & time field caption", "", dtCaptMenu, 1, 0 },
-        { "dfn", "Date & time field format", "", dtFieldFormatMenu, 1, 0 },
-        { "osa", "OS architecture", "", osArchMenu, 1, 0 },
-        { "mdu", "Largest data unit", "", maxDataUnitMenu, 1, 0 },
-        { "mtu", "Largest time unit", "", maxTimeUnitMenu, 1, 0 },
+        { "", "Fields", "", fieldsMenu, 1, 0 },
+        { "", "View mode", "", viewModeMenu, 1, 0 },
+        { "", "Compact view", "", compViewMenu, 1, 0 },
+        { "", "SHORK ASCII art", "", shorkArtMenu, 1, 0 },
+        { "", "Escape codes", "", escCodesMenu, 1, 0 },
+        { "", "Percentage bar size", "", barSizeMenu, 1, 0 },
+        { "", "Percentage type", "", pctTypeMenu, 1, 0 },
+        { "", "Date & time field caption", "", dtCaptMenu, 1, 0 },
+        { "", "Date & time field format", "", dtFieldFormatMenu, 1, 0 },
+        { "", "OS architecture", "", osArchMenu, 1, 0 },
+        { "", "Largest data unit", "", maxDataUnitMenu, 1, 0 },
+        { "", "Largest time unit", "", maxTimeUnitMenu, 1, 0 },
 #if defined(__x86_64__) || defined(__i386__)
-        { "abd", "AMD Bulldozer support", "", abdMenu, 1, 0 },
+        { "", "AMD Bulldozer support", "", abdMenu, 1, 0 },
 #endif
 #if defined(__aarch64__) || defined(__arm__)
-        { "rev", "ARM revision number", "", armRevMenu, 1, 0 },
+        { "", "ARM revision number", "", armRevMenu, 1, 0 },
 #endif
 #if defined(__x86_64__) || defined(__i386__)
-        { "iha", "Intel Hybrid Architecture support", "", ihaMenu, 1, 0 },
+        { "", "Intel Hybrid Architecture support", "", ihaMenu, 1, 0 },
 #endif
-        { "acc", "Colour for accents", "", colAccMenu, 1, 0 },
-        { "bul", "Colour for bullets", "", colBulMenu, 1, 0 },
-        { "pcl", "Colour for low data/high charge \%", "", colPclMenu, 1,
-            0 },
-        { "pcm", "Colour for medium \%", "", colPcmMenu, 1, 0 },
-        { "pch", "Colour for high data/low charge \%", "", colPchMenu, 1,
-            0 },
-        { "spC", "Colour for separators", "", colSepMenu, 1, 0 },
+        { "", "IP addresses", "", ipMenu, 1, 0 },
+        { "", "Bullet character", "", bulletCharMenu, 1, 0 },
+        { "", "Percentage bar character", "", barCharMenu, 1, 0 },
+        { "", "Placeholder character", "", plhldrCharMenu, 1, 0 },
+        { "", "Separator character", "", sepCharMenu, 1, 0 },
+        { "", "Colour for accents", "", colAccMenu, 1, 0 },
+        { "", "Colour for bullets", "", colBulMenu, 1, 0 },
+        { "", "Colour for low data/high charge \%", "", colPclMenu, 1, 0 },
+        { "", "Colour for medium \%", "", colPcmMenu, 1, 0 },
+        { "", "Colour for high data/low charge \%", "", colPchMenu, 1, 0 },
+        { "", "Colour for placeholders", "", colPlhldrMenu, 1, 0 },
+        { "", "Colour for separators", "", colSepMenu, 1, 0 },
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);
 
@@ -1126,6 +1176,116 @@ void osArchMenu(MenuItem context)
         &CONFIG.showOSArch, 0);
 }
 
+void pctTypeMenu(MenuItem context)
+{
+    (void)context;
+
+    MenuItem menu[] = {
+        { "", "Numeric", NULL, NULL, 1, 0 },
+        { "", "Bar", NULL, NULL, 1, 0 },
+        { "", "None", NULL, NULL, 1, 0 }
+    };
+    int menuSize = sizeof(menu) / sizeof(menu[0]);
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    char msg[200] = "How SHORKFETCH should show data that can expressed "
+        "as a percentage (for example, battery charge or used RAM)";
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            for (int i = 0; i < menuSize; i++)
+            {
+                if (i == (int)CONFIG.pctType)
+                {
+                    markEntry(menu[i].name, COL_FOR_GREEN, 0);
+                    cursorY = i + 1;
+                }
+                else
+                    unmarkEntry(menu[i].name);
+            }
+
+            clearScreen();
+            printHeader("Percentage type");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Select [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                CONFIG.pctType = cursorY - 1;
+                writeConf(CONFIG, 0);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
+}
+
+void plhldrCharMenu(MenuItem context)
+{
+    (void)context;
+
+    char current[10] = {0};
+    if (CONFIG.charBullet == '\0')
+        snprintf(current, 10, "(none)");
+    else
+        snprintf(current, 10, "%c", CONFIG.charPlhldr);
+
+    char msg[150] = {0};
+    snprintf(msg, 150, "Please type a single-byte character to use for "
+        "placeholders. Current character: '%s'", current);
+    int c = printCharInputScreen("Placeholder character", msg, 1);
+
+    if (c != -1)
+    {
+        CONFIG.charPlhldr = (char)c;
+        writeConf(CONFIG, 0);
+    }
+}
+
 /**
  * Fills a given MenuItem menu with SHORKFETCH fields loaded in CONFIG.
  * @param menu Menu to (re)populate
@@ -1207,15 +1367,15 @@ void sepCharMenu(MenuItem context)
 {
     (void)context;
 
-    char bullet[10] = {0};
+    char current[10] = {0};
     if (CONFIG.charSep == '\0')
-        snprintf(bullet, 10, "(none)");
+        snprintf(current, 10, "(none)");
     else
-        snprintf(bullet, 10, "%c", CONFIG.charSep);
+        snprintf(current, 10, "%c", CONFIG.charSep);
 
     char msg[150] = {0};
     snprintf(msg, 150, "Please type a single-byte character to use for "
-        "separators. Current character: '%s'", bullet);
+        "separators. Current character: '%s'", current);
     int c = printCharInputScreen("Separator character", msg, 1);
 
     if (c != -1)

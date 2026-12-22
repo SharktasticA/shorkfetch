@@ -16,6 +16,7 @@
 #include "../shorkcommon/general.h"
 #include "../shorkcommon/shorkmenu.h"
 
+#include "conf.h"
 #include "globals.h"
 #include "disk.h"
 
@@ -115,7 +116,7 @@ Disks *getDisks(void)
  *         amounts both numerically and as a percentage; NULL on error
  */
 char *getRoot(char *colPctLow, char *colPctMed, char *colPctHigh,
-    const char*colReset)
+    char *colPlhldr, const char *colReset)
 {
     char *root = malloc(ROOT_LEN);
     if (!root)
@@ -146,10 +147,18 @@ char *getRoot(char *colPctLow, char *colPctMed, char *colPctHigh,
             col = colPctHigh;
         else if (pct >= 30)
             col = colPctMed;
-        snprintf(root, ROOT_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr,
-            col, pct, colReset);
+        if (CONFIG.pctType == PT_NUM)
+            snprintf(root, ROOT_LEN, "%s / %s (%s%d%%%s)", usedStr,
+                totalStr, col, pct, colReset);
+        else if (CONFIG.pctType == PT_BAR)
+        {
+            char *bar = getProgressBar(CONFIG.barSize, CONFIG.charBar,
+                CONFIG.charPlhldr, col, colPlhldr, colReset, pct);
+            snprintf(root, ROOT_LEN, "%s / %s %s", usedStr, totalStr, bar);
+            free(bar);
+        }
     }
-    else
+    if (root[0] == '\0')
         snprintf(root, ROOT_LEN, "%s / %s", usedStr, totalStr);
 
     free(usedStr);

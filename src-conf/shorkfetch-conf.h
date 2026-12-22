@@ -37,6 +37,8 @@ int addField(void);
 void armRevMenu(MenuItem);
 #endif
 
+void barCharMenu(MenuItem);
+void barSizeMenu(MenuItem);
 void bulletCharMenu(MenuItem);
 void colAccMenu(MenuItem);
 void colBulMenu(MenuItem);
@@ -44,6 +46,7 @@ void colMenu(char*, char*, char*);
 void colPclMenu(MenuItem);
 void colPcmMenu(MenuItem);
 void colPchMenu(MenuItem);
+void colPlhldrMenu(MenuItem);
 void colSepMenu(MenuItem);
 void compViewMenu(MenuItem);
 void dtCaptMenu(MenuItem);
@@ -62,6 +65,8 @@ void maxDataUnitMenu(MenuItem);
 void maxTimeUnitMenu(MenuItem);
 int modifyField(MenuItem, const int);
 void osArchMenu(MenuItem);
+void pctTypeMenu(MenuItem);
+void plhldrCharMenu(MenuItem);
 int populateFieldsMenu(MenuItem*, const int);
 void previewShorkArt(MenuItem, const SHORK_EXPRESSION);
 void saveFields(void);

@@ -17,6 +17,7 @@
 #include "../shorkcommon/shorkmenu.h"
 
 #include "battery.h"
+#include "globals.h"
 
 #include <linux/limits.h>
 #include <sys/stat.h>
@@ -168,7 +169,8 @@ Battery *getBatteries(int *countOut)
  *         current status; NULL if error
  */
 char *interpretBattery(const Battery *battery, char *colPctLow,
-    char *colPctMed, char *colPctHigh, const char *colReset)
+    char *colPctMed, char *colPctHigh, char *colPlhldr,
+    const char *colReset)
 {
     if (!battery || battery->charge == -1 || battery->name[0] == '\0' ||
         battery->status.kernel == NULL)
@@ -185,14 +187,27 @@ char *interpretBattery(const Battery *battery, char *colPctLow,
     else if (battery->charge >= 30)
         pctCol = colPctMed;
 
-    char *statusCol = colPctMed;
-    if (strcmp(battery->status.colour, "high") == 0)
-        statusCol = colPctHigh;
-    else if (strcmp(battery->status.colour, "low") == 0)
-        statusCol = colPctLow;
+    if (CONFIG.pctType == PT_BAR)
+    {
+        char *bar = getProgressBar(CONFIG.barSize, CONFIG.charBar,
+            CONFIG.charPlhldr, pctCol, colPlhldr, colReset,
+            battery->charge);
+        snprintf(result, BATTERY_LEN, "%s %s", battery->name, bar);
+        free(bar);
+    }
+    else
+    {
+        char *statusCol = colPctMed;
+        if (strcmp(battery->status.colour, "high") == 0)
+            statusCol = colPctHigh;
+        else if (strcmp(battery->status.colour, "low") == 0)
+            statusCol = colPctLow;
 
-    snprintf(result, BATTERY_LEN, "%s (%s%d%%%s, %s%s%s)", battery->name,
-        pctCol, battery->charge, colReset, statusCol,
-        COMPACT ? battery->status.compact : battery->status.normal, colReset);
+        snprintf(result, BATTERY_LEN, "%s (%s%d%%%s, %s%s%s)",
+            battery->name, pctCol, battery->charge, colReset, statusCol,
+            COMPACT ? battery->status.compact : battery->status.normal,
+            colReset);
+    }
+
     return result;
 }

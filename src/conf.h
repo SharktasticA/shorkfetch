@@ -16,12 +16,15 @@
 #ifndef CONF
 #define CONF
 
+#define CONF_BAR_SIZE_MAX       18
+#define CONF_BAR_SIZE_MIN       3
 #define CONF_COL_LEN            16
 #define CONF_DT_FORMAT_LEN      51
 #define CONF_FIELDS_LEN         350
 #define CONF_VER_LEN            10
 #define DTFC_COUNT              4
 #define MAX_FIELDS              50
+#define PT_COUNT                3
 #define SE_COUNT                11
 #define VM_COUNT                2
 
@@ -35,6 +38,14 @@ typedef enum
     DTFC_TIME,
     DTFC_UNKNOWN
 } DT_FIELD_CAPT;
+
+typedef enum
+{
+    PT_NUM,
+    PT_BAR,
+    PT_NONE,
+    PT_UNKNOWN
+} PCT_TYPE;
 
 typedef enum
 {
@@ -53,8 +64,8 @@ typedef enum
 
 typedef enum
 {
-    VM_BULLETS,
-    VM_NORMAL
+    VM_NORMAL,
+    VM_BULLETS
 } VIEW_MODE;
 
 
@@ -65,8 +76,14 @@ typedef struct
     char ver[CONF_VER_LEN];
     // SHORK ASCII art expression (default: SE_NORMAL)
     SHORK_EXPRESSION artExpr;
+    // Percentage bar size (default: 9)
+    int barSize;
+    // Percentage bar fill character (default: '#')
+    char charBar;
     // Bullet point character (default: '*')
     char charBullet;
+    // Placeholder character (default: '.')
+    char charPlhldr;
     // Separator character (default: '-')
     char charSep;
     // Accent colour (default: "bright_cyan")
@@ -79,6 +96,8 @@ typedef struct
     char colPctLow[CONF_COL_LEN];
     // Medium % colour (default: "yellow")
     char colPctMed[CONF_COL_LEN];
+    // Placeholder colour (default: "grey")
+    char colPlhldr[CONF_COL_LEN];
     // Separator colour (default: "off")
     char colSep[CONF_COL_LEN];
     // Compact view (default: 0)
@@ -95,6 +114,8 @@ typedef struct
     char maxTimeUnit;
     // View mode (default: VM_NORMAL)
     VIEW_MODE mode;
+    // Percentage type (default: PT_NUM)
+    PCT_TYPE pctType;
     // Show AMD Bulldozer-specific core counting (default: 1)
     int showABD;
     // Show SHORK ASCII art (default: 1)
@@ -137,6 +158,7 @@ int launchConf(void);
 void readConf(Config*);
 char validateDataUnit(const char*);
 DT_FIELD_CAPT validateDTFieldCapt(const char*);
+PCT_TYPE validatePctType(const char*);
 char validateTimeUnit(const char*);
 int validateFields(const char*, char[][5], int);
 int versionCompatible(Config);

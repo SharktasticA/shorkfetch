@@ -3,7 +3,7 @@
 set -e
 
 SHORKCOMMON_URL="https://github.com/SharktasticA/shorkcommon"
-SHORKCOMMON_COMMIT="273f82435a10ede8cb2cf1a5e7383b09dbb0a9ec"
+SHORKCOMMON_COMMIT="4cc208b6e2ffab213fcdb3dc285a1a33cd0de2bd"
 CPUINFO_DS_URL="https://github.com/SharktasticA/cpuinfo-ds"
 CPUINFO_DS_COMMIT="5c8a403be8dd1a9b2c6f382121f045cec1a80b76"
 

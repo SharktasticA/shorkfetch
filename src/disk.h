@@ -18,7 +18,7 @@
 
 #define DISK_LEN            259
 #define DISKS_FOUND_LEN     10
-#define ROOT_LEN            64
+#define ROOT_LEN            128
 
 
 
@@ -30,6 +30,6 @@ typedef struct {
 
 
 Disks *getDisks(void);
-char *getRoot(char*, char*, char*, const char*);
+char *getRoot(char*, char*, char*, char *, const char*);
 
 #endif

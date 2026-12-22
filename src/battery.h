@@ -16,7 +16,7 @@
 #ifndef BATTERY
 #define BATTERY
 
-#define BATTERY_LEN         300
+#define BATTERY_LEN         480
 #define BATTERY_VAL_LEN     128
 #define MAX_BATTERIES       4
 
@@ -47,6 +47,7 @@ typedef struct {
 
 
 Battery *getBatteries(int*);
-char *interpretBattery(const Battery*, char*, char*, char*, const char*);
+char *interpretBattery(const Battery*, char*, char*, char*, char*,
+    const char*);
 
 #endif

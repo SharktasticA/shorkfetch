@@ -159,10 +159,16 @@ void readConf(Config *conf)
                 snprintf(conf->ver, CONF_VER_LEN, "%s", value);
             else if (strcmp(key, "artExpr") == 0)
                 conf->artExpr = atoi(value);
+            else if (strcmp(key, "barSize") == 0)
+                conf->barSize = atoi(value);
+            else if (strcmp(key, "charBar") == 0)
+                conf->charBar = value[0] ? value[0] : ' ';
             else if (strcmp(key, "charBullet") == 0)
                 conf->charBullet = value[0];
+            else if (strcmp(key, "charPlhldr") == 0)
+                conf->charPlhldr = value[0] ? value[0] : ' ';
             else if (strcmp(key, "charSep") == 0)
-                conf->charSep = value[0];
+                conf->charSep = value[0] ? value[0] : ' ';
             else if (strcmp(key, "colAccent") == 0)
                 snprintf(conf->colAccent, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "colBullet") == 0)
@@ -173,6 +179,8 @@ void readConf(Config *conf)
                 snprintf(conf->colPctLow, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "colPctMed") == 0)
                 snprintf(conf->colPctMed, CONF_COL_LEN, "%s", value);
+            else if (strcmp(key, "colPlhldr") == 0)
+                snprintf(conf->colPlhldr, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "colSep") == 0)
                 snprintf(conf->colSep, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "compact") == 0)
@@ -189,6 +197,8 @@ void readConf(Config *conf)
                 conf->maxTimeUnit = value[0];
             else if (strcmp(key, "mode") == 0)
                 conf->mode = atoi(value);
+            else if (strcmp(key, "pctType") == 0)
+                conf->pctType = atoi(value);
             else if (strcmp(key, "showABD") == 0)
                 conf->showABD = atoi(value);
             else if (strcmp(key, "showArt") == 0)
@@ -214,6 +224,11 @@ void readConf(Config *conf)
     if (conf->artExpr >= SE_COUNT)
         conf->artExpr = SE_NORMAL;
 
+    if (conf->barSize < CONF_BAR_SIZE_MIN)
+        conf->barSize = CONF_BAR_SIZE_MIN;
+    if (conf->barSize > CONF_BAR_SIZE_MAX)
+        conf->barSize = CONF_BAR_SIZE_MAX;
+
     if (conf->dtCapt >= DTFC_COUNT)
         conf->dtCapt = DTFC_DATETIME;
 
@@ -224,6 +239,9 @@ void readConf(Config *conf)
     possibleUnit[0] = conf->maxTimeUnit;
     if (validateTimeUnit(possibleUnit) == '\0')
         conf->maxTimeUnit = 'd';
+
+    if (conf->pctType >= PT_COUNT)
+        conf->pctType = PT_NUM;
 
     if (conf->mode >= VM_COUNT)
         conf->mode = VM_NORMAL;
@@ -274,6 +292,24 @@ DT_FIELD_CAPT validateDTFieldCapt(const char *capt)
     else if (strcasecmp(capt, "t") == 0 || strcasecmp(capt, "time") == 0)
         return DTFC_TIME;
     return DTFC_UNKNOWN;
+}
+
+/**
+ * Validates if the given possible percentage type is valid and one
+ * supported by SHORKFETCH, and if so, returns the appropriate PCT_TYPE
+ * for it.
+ * @param capt Possible percentage type to validate
+ * @return Matched PCT_TYPE; PT_UNKNOWN if unknown
+ */
+PCT_TYPE validatePctType(const char *capt)
+{
+    if (strcasecmp(capt, "n") == 0 || strcasecmp(capt, "numeric") == 0)
+        return PT_NUM;
+    else if (strcasecmp(capt, "b") == 0 || strcasecmp(capt, "bar") == 0)
+        return PT_BAR;
+    else if (strcasecmp(capt, "o") == 0 || strcasecmp(capt, "none") == 0)
+        return PT_NONE;
+    return PT_UNKNOWN;
 }
 
 /**
@@ -444,10 +480,21 @@ void writeConf(Config conf, int suppVerWarning)
         else if (conf.ver[0] != '\0')
             fprintf(stream, "ver=%s\n", conf.ver);
         fprintf(stream, "artExpr=%d\n", conf.artExpr);
+        fprintf(stream, "barSize=%d\n", conf.barSize);
+        if (conf.charBar == '\0')
+            fprintf(stream, "charBar=\n");
+        else
+            fprintf(stream, "charBar=%c\n", conf.charBar);
+        
         if (conf.charBullet == '\0')
             fprintf(stream, "charBullet=\n");
         else
             fprintf(stream, "charBullet=%c\n", conf.charBullet);
+    
+        if (conf.charPlhldr == '\0')
+            fprintf(stream, "charPlhldr=\n");
+        else
+            fprintf(stream, "charPlhldr=%c\n", conf.charPlhldr);
         if (conf.charSep == '\0')
             fprintf(stream, "charSep=\n");
         else
@@ -457,6 +504,7 @@ void writeConf(Config conf, int suppVerWarning)
         fprintf(stream, "colPctHigh=%s\n", conf.colPctHigh);
         fprintf(stream, "colPctLow=%s\n", conf.colPctLow);
         fprintf(stream, "colPctMed=%s\n", conf.colPctMed);
+        fprintf(stream, "colPlhldr=%s\n", conf.colPlhldr);
         fprintf(stream, "colSep=%s\n", conf.colSep);
         fprintf(stream, "compact=%d\n", conf.compact);
         fprintf(stream, "dtCapt=%d\n", conf.dtCapt);
@@ -465,6 +513,7 @@ void writeConf(Config conf, int suppVerWarning)
         fprintf(stream, "maxDataUnit=%c\n", conf.maxDataUnit);
         fprintf(stream, "maxTimeUnit=%c\n", conf.maxTimeUnit);
         fprintf(stream, "mode=%d\n", conf.mode);
+        fprintf(stream, "pctType=%d\n", conf.pctType);
         fprintf(stream, "showABD=%d\n", conf.showABD);
         fprintf(stream, "showArt=%d\n", conf.showArt);
         fprintf(stream, "showEsc=%d\n", conf.showEsc);

@@ -67,7 +67,7 @@ MemInfo getMemInfo(void)
  *         numerically and as a percentage; NULL if error
  */
 char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
-    const char *colReset)
+    char *colPlhldr, const char *colReset)
 {
     char *ram = malloc(RAM_LEN);
     if (!ram)
@@ -87,10 +87,18 @@ char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
             col = colPctHigh;
         else if (pct >= 30)
             col = colPctMed;
-        snprintf(ram, RAM_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr, col,
-            pct, colReset);
+        if (CONFIG.pctType == PT_NUM)
+            snprintf(ram, RAM_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr,
+                col, pct, colReset);
+        else if (CONFIG.pctType == PT_BAR)
+        {
+            char *bar = getProgressBar(CONFIG.barSize, CONFIG.charBar,
+                CONFIG.charPlhldr, col, colPlhldr, colReset, pct);
+            snprintf(ram, RAM_LEN, "%s / %s %s", usedStr, totalStr, bar);
+            free(bar);
+        }
     }
-    else
+    if (ram[0] == '\0')
         snprintf(ram, RAM_LEN, "%s / %s", usedStr, totalStr);
     
     free(usedStr);
@@ -106,7 +114,7 @@ char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
  *         numerically and as a percentage; NULL if error
  */
 char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
-    char *colPctHigh, const char *colReset)
+    char *colPctHigh, char *colPlhldr, const char *colReset)
 {
     if (mi.swapTotal == 0)
         return NULL;
@@ -129,10 +137,19 @@ char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
             col = colPctHigh;
         else if (pct >= 30)
             col = colPctMed;
-        snprintf(swap, RAM_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr,
-            col, pct, colReset);
+        if (CONFIG.pctType == PT_NUM)
+            snprintf(swap, RAM_LEN, "%s / %s (%s%d%%%s)", usedStr, totalStr,
+                col, pct, colReset);
+        else if (CONFIG.pctType == PT_BAR)
+        {
+            char *bar = getProgressBar(CONFIG.barSize, CONFIG.charBar,
+                CONFIG.charPlhldr, col, colPlhldr, colReset, pct);
+            snprintf(swap, RAM_LEN, "%s / %s %s", usedStr, totalStr, bar);
+            free(bar);
+        }
     }
-    else snprintf(swap, RAM_LEN, "%s / %s", usedStr, totalStr);
+    if (swap[0] == '\0')
+        snprintf(swap, RAM_LEN, "%s / %s", usedStr, totalStr);
 
     free(usedStr);
     free(totalStr);

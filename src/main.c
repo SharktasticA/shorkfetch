@@ -52,55 +52,75 @@
 
 enum {
     OPT_ABD = 256,
+    OPT_ACC_COL,
     OPT_ART,
+    OPT_BAR,
+    OPT_BAR_SIZE,
+    OPT_BULL,
+    OPT_BULL_COL,
+    OPT_COMPACT,
+    OPT_DAT_UNIT,
     OPT_DT_CAPT,
     OPT_DT_FORMAT,
     OPT_ESC,
+    OPT_EXPR,
     OPT_FIELDS,
+    OPT_HIGH_COL,
     OPT_IHA,
     OPT_IP,
+    OPT_LOW_COL,
+    OPT_MED_COL,
+    OPT_PCT,
+    OPT_PLHD,
+    OPT_PLHD_COL,
     OPT_OS_ARCH,
-    OPT_RESET,
     OPT_REV,
-    OPT_SAVE
+    OPT_SEP,
+    OPT_SEP_COL,
+    OPT_TIME_UNIT
 };
 
-static const char *shortOpts = "ha::B::b::d::e::l::m::H::S::cC::o::s::t::v";
+static const char *shortOpts = "hcm::rsv";
 
 static const struct option longOpts[] = {
-    { "help",           no_argument,        0,  'h' },
 #if defined(__x86_64__) || defined(__i386__)
     { "abd",            optional_argument,  0,  OPT_ABD },
 #endif
-    { "accent-col",     optional_argument,  0,  'a' },
+    { "accent-col",     optional_argument,  0,  OPT_ACC_COL },
     { "art",            optional_argument,  0,  OPT_ART },
-    { "bullet-col",     optional_argument,  0,  'B' },
-    { "bullet",         optional_argument,  0,  'b' },
-    { "data-unit",      optional_argument,  0,  'd' },
+    { "bar",            optional_argument,  0,  OPT_BAR },
+    { "bar-size",       optional_argument,  0,  OPT_BAR_SIZE },
+    { "bullet-col",     optional_argument,  0,  OPT_BULL_COL },
+    { "bullet",         optional_argument,  0,  OPT_BULL },
+    { "compact",        optional_argument,  0,  OPT_COMPACT },
+    { "conf",           no_argument,        0,  'c' },
+    { "data-unit",      optional_argument,  0,  OPT_DAT_UNIT },
     { "dt-capt",        optional_argument,  0,  OPT_DT_CAPT },
     { "dt-format",      optional_argument,  0,  OPT_DT_FORMAT },
-    { "expr",           optional_argument,  0,  'e' },
-    { "low-col",        optional_argument,  0,  'l' },
-    { "med-col",        optional_argument,  0,  'm' },
-    { "high-col",       optional_argument,  0,  'H' },
-    { "sep-col",        optional_argument,  0,  'S' },
-    { "sep",            optional_argument,  0,  's' },
-    { "compact",        no_argument,        0,  'c' },
-    { "conf",           no_argument,        0,  'C' },
     { "esc",            optional_argument,  0,  OPT_ESC },
+    { "expr",           optional_argument,  0,  OPT_EXPR },
     { "fields",         optional_argument,  0,  OPT_FIELDS },
+    { "help",           no_argument,        0,  'h' },
+    { "high-col",       optional_argument,  0,  OPT_HIGH_COL },
 #if defined(__x86_64__) || defined(__i386__)
     { "iha",            optional_argument,  0,  OPT_IHA },
 #endif
     { "ip",             optional_argument,  0,  OPT_IP },
-    { "mode",           optional_argument,  0,  'o' },
+    { "low-col",        optional_argument,  0,  OPT_LOW_COL },
+    { "med-col",        optional_argument,  0,  OPT_MED_COL },
+    { "mode",           optional_argument,  0,  'm' },
+    { "pct",            optional_argument,  0,  OPT_PCT },
+    { "plhd",           optional_argument,  0,  OPT_PLHD },
+    { "plhd-col",       optional_argument,  0,  OPT_PLHD_COL },
     { "os-arch",        optional_argument,  0,  OPT_OS_ARCH },
 #if defined(__aarch64__) || defined(__arm__)
     { "rev",            optional_argument,  0,  OPT_REV },
 #endif
-    { "reset",          no_argument,        0,  OPT_RESET },
-    { "save",           no_argument,        0,  OPT_SAVE },
-    { "time-unit",      optional_argument,  0,  't' },
+    { "reset",          no_argument,        0,  'r' },
+    { "save",           no_argument,        0,  's' },
+    { "sep",            optional_argument,  0,  OPT_SEP },
+    { "sep-col",        optional_argument,  0,  OPT_SEP_COL },
+    { "time-unit",      optional_argument,  0,  OPT_TIME_UNIT },
     { "version",        no_argument,        0,  'v' },
     { 0, 0, 0, 0}
 };
@@ -200,7 +220,7 @@ void showHelp(void)
     free(abd);
 #endif
 
-    WORD_WRAPPED *accentCol = wordWrap("-a, --accent-col   Specifies a "
+    WORD_WRAPPED *accentCol = wordWrap("    --accent-col   Specifies a "
         "custom accent colour; no assignment returns the current colour "
         "and exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
     printf("%s", accentCol->str);
@@ -214,7 +234,24 @@ void showHelp(void)
     free(art->str);
     free(art);
 
-    WORD_WRAPPED *bullet = wordWrap("-b, --bullet       Specifies a "
+    WORD_WRAPPED *bar = wordWrap("    --bar          Specifies a custom "
+        "single-byte character to use for filling in percentage bars with; "
+        "empty assignment makes blank bars instead; no assignment returns "
+        "the current character and exits\n", TERM_SIZE.ws_col,
+        "                   ", NULL, 0, 0);
+    printf("%s", bar->str);
+    free(bar->str);
+    free(bar);
+
+    WORD_WRAPPED *barSize = wordWrap("    --bar-size     Specifies a "
+        "custom percentage bar size between 3 and 18; no assignment "
+        "returns the current size and exits\n", TERM_SIZE.ws_col,
+        "                   ", NULL, 0, 0);
+    printf("%s", barSize->str);
+    free(barSize->str);
+    free(barSize);
+
+    WORD_WRAPPED *bullet = wordWrap("    --bullet       Specifies a "
         "custom single-byte character to use with bulleted list mode and "
         "sublists; empty assignment allows lists with no bullet; no "
         "assignment returns the current character and exits\n",
@@ -223,7 +260,7 @@ void showHelp(void)
     free(bullet->str);
     free(bullet);
 
-    WORD_WRAPPED *bulletCol = wordWrap("-B, --bullet-col   Specifies a "
+    WORD_WRAPPED *bulletCol = wordWrap("    --bullet-col   Specifies a "
         "custom bullet-point colour; no assignment returns the current "
         "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
         0, 0);
@@ -231,21 +268,21 @@ void showHelp(void)
     free(bulletCol->str);
     free(bulletCol);
 
-    WORD_WRAPPED *compact = wordWrap("-c, --compact      Compacts field "
-        "names and field values\n", TERM_SIZE.ws_col, "                   ",
-        NULL, 0, 0);
+    WORD_WRAPPED *compact = wordWrap("    --compact=0|1  Disable/enable "
+        "compact view; no assignment returns the current setting and "
+        "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
     printf("%s", compact->str);
     free(compact->str);
     free(compact);
 
-    WORD_WRAPPED *conf = wordWrap("-C, --conf         Launches SHORKFETCH "
+    WORD_WRAPPED *conf = wordWrap("-c, --conf         Launches SHORKFETCH "
         "Configurator and exits\n", TERM_SIZE.ws_col, "                   ",
         NULL, 0, 0);
     printf("%s", conf->str);
     free(conf->str);
     free(conf);
 
-    WORD_WRAPPED *dataUnit = wordWrap("-d, --data-unit    Specifies the "
+    WORD_WRAPPED *dataUnit = wordWrap("    --data-unit    Specifies the "
         "largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, "
         "[g]ibi, [t]ebi, [p]ebi (default); no assignment returns the "
         "current unit and exits\n", TERM_SIZE.ws_col,
@@ -279,7 +316,7 @@ void showHelp(void)
     free(esc->str);
     free(esc);
 
-    WORD_WRAPPED *expr = wordWrap("-e, --expr         Specifies a custom "
+    WORD_WRAPPED *expr = wordWrap("    --expr         Specifies a custom "
         "SHORK ASCII art expression; no assignment returns the current "
         "expression and exits\n", TERM_SIZE.ws_col, "                   ",
         NULL, 0, 0);
@@ -302,7 +339,7 @@ void showHelp(void)
     free(help->str);
     free(help);
 
-    WORD_WRAPPED *highCol = wordWrap("-H, --high-col     Specifies a "
+    WORD_WRAPPED *highCol = wordWrap("    --high-col     Specifies a "
         "custom high data/low charge percentage colour; no assignment "
         "returns the current colour and exits\n", TERM_SIZE.ws_col,
         "                   ", NULL, 0, 0);
@@ -327,7 +364,7 @@ void showHelp(void)
     free(ip->str);
     free(ip);
 
-    WORD_WRAPPED *lowCol = wordWrap("-l, --low-col      Specifies a custom "
+    WORD_WRAPPED *lowCol = wordWrap("    --low-col      Specifies a custom "
         "low data/high charge percentage colour; no assignment returns the "
         "current colour and exits\n", TERM_SIZE.ws_col,
         "                   ", NULL, 0, 0);
@@ -335,7 +372,7 @@ void showHelp(void)
     free(lowCol->str);
     free(lowCol);
 
-    WORD_WRAPPED *medCol = wordWrap("-m, --med-col      Specifies a custom "
+    WORD_WRAPPED *medCol = wordWrap("    --med-col      Specifies a custom "
         "medium percentage colour; no assignment returns the current "
         "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
         0, 0);
@@ -343,13 +380,37 @@ void showHelp(void)
     free(medCol->str);
     free(medCol);
 
-    WORD_WRAPPED *mode = wordWrap("-o, --mode         Specifies which view "
+    WORD_WRAPPED *mode = wordWrap("-m, --mode         Specifies which view "
         "mode to use: [n]ormal (default), [b]ullet list; no assignment "
         "returns the current mode and exits\n",
         TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
     printf("%s", mode->str);
     free(mode->str);
     free(mode);
+
+    WORD_WRAPPED *pct = wordWrap("    --pct          Selects which "
+        "percentage type to use: [n]umeric (default), [b]ar, n[o]ne; no "
+        "assignment returns the current type and exits\n", TERM_SIZE.ws_col,
+        "                   ", NULL, 0, 0);
+    printf("%s", pct->str);
+    free(pct->str);
+    free(pct);
+
+    WORD_WRAPPED *plhd = wordWrap("    --plhd         Specifies a custom "
+        "single-byte character to use for placeholders; empty assignment "
+        "makes blank placeholders instead; no assignment returns the "
+        "current character and exits\n", TERM_SIZE.ws_col,
+        "                   ", NULL, 0, 0);
+    printf("%s", plhd->str);
+    free(plhd->str);
+    free(plhd);
+
+    WORD_WRAPPED *plhdCol = wordWrap("    --plhd-col     Specifies a "
+        "placeholder colour; no assignment returns the current colour and "
+        "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+    printf("%s", plhdCol->str);
+    free(plhdCol->str);
+    free(plhdCol);
 
     WORD_WRAPPED *osArch = wordWrap("    --os-arch=0|1  Disable/enable OS "
         "architecture at the end of OS field's value; no assignment "
@@ -359,7 +420,7 @@ void showHelp(void)
     free(osArch->str);
     free(osArch);
 
-    WORD_WRAPPED *reset = wordWrap("    --reset        Resets to default, "
+    WORD_WRAPPED *reset = wordWrap("-r, --reset        Resets to default, "
         "deletes configuration file and exits\n", TERM_SIZE.ws_col,
         "                   ", NULL, 0, 0);
     printf("%s", reset->str);
@@ -376,14 +437,14 @@ void showHelp(void)
     free(rev);
 #endif
 
-    WORD_WRAPPED *save = wordWrap("    --save         Saves chosen "
+    WORD_WRAPPED *save = wordWrap("-s, --save         Saves chosen "
         "options to a configuration file\n", TERM_SIZE.ws_col,
         "                   ", NULL, 0, 0);
     printf("%s", save->str);
     free(save->str);
     free(save);
 
-    WORD_WRAPPED *sep = wordWrap("-s, --sep          Specifies a custom "
+    WORD_WRAPPED *sep = wordWrap("    --sep          Specifies a custom "
         "single-byte character to use for separators; empty assignment "
         "makes blank lines instead; no assignment returns the current "
         "character and exits\n", TERM_SIZE.ws_col, "                   ",
@@ -392,14 +453,14 @@ void showHelp(void)
     free(sep->str);
     free(sep);
 
-    WORD_WRAPPED *sepCol = wordWrap("-S, --sep-col      Specifies a "
+    WORD_WRAPPED *sepCol = wordWrap("    --sep-col      Specifies a "
         "custom separator colour; no assignment returns the current colour "
         "and exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
     printf("%s", sepCol->str);
     free(sepCol->str);
     free(sepCol);
 
-    WORD_WRAPPED *timeUnit = wordWrap("-t, --time-unit    Specifies the "
+    WORD_WRAPPED *timeUnit = wordWrap("    --time-unit    Specifies the "
         "largest time unit that can be displayed: [d]ays (default), "
         "[h]ours, [m]inutes; no assignment returns the current unit and "
         "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
@@ -475,186 +536,13 @@ int shorkfetch(int argc, char *argv[])
     int opt;
     while ((opt = getopt_long(argc, argv, shortOpts, longOpts, NULL)) != -1)
     {
+        if ((opt == 'm' || opt >= OPT_ABD) && !optarg && optind < argc &&
+            argv[optind][0] != '-')
+            optarg = argv[optind++];
+
         size_t optargLen = optarg ? strlen(optarg) : 0;
         switch (opt)
         {
-        case 'h':
-            showHelp();
-            return 0;
-
-        case 'a':
-            if (!optarg)
-            {
-                printf("%s\n", CONFIG.colAccent);
-                return 0;
-            }
-            snprintf(CONFIG.colAccent, CONF_COL_LEN, "%s", optarg);
-            break;
-
-        case 'B':
-            if (!optarg)
-            {
-                printf("%s\n", CONFIG.colBullet);
-                return 0;
-            }
-            snprintf(CONFIG.colBullet, CONF_COL_LEN, "%s", optarg);
-            break;
-
-        case 'b':
-            if (!optarg && optind < argc && argv[optind][0] == '\0')
-                optarg = argv[optind++];
-
-            if (!optarg)
-            {
-                printf("\"%c\"\n", CONFIG.charBullet);
-                return 0;
-            }
-            if (optargLen > 1)
-            {
-                printf("ERROR: custom bullet point character can only "
-                    "be a single character or \"\" for no character\n");
-                return 1;
-            }
-            CONFIG.charBullet = optarg[0];
-            break;
-
-        case 'e':
-        {
-            if (!optarg && optind < argc && argv[optind][0] != '-')
-                optarg = argv[optind++];
-
-            if (!optarg)
-            {
-                printf("\"%s\"\n", POSSIBLE_EXPRESSIONS[CONFIG.artExpr]);
-                return 0;
-            }
-
-            int valid = 0;
-            for (int i = 0; i < SE_COUNT; i++)
-            {
-                if (strcasecmp(POSSIBLE_EXPRESSIONS[i], optarg) == 0)
-                {
-                    CONFIG.artExpr = i;
-                    valid = 1;
-                    break;
-                }
-            }
-
-            if (!valid)
-            {
-                printf("ERROR: unrecognised expression \"%s\"\n", optarg);
-                return 1;
-            }
-            break;
-        }
-
-        case 'l':
-            if (!optarg)
-            {
-                printf("%s\n", CONFIG.colPctLow);
-                return 0;
-            }
-            snprintf(CONFIG.colPctLow, CONF_COL_LEN, "%s", optarg);
-            break;
-
-        case 'm':
-            if (!optarg)
-            {
-                printf("%s\n", CONFIG.colPctMed);
-                return 0;
-            }
-            snprintf(CONFIG.colPctMed, CONF_COL_LEN, "%s", optarg);
-            break;
-
-        case 'H':
-            if (!optarg)
-            {
-                printf("%s\n", CONFIG.colPctHigh);
-                return 0;
-            }
-            snprintf(CONFIG.colPctHigh, CONF_COL_LEN, "%s", optarg);
-            break;
-
-        case 'S':
-            if (!optarg)
-            {
-                printf("%s\n", CONFIG.colSep);
-                return 0;
-            }
-            snprintf(CONFIG.colSep, CONF_COL_LEN, "%s", optarg);
-            break;
-
-        case 's':
-            if (!optarg && optind < argc && argv[optind][0] == '\0')
-                optarg = argv[optind++];
-
-            if (!optarg)
-            {
-                printf("\"%c\"\n", CONFIG.charSep);
-                return 0;
-            }
-            if (optargLen > 1)
-            {
-                printf("ERROR: custom separator character can only be a "
-                    "single character or \"\" for no character\n");
-                return 1;
-            }
-            CONFIG.charSep = optarg[0];
-            break;
-
-        case 'c':
-            CONFIG.compact = COMPACT = 1;
-            break;
-
-        case 'C':
-            return launchConf();
-
-        case OPT_FIELDS:
-        {
-            if (!optarg)
-            {
-                printf("\"%s\"\n", CONFIG.fields);
-                return 0;
-            }
-            snprintf(CONFIG.fields, CONF_FIELDS_LEN, "%s", optarg);
-
-            // Remove trailing comma if present
-            int len = strlen(CONFIG.fields);
-            if (len > 0 && CONFIG.fields[len - 1] == ',')
-                CONFIG.fields[len - 1] = '\0';
-            break;
-        }
-
-        case 'o':
-            if (!optarg)
-            {
-                if (CONFIG.mode == VM_NORMAL)
-                    printf("\"normal\"\n");
-                else if (CONFIG.mode == VM_BULLETS)
-                    printf("\"bullets\"\n");
-                return 0;
-            }
-            if (optarg[0] == '\0')
-            {
-                printf("ERROR: no mode given\n");
-                return 1;
-            }
-            else if (strcmp(optarg, "n") == 0 ||
-                strcmp(optarg, "N") == 0 ||
-                strcmp(optarg, "normal") == 0)
-                CONFIG.mode = VM_NORMAL;
-            else if (strcmp(optarg, "b") == 0 ||
-                strcmp(optarg, "B") == 0 ||
-                strcmp(optarg, "bullet") == 0 ||
-                strcmp(optarg, "bullets") == 0)
-                CONFIG.mode = VM_BULLETS;
-            else
-            {
-                printf("ERROR: unrecognised mode \"%s\"\n", optarg);
-                return 1;
-            }
-            break;
-
 #if defined(__x86_64__) || defined(__i386__)
         case OPT_ABD:
             if (!optarg)
@@ -675,6 +563,15 @@ int shorkfetch(int argc, char *argv[])
             break;
 #endif
 
+        case OPT_ACC_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colAccent);
+                return 0;
+            }
+            snprintf(CONFIG.colAccent, CONF_COL_LEN, "%s", optarg);
+            break;
+
         case OPT_ART:
             if (!optarg)
             {
@@ -693,7 +590,84 @@ int shorkfetch(int argc, char *argv[])
             }
             break;
 
-        case 'd':
+        case OPT_BAR:
+            if (!optarg)
+            {
+                printf("\"%c\"\n", CONFIG.charBar);
+                return 0;
+            }
+            if (optargLen > 1)
+            {
+                printf("ERROR: custom percentage bar character can only "
+                    "be a single character or \"\" for no character\n");
+                return 1;
+            }
+            CONFIG.charBar = optarg[0] ? optarg[0] : ' ';
+            break;
+
+        case OPT_BAR_SIZE:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.barSize);
+                return 0;
+            }
+            int optargVal = atoi(optarg);
+            if (optargVal < CONF_BAR_SIZE_MIN ||
+                optargVal > CONF_BAR_SIZE_MAX)
+            {
+                printf("ERROR: custom percentage bar size must numeric and "
+                    "between 3 and 18\n");
+                return 1;
+            }
+            CONFIG.barSize = optargVal;
+            break;
+
+        case OPT_BULL:
+            if (!optarg)
+            {
+                printf("\"%c\"\n", CONFIG.charBullet);
+                return 0;
+            }
+            if (optargLen > 1)
+            {
+                printf("ERROR: custom bullet point character can only "
+                    "be a single character or \"\" for no character\n");
+                return 1;
+            }
+            CONFIG.charBullet = optarg[0];
+            break;
+
+        case OPT_BULL_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colBullet);
+                return 0;
+            }
+            snprintf(CONFIG.colBullet, CONF_COL_LEN, "%s", optarg);
+            break;
+
+        case OPT_COMPACT:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.compact);
+                return 0;
+            }
+            if (strcmp(optarg, "0") == 0)
+                CONFIG.compact = COMPACT = 0;
+            else if (strcmp(optarg, "1") == 0)
+                CONFIG.compact = COMPACT = 1;
+            else
+            {
+                printf("ERROR: --compact only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
+                return 1;
+            }
+    break;
+
+        case 'c':
+            return launchConf();
+
+        case OPT_DAT_UNIT:
             if (!optarg)
             {
                 printf("'%c'\n", CONFIG.maxDataUnit);
@@ -741,7 +715,6 @@ int shorkfetch(int argc, char *argv[])
             break;
 
         case OPT_DT_FORMAT:
-        {
             if (!optarg)
             {
                 printf("\"%s\"\n", CONFIG.dtFormat);
@@ -756,7 +729,6 @@ int shorkfetch(int argc, char *argv[])
             }
             snprintf(CONFIG.dtFormat, CONF_DT_FORMAT_LEN, "%s", optarg);
             break;
-        }
 
         case OPT_ESC:
             if (!optarg)
@@ -774,6 +746,58 @@ int shorkfetch(int argc, char *argv[])
                     "(\"%s\" given)\n", optarg);
                 return 1;
             }
+            break;
+
+        case OPT_EXPR:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", POSSIBLE_EXPRESSIONS[CONFIG.artExpr]);
+                return 0;
+            }
+
+            int valid = 0;
+            for (int i = 0; i < SE_COUNT; i++)
+            {
+                if (strcasecmp(POSSIBLE_EXPRESSIONS[i], optarg) == 0)
+                {
+                    CONFIG.artExpr = i;
+                    valid = 1;
+                    break;
+                }
+            }
+
+            if (!valid)
+            {
+                printf("ERROR: unrecognised expression \"%s\"\n", optarg);
+                return 1;
+            }
+            break;
+
+        case OPT_FIELDS:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.fields);
+                return 0;
+            }
+            snprintf(CONFIG.fields, CONF_FIELDS_LEN, "%s", optarg);
+
+            // Remove trailing comma if present
+            int len = strlen(CONFIG.fields);
+            if (len > 0 && CONFIG.fields[len - 1] == ',')
+                CONFIG.fields[len - 1] = '\0';
+            break;
+
+        case 'h':
+            showHelp();
+            return 0;
+
+        case OPT_HIGH_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colPctHigh);
+                return 0;
+            }
+            snprintf(CONFIG.colPctHigh, CONF_COL_LEN, "%s", optarg);
             break;
 
 #if defined(__x86_64__) || defined(__i386__)
@@ -814,6 +838,106 @@ int shorkfetch(int argc, char *argv[])
             }
             break;
 
+        case OPT_LOW_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colPctLow);
+                return 0;
+            }
+            snprintf(CONFIG.colPctLow, CONF_COL_LEN, "%s", optarg);
+            break;
+
+        case OPT_MED_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colPctMed);
+                return 0;
+            }
+            snprintf(CONFIG.colPctMed, CONF_COL_LEN, "%s", optarg);
+            break;
+
+        case 'm':
+            if (!optarg)
+            {
+                if (CONFIG.mode == VM_NORMAL)
+                    printf("\"normal\"\n");
+                else if (CONFIG.mode == VM_BULLETS)
+                    printf("\"bullets\"\n");
+                return 0;
+            }
+            if (optarg[0] == '\0')
+            {
+                printf("ERROR: no mode given\n");
+                return 1;
+            }
+            else if (strcmp(optarg, "n") == 0 ||
+                strcmp(optarg, "N") == 0 ||
+                strcmp(optarg, "normal") == 0)
+                CONFIG.mode = VM_NORMAL;
+            else if (strcmp(optarg, "b") == 0 ||
+                strcmp(optarg, "B") == 0 ||
+                strcmp(optarg, "bullet") == 0 ||
+                strcmp(optarg, "bullets") == 0)
+                CONFIG.mode = VM_BULLETS;
+            else
+            {
+                printf("ERROR: unrecognised mode \"%s\"\n", optarg);
+                return 1;
+            }
+            break;
+
+        case OPT_PCT:
+            if (!optarg)
+            {
+                if (CONFIG.pctType == PT_NUM)
+                    printf("\"numeric\"\n");
+                else if (CONFIG.pctType == PT_BAR)
+                    printf("\"bar\"\n");
+                else if (CONFIG.pctType == PT_NONE)
+                    printf("\"none\"\n");
+                return 0;
+            }
+
+            if (optarg[0] == '\0')
+            {
+                printf("ERROR: no percentage type given\n");
+                return 1;
+            }
+            PCT_TYPE possiblePT = validatePctType(optarg);
+            if (possiblePT == PT_UNKNOWN)
+            {
+                printf("ERROR: unrecognised percentage type \"%s\"\n",
+                    optarg);
+                return 1;
+            }
+            else
+                CONFIG.pctType = possiblePT;
+            break;
+
+        case OPT_PLHD:
+            if (!optarg)
+            {
+                printf("\"%c\"\n", CONFIG.charPlhldr);
+                return 0;
+            }
+            if (optargLen > 1)
+            {
+                printf("ERROR: custom placeholder character can only "
+                    "be a single character or \"\" for no character\n");
+                return 1;
+            }
+            CONFIG.charPlhldr = optarg[0] ? optarg[0] : ' ';
+            break;
+
+        case OPT_PLHD_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colPlhldr);
+                return 0;
+            }
+            snprintf(CONFIG.colPlhldr, CONF_COL_LEN, "%s", optarg);
+            break;
+
         case OPT_OS_ARCH:
             if (!optarg)
             {
@@ -831,6 +955,17 @@ int shorkfetch(int argc, char *argv[])
                 return 1;
             }
             break;
+
+        case 'r':
+            if (deleteConf())
+            {
+                printf("SHORKFETCH configuration reset\n");
+                CONFIG.suppVerWarning = 1;
+            }
+            else
+                printf("Warning: SHORKFETCH configuration already "
+                    "default\n");
+            return 0;
 
 #if defined(__aarch64__) || defined(__arm__)
         case OPT_REV:
@@ -852,25 +987,35 @@ int shorkfetch(int argc, char *argv[])
             break;
 #endif
 
-        case OPT_RESET:
-        {
-            int result = deleteConf();
-            if (result)
-            {
-                printf("SHORKFETCH configuration reset\n");
-                CONFIG.suppVerWarning = 1;
-            }
-            else
-                printf("Warning: SHORKFETCH configuration already "
-                    "default\n");
-            return 0;
-        }
-
-        case OPT_SAVE:
+        case 's':
             saveConf = 1;
             break;
 
-        case 't':
+        case OPT_SEP:
+            if (!optarg)
+            {
+                printf("\"%c\"\n", CONFIG.charSep);
+                return 0;
+            }
+            if (optargLen > 1)
+            {
+                printf("ERROR: custom separator character can only be a "
+                    "single character or \"\" for no character\n");
+                return 1;
+            }
+            CONFIG.charSep = optarg[0] ? optarg[0] : ' ';
+            break;
+
+        case OPT_SEP_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colSep);
+                return 0;
+            }
+            snprintf(CONFIG.colSep, CONF_COL_LEN, "%s", optarg);
+            break;
+
+        case OPT_TIME_UNIT:
             if (!optarg)
             {
                 printf("'%c'\n", CONFIG.maxTimeUnit);
@@ -928,6 +1073,8 @@ int shorkfetch(int argc, char *argv[])
     char *colPctMed = NULL;
     // Colour escape sequence for percentages >= 80
     char *colPctHigh = NULL;
+    // Colour escape sequence for placeholder text
+    char *colPlhldr = NULL;
     // Colour escape sequence for separators
     char *colSep = NULL;
     // General colour reset escape sequence
@@ -945,6 +1092,7 @@ int shorkfetch(int argc, char *argv[])
         colPctLow = strdup("");
         colPctMed = strdup("");
         colPctHigh = strdup("");
+        colPlhldr = strdup("");
         colSep = strdup("");
         colReset = "";
     }
@@ -981,6 +1129,13 @@ int shorkfetch(int argc, char *argv[])
         {
             printf("ERROR: unrecognised colour \"%s\"\n",
                 CONFIG.colPctHigh);
+            return 1;
+        }
+        colPlhldr = validateColour(CONFIG.colPlhldr);
+        if (!colPlhldr)
+        {
+            printf("ERROR: unrecognised colour \"%s\"\n",
+                CONFIG.colPlhldr);
             return 1;
         }
         colSep = validateColour(CONFIG.colSep);
@@ -1658,7 +1813,7 @@ int shorkfetch(int argc, char *argv[])
         else if (strcmp(fieldsProcessed[i], "ram") == 0 && mi.memTotal > 0)
         {
             char *ram = getRAM(mi, colPctLow, colPctMed, colPctHigh,
-                colReset);
+                colPlhldr, colReset);
             if (ram)
             {
                 if (!CONFIG.showEsc) printShorkLine();
@@ -1691,7 +1846,7 @@ int shorkfetch(int argc, char *argv[])
             mi.swapTotal > 0)
         {
             char *swap = getSwap(mi, colPctLow, colPctMed, colPctHigh,
-                colReset);
+                colPlhldr, colReset);
             if (swap && swap[0] != '\0')
             {
                 if (!CONFIG.showEsc) printShorkLine();
@@ -1796,7 +1951,7 @@ int shorkfetch(int argc, char *argv[])
         else if (strcmp(fieldsProcessed[i], "root") == 0)
         {
             char *root = getRoot(colPctLow, colPctMed, colPctHigh,
-                colReset);
+                colPlhldr, colReset);
             if (root && root[0] != '\0')
             {
                 if (!CONFIG.showEsc) printShorkLine();
@@ -1841,7 +1996,8 @@ int shorkfetch(int argc, char *argv[])
                 for (int j = 0; j < noBatteries; j++)
                 {
                     char *batteryStr = interpretBattery(&batteries[j],
-                        colPctHigh, colPctMed, colPctLow, colReset);
+                        colPctHigh, colPctMed, colPctLow, colPlhldr,
+                        colReset);
 
                     if (batteryStr && batteryStr[0] != '\0')
                     {

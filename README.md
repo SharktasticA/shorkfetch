@@ -80,21 +80,23 @@ Below are some optional parameters you can include when running `make` or `make 
     * Only available for x86
     * Enabled: (e.g.) `AMD FX-8350 (4F/8I)`
     * Disabled: (e.g.) `AMD FX-8350 (4C/8T)`
-* `-a`, `--accent-col`: Specifies a custom accent colour; no assignment returns the current colour and exits
+* `--accent-col`: Specifies a custom accent colour; no assignment returns the current colour and exits
 * `--art=0|1`: Disable/enable SHORK ASCII art; no assignment returns the current setting and exits
-* `-b`, `--bullet`: Specifies a custom single-byte character to use with bulleted list mode and sublists; empty assignment allows lists with no bullet; no assignment returns the current character and exits
-* `-B`, `--bullet-col`: Specifies a custom bullet colour; no assignment returns the current colour and exits
-* `-c`, `--compact`: Compacts field names and field values
-* `-C`, `--conf`: Launches SHORKFETCH Configurator and exits
-* `-d`, `--data-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
+* `--bar`: Specifies a custom single-byte character to use for filling in percentage bars with; empty assignment makes blank bars instead; no assignment returns the current character and exits
+* `--bar-size`: Specifies a custom percentage bar size between 3 and 18; no assignment returns the current size and exits
+* `--bullet`: Specifies a custom single-byte character to use with bulleted list mode and sublists; empty assignment allows lists with no bullet; no assignment returns the current character and exits
+* `--bullet-col`: Specifies a custom bullet colour; no assignment returns the current colour and exits
+* `--compact=0|1`: Disable/enable compact view; no assignment returns the current setting and exits
+* `-c`, `--conf`: Launches SHORKFETCH Configurator and exits
+* `--data-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
 * `--dt-capt`: Specifies the current date & time field's caption: "&" ("Datetime", default), "d" ("Date"), "n" ("Now"), "t" ("Time"); no assignment returns the current option and exits
 * `--dt-format`: Specifies the strftime-style datetime format the current date & time field should use; no assignment returns the current format and exits
     * [See this reference](https://man7.org/linux/man-pages/man3/strftime.3.html) for a list of specifiers you can use.
 * `--esc=0|1`: Disable/enable ANSI escape codes and colour features; no assignment returns the current setting and exits
-* `-e`, `--expr`: Specifies a custom SHORK ASCII art expression; no assignment returns the current expression and exits
+* `--expr`: Specifies a custom SHORK ASCII art expression; no assignment returns the current expression and exits
 * `--fields`: Specifies a custom fields list and order; no assignment returns the list of current fields and exits
 * `-h`, `--help`: Shows help information and exits
-* `-H`, `--high-col`: Specifies a custom high data/low charge percentage colour; no assignment returns the current colour and exits
+* `--high-col`: Specifies a custom high data/low charge percentage colour; no assignment returns the current colour and exits
     * For data values, this affects percentages 70 or above.
     * For charge values, this affects percentages 29 or below.
 * `--iha=0|1`: Disable/enable Intel Hybrid Architecture-specific core counting; no assignment returns the current setting and exits
@@ -102,20 +104,23 @@ Below are some optional parameters you can include when running `make` or `make 
     * Enabled: (e.g.) `Intel Core Ultra 7 155H (2L/8E/6P/22T)`
     * Disabled: (e.g.) `Intel Core Ultra 7 155H (16C/22T)`
 * `--ip=0|1`: Disable/enable IP address fields; no assignment returns the current setting and exits
-* `-l`, `--low-col`: Specifies a custom low data/high charge percentage colour; no assignment returns the current colour and exits
+* `--low-col`: Specifies a custom low data/high charge percentage colour; no assignment returns the current colour and exits
     * For data values, this affects percentages 29 or below.
     * For charge values, this affects percentages 70 or above.
-* `-m`, `--med-col`: Specifies a custom medium percentage colour; no assignment returns the current colour and exits
+* `--med-col`: Specifies a custom medium percentage colour; no assignment returns the current colour and exits
     * This affects percentages between 30 and 69.
-* `-o`, `--mode`: Selects which view mode to use: [n]ormal (default), [b]ullet list; no assignment returns the current mode and exits
+* `-m`, `--mode`: Selects which view mode to use: [n]ormal (default), [b]ullet list; no assignment returns the current mode and exits
+* `--pct`: Selects which percentage type to use: [n]umeric (default), [b]ar, n[o]ne; no assignment returns the current type and exits
+* `--plhd`: Specifies a custom single-byte character to use for placeholders; empty assignment makes blank placeholders instead; no assignment returns the current character and exits
+* `--plhd-col`: Specifies a placeholder colour; no assignment returns the current colour and exits
 * `--os-arch=0|1`: Disable/enable OS architecture at the end of OS field's value; no assignment returns the current setting and exits
-* `--reset`: Resets to default, deletes configuration file and exits
+* `-r`, `--reset`: Resets to default, deletes configuration file and exits
 * `--rev=0|1`: Disable/enable showing ARM revision numbers; no assignment returns the current setting and exits
     * Only available for ARM
-* `--save`: Saves chosen options to a configuration file
-* `-s`, `--sep`: Specifies a custom single-byte character to use for separators; empty assignment makes blank lines instead; no assignment returns the current character and exits
-* `-S`, `--sep-col`: Specifies a custom separator colour; no assignment returns the current colour and exits
-* `-t`, `--time-unit`: Specifies the largest time unit that can be displayed: [d]ays (default), [h]ours, [m]inutes; no assignment returns the current unit and exits
+* `-s`, `--save`: Saves chosen options to a configuration file
+* `--sep`: Specifies a custom single-byte character to use for separators; empty assignment makes blank lines instead; no assignment returns the current character and exits
+* `--sep-col`: Specifies a custom separator colour; no assignment returns the current colour and exits
+* `--time-unit`: Specifies the largest time unit that can be displayed: [d]ays (default), [h]ours, [m]inutes; no assignment returns the current unit and exits
 * `-v`, `--version`: Displays version number and exits
 
 ### SHORKFETCH Configurator Options
