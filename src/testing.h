@@ -117,6 +117,9 @@ static const DMIVals DMI_VALS[] = {
     {
         "ASUSTeK COMPUTER INC.", "ASUSTeK COMPUTER INC.", "S", "S551LN",
         "S551LN"
+    },
+    {
+        "OpenStack Foundation", "", "Virtual Machine", "", "OpenStack Nova"
     }
 };
 static const int DMI_VALS_LEN = sizeof(DMI_VALS) / sizeof(DMI_VALS[0]);

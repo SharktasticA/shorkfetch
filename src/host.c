@@ -91,10 +91,15 @@ char *getHost(const DMIVals *vals)
     }
     else if (vals)
     {
-        // Quick test if we're in virtualisation
+        // Quick tests if we're in virtualisation
         if (!strncasecmp(vals->sysVen, "vmware", 6))
         {
             snprintf(host, HOST_LEN, "VMware virtual machine");
+            skipCleaning = 1;
+        }
+        else if (!strncasecmp(vals->prodName, "openstack", 6))
+        {
+            snprintf(host, HOST_LEN, "%s virtual machine", vals->prodName);
             skipCleaning = 1;
         }
         // Test for ASUS-specific quirks
