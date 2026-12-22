@@ -33,7 +33,6 @@
 
 
 #ifndef NO_STR_CLEANING
-
 // Harcoded Intel iGPU names to use via device ID lookup to replace "messy"
 // data from pci.ids
 const char *INTEL_IGPUS[] = {
@@ -612,9 +611,7 @@ char *cleanGPUName(const char *vendor, const char *device,
 
     return result;
 }
-
 #else
-
 char *cleanGPUName(const char *vendor, const char *device,
     const int isGPUFromCPU)
 {
@@ -631,10 +628,7 @@ char *cleanGPUName(const char *vendor, const char *device,
     snprintf(result, RESULT_SIZE, "%s %s", vendor, device);
     return result;
 }
-
 #endif
-
-#ifndef SHORK_DISKETTE
 
 /**
  * @param count Number of GPUs actually detected (intended to be used by
@@ -902,13 +896,3 @@ char *interpretGPU(GPU_IDS *gpu, const char *os)
 
     return gpuStr;
 }
-
-#else
-
-GPU_IDS* getGPUs(int *count) { (void)count; return NULL; }
-char *interpretGPU(GPU_IDS *gpu, const char *os)
-{
-    (void)gpu; (void)os; return NULL;
-}
-
-#endif

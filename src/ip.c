@@ -15,8 +15,6 @@
 
 #include "ip.h"
 
-#ifndef SHORK_DISKETTE
-
 #include <fcntl.h>
 #include <net/if.h>
 #include <ifaddrs.h>
@@ -165,14 +163,3 @@ char *getLocalIP(void)
     freeifaddrs(ifs);
     return result;
 }
-
-#else
-
-#include <stddef.h>
-
-
-
-char *getExternalIP(void) { return NULL; }
-char *getLocalIP(void) { return NULL; }
-
-#endif

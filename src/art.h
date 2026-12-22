@@ -33,7 +33,6 @@ const char SHORK_COMP[SHORK_COMP_HEIGHT][SHORK_COMP_WIDTH+1] = {
     "'._.'           "
 };
 
-#ifndef SHORK_DISKETTE
 const char SHORK_COMP_ALERT[SHORK_COMP_HEIGHT][SHORK_COMP_WIDTH+1] = {
     "                ",
     "^`.             ",
@@ -157,11 +156,6 @@ const char *const SHORKS_COMP[SE_COUNT] = {
     &SHORK_COMP_TIRED[0][0],
     &SHORK_COMP_WIRED[0][0]
 };
-#else
-const char *const SHORKS_COMP[SE_COUNT] = {
-    &SHORK_COMP[0][0]
-};
-#endif
 
 
 
@@ -180,7 +174,6 @@ const char SHORK_NORM[SHORK_NORM_HEIGHT][SHORK_NORM_WIDTH+1] = {
     "'._.'              "
 };
 
-#ifndef SHORK_DISKETTE
 const char SHORK_NORM_ALERT[SHORK_NORM_HEIGHT][SHORK_NORM_WIDTH+1] = {
     "                   ",
     "^`.                ",
@@ -314,10 +307,5 @@ const char *const SHORKS_NORM[SE_COUNT] = {
     &SHORK_NORM_TIRED[0][0],
     &SHORK_NORM_WIRED[0][0]
 };
-#else
-const char *const SHORKS_NORM[SE_COUNT] = {
-    &SHORK_NORM[0][0]
-};
-#endif
 
 #endif

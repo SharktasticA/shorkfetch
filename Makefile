@@ -12,11 +12,6 @@ endif
 CFLAGS += -DVERSION='"$(VERSION)"' -Wall -Wextra -D_GNU_SOURCE -std=gnu99 \
     -I. -O3 -flto=auto -fno-plt
 
-ifdef SHORK_DISKETTE
-    CFLAGS += -DSHORK_DISKETTE
-    LIBS += -ldl
-endif
-
 ifdef NO_STR_CLEANING
     CFLAGS += -DNO_STR_CLEANING
 endif
@@ -34,10 +29,8 @@ SRC_CONF = $(wildcard src/conf.c) $(wildcard src-conf/*.c) \
     $(wildcard shorkcommon/*.c)
 
 PROGS = shorkfetch
-ifndef SHORK_DISKETTE
 ifndef TESTS
     PROGS += shorkfetch-conf
-endif
 endif
 
 all: $(PROGS)

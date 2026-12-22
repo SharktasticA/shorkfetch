@@ -29,8 +29,6 @@
 
 
 
-#ifndef SHORK_DISKETTE
-
 /**
  * Gets a count of various Linux package standards including dpkg, emerge,
  * pacman, pkgtool, rpm, nix, flat and snap.
@@ -381,9 +379,3 @@ char *getPackages(const char *os)
 
     return pkgs;
 }
-
-#else
-
-char *getPackages(const char *os) { (void)os; return NULL; }
-
-#endif

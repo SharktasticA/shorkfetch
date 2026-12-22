@@ -107,7 +107,6 @@ char *getRAM(MemInfo mi, char *colPctLow, char *colPctMed, char *colPctHigh,
     return ram;
 }
 
-#ifndef SHORK_DISKETTE
 /**
  * @param mi /proc/meminfo data
  * @return String containing the system swap used and total amounts both
@@ -156,11 +155,3 @@ char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
 
     return swap;
 }
-#else
-char *getSwap(MemInfo mi, char *colPctLow, char *colPctMed,
-    char *colPctHigh, const char *colReset)
-{
-    (void)mi; (void)colPctLow; (void)colPctMed; (void)colPctHigh;
-    (void)colReset; return NULL;
-}
-#endif

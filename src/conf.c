@@ -30,7 +30,6 @@ int LOADED_CONF = 0;
 
 
 
-#ifndef SHORK_DISKETTE
 const char *POSSIBLE_EXPRESSIONS[SE_COUNT] =
 {
     "normal",
@@ -45,7 +44,6 @@ const char *POSSIBLE_EXPRESSIONS[SE_COUNT] =
     "tired",
     "wired"
 };
-#endif
 
 const FieldInfo POSSIBLE_FIELDS[] =
 {
@@ -82,7 +80,6 @@ const int POSSIBLE_FIELDS_LEN = sizeof(POSSIBLE_FIELDS) /
 
 
 
-#ifndef SHORK_DISKETTE
 /**
  * Deletes shorkfetch.conf.
  * @return 1 if deleted successfully; 0 if not
@@ -246,7 +243,6 @@ void readConf(Config *conf)
     if (conf->mode >= VM_COUNT)
         conf->mode = VM_NORMAL;
 }
-#endif
 
 /**
  * Validates if the given possible data unit is valid and one supported by
@@ -429,7 +425,6 @@ int validateFields(const char *fields, char fieldsOut[][5], int showEsc)
     return noFields;
 }
 
-#ifndef SHORK_DISKETTE
 /**
  * Checks if the SHORKFETCH version in a read shorkfetch.conf is valid and
  * compatible with the current SHORKFETCH version. It specifically checks
@@ -528,18 +523,3 @@ void writeConf(Config conf, int suppVerWarning)
         fclose(stream);
     }
 }
-#else
-int deleteConf(void) { return 1; }
-int launchConf(void) { return 0; }
-void readConf(Config *conf) { (void)conf; }
-int versionCompatible(Config conf)
-{
-    (void)conf;
-    return 1;
-}
-void writeConf(Config conf, int suppVerWarning)
-{
-    (void)conf;
-    (void)suppVerWarning;
-}
-#endif

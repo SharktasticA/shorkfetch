@@ -42,13 +42,11 @@
 #include "testing.h"
 #include "username.h"
 
+#include <getopt.h>
 #include <stdarg.h>
 #include <string.h>
 
 
-
-#ifndef SHORK_DISKETTE
-#include <getopt.h>
 
 enum {
     OPT_ABD = 256,
@@ -124,7 +122,6 @@ static const struct option longOpts[] = {
     { "version",        no_argument,        0,  'v' },
     { 0, 0, 0, 0}
 };
-#endif
 
 
 
@@ -188,7 +185,6 @@ void printShorkLine(void)
     return;
 }
 
-#ifndef SHORK_DISKETTE
 void showHelp(void)
 {
     WORD_WRAPPED *desc = wordWrap("A cute, shark-themed Linux fetch tool "
@@ -499,7 +495,6 @@ void showHelp(void)
     free(fieldNames->str);
     free(fieldNames);
 }
-#endif
 
 /**
  * A signature-compatible replacement for snprintf that outputs to stdout
@@ -532,7 +527,6 @@ int shorkfetch(int argc, char *argv[])
     TERM_SIZE = getTerminalSize();
     int saveConf = 0;
 
-#ifndef SHORK_DISKETTE
     int opt;
     while ((opt = getopt_long(argc, argv, shortOpts, longOpts, NULL)) != -1)
     {
@@ -1046,22 +1040,6 @@ int shorkfetch(int argc, char *argv[])
         printf("ERROR: unrecognised option \"%s\"\n", argv[optind]);
         return 1;
     }
-#else
-    for (int i = 1; i < argc; i++)
-    {
-        if (strcmp(argv[i], "-v") == 0 ||
-            strcmp(argv[i], "--version") == 0)
-        {
-            printf("SHORKFETCH %s\n", VERSION);
-            return 0;
-        }
-        else
-        {
-            printf("ERROR: unrecognised option \"%s\"\n", argv[i]);
-            return 1;
-        }
-    }
-#endif
 
     // Field name accent colour escape sequence
     char *colAccent = NULL;
@@ -2242,7 +2220,6 @@ int shorkfetch(int argc, char *argv[])
 int main(int argc, char *argv[])
 {
     int ret = shorkfetch(argc, argv);
-#ifndef SHORK_DISKETTE
     if (!CONFIG.suppVerWarning && !versionCompatible(CONFIG))
     {
         WORD_WRAPPED *warning = wordWrap("Warning: SHORKFETCH read a "
@@ -2257,6 +2234,5 @@ int main(int argc, char *argv[])
         free(warning);
         writeConf(CONFIG, 1);
     }
-#endif
     return ret;
 }
