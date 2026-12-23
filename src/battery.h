@@ -23,7 +23,7 @@
 
 
 // Maps a battery status string from the kernel to a string SHORKFETCH would
-// use in its place and its accent colour
+// use in its place and its status colour
 typedef struct {
     // Battery status as per the kernel
     char *kernel;

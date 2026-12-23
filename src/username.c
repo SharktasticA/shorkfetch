@@ -19,15 +19,15 @@
 
 
 /**
- * @return String containing the current username; "unknown" if
- *         undetermined/error
+ * @return Heap-allocated String containing the current username; "unknown"
+ *         if undetermined/error
  */
 char *getUsername(void)
 {
-    char *username = getenv("USER");
+    const char *username = getenv("USER");
     if (!username || username[0] == '\0')
         username = getenv("LOGNAME");
-    if (!username || username[0] == '\0') 
-        username = strdup("unknown");
-    return username;
+    if (!username || username[0] == '\0')
+        username = "unknown";
+    return strdup(username);
 }

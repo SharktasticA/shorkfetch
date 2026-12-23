@@ -80,12 +80,13 @@ Below are some optional parameters you can include when running `make` or `make 
     * Only available for x86
     * Enabled: (e.g.) `AMD FX-8350 (4F/8I)`
     * Disabled: (e.g.) `AMD FX-8350 (4C/8T)`
-* `--accent-col`: Specifies a custom accent colour; no assignment returns the current colour and exits
 * `--art=0|1`: Disable/enable SHORK ASCII art; no assignment returns the current setting and exits
+* `--art-col`: Specifies a custom SHORK ASCII art colour; no assignment returns the current colour and exits
 * `--bar`: Specifies a custom single-byte character to use for filling in percentage bars with; empty assignment makes blank bars instead; no assignment returns the current character and exits
 * `--bar-size`: Specifies a custom percentage bar size between 3 and 18; no assignment returns the current size and exits
 * `--bullet`: Specifies a custom single-byte character to use with bulleted list mode and sublists; empty assignment allows lists with no bullet; no assignment returns the current character and exits
 * `--bullet-col`: Specifies a custom bullet colour; no assignment returns the current colour and exits
+* `--capt-col`: Specifies a custom field caption colour; no assignment returns the current colour and exits
 * `--compact=0|1`: Disable/enable compact view; no assignment returns the current setting and exits
 * `-c`, `--conf`: Launches SHORKFETCH Configurator and exits
 * `--data-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
@@ -183,11 +184,11 @@ Below are possible field names you can use with the `--fields` option. You enter
 
 #### Regarding the login field
 
-When used as the first field, the login field becomes SHORKFETCH's header. It doesn't show a field name or a bullet point; instead, it uses the accent colour to distinguish itself. When used elsewhere, the login field becomes a standard field, showing the "Login:" or "Log:" field name or a bullet point.
+When used as the first field, the login field becomes SHORKFETCH's header. It doesn't show a field caption or a bullet point; instead, it uses the field caption colour to distinguish itself. When used elsewhere, the login field becomes a standard field, showing the "Login:" or "Log:" field caption or a bullet point.
 
 #### Regarding the cl* fields
 
-The ANSI escape code colour palette fields don't show a field name or a bullet point by design.
+The ANSI escape code colour palette fields don't show a field caption or a bullet point by design.
 
 ### Configuration
 

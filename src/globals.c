@@ -27,6 +27,7 @@ Config CONFIG = {
     '-',
     "bright_cyan",
     "cyan",
+    "bright_cyan",
     "red",
     "green",
     "yellow",

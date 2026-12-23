@@ -50,12 +50,13 @@
 
 enum {
     OPT_ABD = 256,
-    OPT_ACC_COL,
     OPT_ART,
+    OPT_ART_COL,
     OPT_BAR,
     OPT_BAR_SIZE,
     OPT_BULL,
     OPT_BULL_COL,
+    OPT_CAPT_COL,
     OPT_COMPACT,
     OPT_DAT_UNIT,
     OPT_DT_CAPT,
@@ -84,12 +85,13 @@ static const struct option longOpts[] = {
 #if defined(__x86_64__) || defined(__i386__)
     { "abd",            optional_argument,  0,  OPT_ABD },
 #endif
-    { "accent-col",     optional_argument,  0,  OPT_ACC_COL },
     { "art",            optional_argument,  0,  OPT_ART },
+    { "art-col",        optional_argument,  0,  OPT_ART_COL },
     { "bar",            optional_argument,  0,  OPT_BAR },
     { "bar-size",       optional_argument,  0,  OPT_BAR_SIZE },
     { "bullet-col",     optional_argument,  0,  OPT_BULL_COL },
     { "bullet",         optional_argument,  0,  OPT_BULL },
+    { "capt-col",       optional_argument,  0,  OPT_CAPT_COL },
     { "compact",        optional_argument,  0,  OPT_COMPACT },
     { "conf",           no_argument,        0,  'c' },
     { "data-unit",      optional_argument,  0,  OPT_DAT_UNIT },
@@ -128,11 +130,11 @@ static const struct option longOpts[] = {
 /**
  * Returns the appropriate field caption for the given field ID.
  * @param field Field ID
- * @param colAccent Accent colour escape code to use
+ * @param colCapt Field captions colour escape code to use
  * @param colReset Reset colour escape code to use
  * @return Field caption to use; NULL if field ID could not be matched
  */
-char *getFieldCaption(const char *field, const char *colAccent,
+char *getFieldCaption(const char *field, const char *colCapt,
     const char *colReset)
 {
     char text[10] = {0};
@@ -156,9 +158,27 @@ char *getFieldCaption(const char *field, const char *colAccent,
     snprintf(formattedText, sizeof formattedText, "%s%c", text, colon);
 
     static char result[24] = {0};
-    snprintf(result, sizeof result, "%s%-*s%s", colAccent, visibleWidth,
+    snprintf(result, sizeof result, "%s%-*s%s", colCapt, visibleWidth,
         formattedText, colReset);
     return result;
+}
+
+/**
+ * Frees the heap-allocated memory to all colour strings that store an ANSI
+ * escape code.
+ */
+void freeCols(char *colArt, char *colBullet, char *colCapt,
+    char *colPctLow, char *colPctMed, char *colPctHigh, char *colPlhldr,
+    char *colSep)
+{
+    free(colArt);
+    free(colBullet);
+    free(colCapt);
+    free(colPctLow);
+    free(colPctMed);
+    free(colPctHigh);
+    free(colPlhldr);
+    free(colSep);
 }
 
 /**
@@ -216,19 +236,20 @@ void showHelp(void)
     free(abd);
 #endif
 
-    WORD_WRAPPED *accentCol = wordWrap("    --accent-col   Specifies a "
-        "custom accent colour; no assignment returns the current colour "
-        "and exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
-    printf("%s", accentCol->str);
-    free(accentCol->str);
-    free(accentCol);
-
     WORD_WRAPPED *art = wordWrap("    --art=0|1      Disable/enable SHORK "
         "ASCII art; no assignment returns the current setting and exits\n",
         TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
     printf("%s", art->str);
     free(art->str);
     free(art);
+
+    WORD_WRAPPED *artCol = wordWrap("    --art-col      Specifies a "
+        "custom SHORK ASCII art colour; no assignment returns the current "
+        "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        0, 0);
+    printf("%s", artCol->str);
+    free(artCol->str);
+    free(artCol);
 
     WORD_WRAPPED *bar = wordWrap("    --bar          Specifies a custom "
         "single-byte character to use for filling in percentage bars with; "
@@ -263,6 +284,14 @@ void showHelp(void)
     printf("%s", bulletCol->str);
     free(bulletCol->str);
     free(bulletCol);
+
+    WORD_WRAPPED *captCol = wordWrap("    --capt-col     Specifies a "
+        "custom field caption colour; no assignment returns the current "
+        "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        0, 0);
+    printf("%s", captCol->str);
+    free(captCol->str);
+    free(captCol);
 
     WORD_WRAPPED *compact = wordWrap("    --compact=0|1  Disable/enable "
         "compact view; no assignment returns the current setting and "
@@ -557,15 +586,6 @@ int shorkfetch(int argc, char *argv[])
             break;
 #endif
 
-        case OPT_ACC_COL:
-            if (!optarg)
-            {
-                printf("\"%s\"\n", CONFIG.colAccent);
-                return 0;
-            }
-            snprintf(CONFIG.colAccent, CONF_COL_LEN, "%s", optarg);
-            break;
-
         case OPT_ART:
             if (!optarg)
             {
@@ -582,6 +602,15 @@ int shorkfetch(int argc, char *argv[])
                     optarg);
                 return 1;
             }
+            break;
+
+        case OPT_ART_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colArt);
+                return 0;
+            }
+            snprintf(CONFIG.colArt, CONF_COL_LEN, "%s", optarg);
             break;
 
         case OPT_BAR:
@@ -638,6 +667,15 @@ int shorkfetch(int argc, char *argv[])
                 return 0;
             }
             snprintf(CONFIG.colBullet, CONF_COL_LEN, "%s", optarg);
+            break;
+
+        case OPT_CAPT_COL:
+            if (!optarg)
+            {
+                printf("\"%s\"\n", CONFIG.colCapt);
+                return 0;
+            }
+            snprintf(CONFIG.colCapt, CONF_COL_LEN, "%s", optarg);
             break;
 
         case OPT_COMPACT:
@@ -1041,10 +1079,12 @@ int shorkfetch(int argc, char *argv[])
         return 1;
     }
 
-    // Field name accent colour escape sequence
-    char *colAccent = NULL;
+    // SHORK ASCII art colour escape sequence
+    char *colArt = NULL;
     // Bullet-point colour escape sequence
     char *colBullet = NULL;
+    // Field caption colour escape sequence
+    char *colCapt = NULL;
     // Colour escape sequence for percentages >= 0 and < 50
     char *colPctLow = NULL;
     // Colour escape sequence for percentages >= 50 and < 80
@@ -1065,8 +1105,9 @@ int shorkfetch(int argc, char *argv[])
     if (!CONFIG.showEsc)
     {
         writeOutput = snprintfStdout;
-        colAccent = strdup("");
+        colArt = strdup("");
         colBullet = strdup("");
+        colCapt = strdup("");
         colPctLow = strdup("");
         colPctMed = strdup("");
         colPctHigh = strdup("");
@@ -1078,28 +1119,44 @@ int shorkfetch(int argc, char *argv[])
     else
     {
         writeOutput = snprintf;
-        colAccent = validateColour(CONFIG.colAccent);
-        if (!colAccent)
+        colArt = validateColour(CONFIG.colArt);
+        if (!colArt)
         {
-            printf("ERROR: unrecognised colour \"%s\"\n", CONFIG.colAccent);
+            printf("ERROR: unrecognised colour \"%s\"\n", CONFIG.colArt);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
             return 1;
         }
         colBullet = validateColour(CONFIG.colBullet);
         if (!colBullet)
         {
             printf("ERROR: unrecognised colour \"%s\"\n", CONFIG.colBullet);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
+            return 1;
+        }
+        colCapt = validateColour(CONFIG.colCapt);
+        if (!colCapt)
+        {
+            printf("ERROR: unrecognised colour \"%s\"\n", CONFIG.colCapt);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
             return 1;
         }
         colPctLow = validateColour(CONFIG.colPctLow);
         if (!colPctLow)
         {
             printf("ERROR: unrecognised colour \"%s\"\n", CONFIG.colPctLow);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
             return 1;
         }
         colPctMed = validateColour(CONFIG.colPctMed);
         if (!colPctMed)
         {
             printf("ERROR: unrecognised colour \"%s\"\n", CONFIG.colPctMed);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
             return 1;
         }
         colPctHigh = validateColour(CONFIG.colPctHigh);
@@ -1107,6 +1164,8 @@ int shorkfetch(int argc, char *argv[])
         {
             printf("ERROR: unrecognised colour \"%s\"\n",
                 CONFIG.colPctHigh);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
             return 1;
         }
         colPlhldr = validateColour(CONFIG.colPlhldr);
@@ -1114,6 +1173,8 @@ int shorkfetch(int argc, char *argv[])
         {
             printf("ERROR: unrecognised colour \"%s\"\n",
                 CONFIG.colPlhldr);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
             return 1;
         }
         colSep = validateColour(CONFIG.colSep);
@@ -1121,6 +1182,8 @@ int shorkfetch(int argc, char *argv[])
         {
             printf("ERROR: unrecognised colour \"%s\"\n",
                 CONFIG.colSep);
+            freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+                colPctHigh, colPlhldr, colSep);
             return 1;
         }
         colReset = (!CONFIG.showEsc) ? "" : "\033[" COL_RESET "m";
@@ -1132,6 +1195,8 @@ int shorkfetch(int argc, char *argv[])
     testInterpretGPU();
     testGetCPU();
     testInterpretBattery();
+    freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed, colPctHigh,
+        colPlhldr, colSep);
     return 0;
 #endif
 
@@ -1144,10 +1209,16 @@ int shorkfetch(int argc, char *argv[])
     if (noFields == 0)
     {
         printf("ERROR: no field names were given to display\n");
+        freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+            colPctHigh, colPlhldr, colSep);
         return 1;
     }
     else if (noFields == -1)
+    {
+        freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed,
+            colPctHigh, colPlhldr, colSep);
         return 1;
+    }
 
 
 
@@ -1177,7 +1248,7 @@ int shorkfetch(int argc, char *argv[])
 
         const char *art = COMPACT ? SHORKS_COMP[expr] : SHORKS_NORM[expr];
 
-        printf("%s", colAccent);
+        printf("%s", colArt);
         for (int i = 0; i < height; i++)
             printf("%s\n", art + i * width);
         printf("%s", colReset);
@@ -1187,6 +1258,7 @@ int shorkfetch(int argc, char *argv[])
 
     // Output buffer
     char output[OUTPUT_LEN];
+    output[0] = '\0';
     int outputPos = 0;
 
     // Preprepared bullet icon
@@ -1199,7 +1271,7 @@ int shorkfetch(int argc, char *argv[])
     char *username = getUsername();
     char *hostname = getHostname(u, uStatus);
     int headerWidth = 12;
-    if (username[0] != '\0' && hostname[0] != '\0')
+    if (username && hostname && username[0] != '\0' && hostname[0] != '\0')
         headerWidth = strlen(username) + 1 + strlen(hostname);
 
     // Preprepared separator
@@ -1236,14 +1308,15 @@ int shorkfetch(int argc, char *argv[])
         }
         else if (strcmp(fieldsProcessed[i], "log") == 0)
         {
-            if (username[0] != '\0' && hostname[0] != '\0')
+            if (username && hostname && username[0] != '\0' &&
+                hostname[0] != '\0')
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (i == 0)
                 {
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s%s@%s%s%s\n",
-                        colAccent, username, colReset, colAccent, hostname,
+                        colCapt, username, colReset, colCapt, hostname,
                         colReset);
                 }
                 else
@@ -1254,11 +1327,11 @@ int shorkfetch(int argc, char *argv[])
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
                                 "%sLogin:%s     %s@%s\n",
-                                colAccent, colReset, username, hostname);
+                                colCapt, colReset, username, hostname);
                         else
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos, "%sLog:%s %s@%s\n",
-                                colAccent, colReset, username, hostname);
+                                colCapt, colReset, username, hostname);
                     }
                     else
                         outputPos += writeOutput(output + outputPos,
@@ -1276,7 +1349,7 @@ int shorkfetch(int argc, char *argv[])
                 if (CONFIG.mode == VM_NORMAL)
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n",
-                        getFieldCaption(fieldsProcessed[i], colAccent,
+                        getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset),
                         dt);
                 else
@@ -1298,11 +1371,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sHost:%s      %s\n",
-                            colAccent, colReset, host);
+                            colCapt, colReset, host);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sHst:%s %s\n",
-                            colAccent, colReset, host);
+                            colCapt, colReset, host);
                 }
                 else
                     outputPos += writeOutput(output + outputPos,
@@ -1320,11 +1393,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sOS:%s        %s\n",
-                            colAccent, colReset, os);
+                            colCapt, colReset, os);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sOS:%s  %s\n",
-                            colAccent, colReset, os);
+                            colCapt, colReset, os);
                 }
                 else
                 {
@@ -1344,11 +1417,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sKernel:%s    %s\n",
-                            colAccent, colReset, kernel);
+                            colCapt, colReset, kernel);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sKrn:%s %s\n",
-                            colAccent, colReset, kernel);
+                            colCapt, colReset, kernel);
                 }
                 else
                 {
@@ -1369,11 +1442,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sUptime:%s    %s\n",
-                            colAccent, colReset, uptime);
+                            colCapt, colReset, uptime);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sUp:%s  %s\n",
-                            colAccent, colReset, uptime);
+                            colCapt, colReset, uptime);
                 }
                 else
                 {
@@ -1394,11 +1467,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sPackages:%s  %s\n",
-                            colAccent, colReset, pkgs);
+                            colCapt, colReset, pkgs);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sPkg:%s %s\n",
-                            colAccent, colReset, pkgs);
+                            colCapt, colReset, pkgs);
                 }
                 else
                 {
@@ -1421,18 +1494,18 @@ int shorkfetch(int argc, char *argv[])
                         if (locales->count == 1)
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
-                                "%sLocale:%s    %s\n", colAccent, colReset,
+                                "%sLocale:%s    %s\n", colCapt, colReset,
                                 locales->found);
                         else
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos,
-                                "%sLocales:%s   %s\n", colAccent, colReset,
+                                "%sLocales:%s   %s\n", colCapt, colReset,
                                 locales->found);
                     }
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sLoc:%s %s\n",
-                            colAccent, colReset, locales->found);
+                            colCapt, colReset, locales->found);
                 }
                 else 
                 {
@@ -1440,6 +1513,9 @@ int shorkfetch(int argc, char *argv[])
                         OUTPUT_LEN - outputPos, "%s%s\n", icon,
                         locales->found);
                 }
+            }
+            if (locales)
+            {
                 free(locales->found);
                 free(locales);
             }
@@ -1472,7 +1548,7 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sScreen:%s    %s\n", colAccent,
+                                        "%sScreen:%s    %s\n", colCapt,
                                         colReset, screen);
                                 // No compact - no bullet - multiple screens
                                 // - first screen
@@ -1480,7 +1556,7 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sScreens:%s   %s%s\n", colAccent,
+                                        "%sScreens:%s   %s%s\n", colCapt,
                                         colReset, icon, screen);
                                 // No compact - no bullet - multiple screens
                                 // - subsequent screens
@@ -1498,7 +1574,7 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sScn:%s %s\n", colAccent,
+                                        "%sScn:%s %s\n", colCapt,
                                         colReset, screen);
                                 // Compact - no bullet - multiple screens -
                                 // subsequent screens
@@ -1533,11 +1609,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sDE:%s        %s\n",
-                            colAccent, colReset, de);
+                            colCapt, colReset, de);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sDE:%s  %s\n",
-                            colAccent, colReset, de);
+                            colCapt, colReset, de);
                 }
                 else
                 {
@@ -1564,11 +1640,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sWM:%s        %s%s\n",
-                            colAccent, colReset, wm, server);
+                            colCapt, colReset, wm, server);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sWM:%s  %s\n",
-                            colAccent, colReset, wm);
+                            colCapt, colReset, wm);
                 }
                 else 
                 {
@@ -1594,12 +1670,12 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos,
-                            "%sTerminal:%s  %s\n", colAccent,
+                            "%sTerminal:%s  %s\n", colCapt,
                             colReset, trm);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sTrm:%s %s\n",
-                            colAccent, colReset, trm);
+                            colCapt, colReset, trm);
                 }
                 else
                 {
@@ -1623,12 +1699,12 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sConsole:%s   %dx%d\n",
-                            colAccent, colReset, TERM_SIZE.ws_col,
+                            colCapt, colReset, TERM_SIZE.ws_col,
                             TERM_SIZE.ws_row);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sCon:%s %dx%d\n",
-                            colAccent, colReset, TERM_SIZE.ws_col,
+                            colCapt, colReset, TERM_SIZE.ws_col,
                             TERM_SIZE.ws_row);
                 }
                 else
@@ -1657,11 +1733,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sShell:%s     %s\n",
-                            colAccent, colReset, shell);
+                            colCapt, colReset, shell);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sSh:%s  %s\n",
-                            colAccent, colReset, shell);
+                            colCapt, colReset, shell);
                 }
                 else
                 {
@@ -1681,12 +1757,12 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos,
-                            "%sCPU:%s       %s\n", colAccent, colReset,
+                            "%sCPU:%s       %s\n", colCapt, colReset,
                             cpuStr);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sCPU:%s %s\n",
-                            colAccent, colReset, cpuStr);
+                            colCapt, colReset, cpuStr);
                 }
                 else
                 {
@@ -1723,13 +1799,13 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sGPU:%s       %s\n", colAccent,
+                                        "%sGPU:%s       %s\n", colCapt,
                                         colReset, gpuStr);
                                 else if (!pastFirst)
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sGPUs:%s      %s%s\n", colAccent,
+                                        "%sGPUs:%s      %s%s\n", colCapt,
                                         colReset, icon, gpuStr);
                                 else
                                     outputPos += writeOutput(
@@ -1743,7 +1819,7 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sGPU:%s %s\n", colAccent,
+                                        "%sGPU:%s %s\n", colCapt,
                                         colReset, gpuStr);
                                 else
                                     outputPos += writeOutput(
@@ -1774,11 +1850,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sGPU:%s       %s\n",
-                            colAccent, colReset, gpuFromCPU);
+                            colCapt, colReset, gpuFromCPU);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sGPU:%s %s\n",
-                            colAccent, colReset, gpuFromCPU);
+                            colCapt, colReset, gpuFromCPU);
                 }
                 else
                 {
@@ -1800,11 +1876,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sRAM:%s       %s\n",
-                            colAccent, colReset, ram);
+                            colCapt, colReset, ram);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sRAM:%s %s\n",
-                            colAccent, colReset, ram);
+                            colCapt, colReset, ram);
                 }
                 else 
                 {
@@ -1833,11 +1909,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sSwap:%s      %s\n",
-                            colAccent, colReset, swap);
+                            colCapt, colReset, swap);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sSwp:%s %s\n",
-                            colAccent, colReset, swap);
+                            colCapt, colReset, swap);
                 }
                 else 
                 {
@@ -1878,14 +1954,14 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sDisk:%s      %s\n", colAccent,
+                                        "%sDisk:%s      %s\n", colCapt,
                                         colReset, disks->found[i]);
                                 // No compact - no bullet - multiple disks -
                                 // first disk
                                 else if (!pastFirst)
                                     outputPos += writeOutput(output + 
                                         outputPos, OUTPUT_LEN - outputPos,
-                                        "%sDisks:%s     %s%s\n", colAccent,
+                                        "%sDisks:%s     %s%s\n", colCapt,
                                         colReset, icon, disks->found[i]);
                                 // No compact - no bullet - multiple disks -
                                 // subsequent disks
@@ -1903,7 +1979,7 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sDsk:%s %s\n", colAccent,
+                                        "%sDsk:%s %s\n", colCapt,
                                         colReset, disks->found[i]);
                                 // Compact - no bullet - multiple disks -
                                 // subsequent disks
@@ -1938,11 +2014,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sRoot:%s      %s\n",
-                            colAccent, colReset, root);
+                            colCapt, colReset, root);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%s/:%s   %s\n",
-                            colAccent, colReset, root);
+                            colCapt, colReset, root);
                 }
                 else 
                 {
@@ -1988,13 +2064,13 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sBattery:%s   %s\n", colAccent,
+                                        "%sBattery:%s   %s\n", colCapt,
                                         colReset, batteryStr);
                                 else if (!pastFirst)
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sBatteries:%s %s%s\n", colAccent,
+                                        "%sBatteries:%s %s%s\n", colCapt,
                                         colReset, icon, batteryStr);
                                 else
                                     outputPos += writeOutput(
@@ -2009,7 +2085,7 @@ int shorkfetch(int argc, char *argv[])
                                     outputPos += writeOutput(
                                         output + outputPos,
                                         OUTPUT_LEN - outputPos,
-                                        "%sBat:%s %s\n", colAccent,
+                                        "%sBat:%s %s\n", colCapt,
                                         colReset, batteryStr);
                                 else
                                     outputPos += writeOutput(
@@ -2029,8 +2105,8 @@ int shorkfetch(int argc, char *argv[])
                     free(batteryStr);
                     pastFirst = 1;
                 }
-                free(batteries);
             }
+            free(batteries);
         }
         else if (strcmp(fieldsProcessed[i], "lip") == 0 && CONFIG.showIP)
         {
@@ -2043,11 +2119,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sLocal IP:%s  %s\n",
-                            colAccent, colReset, localIP);
+                            colCapt, colReset, localIP);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sLIP:%s %s\n",
-                            colAccent, colReset, localIP);
+                            colCapt, colReset, localIP);
                 }
                 else 
                 {
@@ -2074,11 +2150,11 @@ int shorkfetch(int argc, char *argv[])
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sExt. IP:%s   %s\n",
-                            colAccent, colReset, extIP);
+                            colCapt, colReset, extIP);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%sXIP:%s %s\n",
-                            colAccent, colReset, extIP);
+                            colCapt, colReset, extIP);
                 }
                 else 
                 {
@@ -2140,7 +2216,7 @@ int shorkfetch(int argc, char *argv[])
                     "     ", NULL, 1, 0);
             else
             {
-                const int prefixStrLen = 2 + strlen(colBullet) +
+                const int prefixStrLen = 4 + strlen(colBullet) +
                     strlen(colReset);
                 char *prefixStr = malloc(prefixStrLen);
                 snprintf(prefixStr, prefixStrLen, " %s%c%s ", colBullet,
@@ -2197,12 +2273,9 @@ int shorkfetch(int argc, char *argv[])
     if (saveConf)
         writeConf(CONFIG, 0);
 
-    free(colAccent);
-    free(colBullet);
-    free(colPctLow);
-    free(colPctMed);
-    free(colPctHigh);
-    free(colSep);
+    freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed, colPctHigh,
+        colPlhldr, colSep);
+    free(username);
     free(hostname);
     free(os);
     if (de != wm)

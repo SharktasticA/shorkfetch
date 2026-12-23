@@ -86,10 +86,12 @@ typedef struct
     char charPlhldr;
     // Separator character (default: '-')
     char charSep;
-    // Accent colour (default: "bright_cyan")
-    char colAccent[CONF_COL_LEN];
+    // Field caption colour (default: "bright_cyan")
+    char colArt[CONF_COL_LEN];
     // Bullet point colour (default: "cyan")
     char colBullet[CONF_COL_LEN];
+    // Field caption colour (default: "bright_cyan")
+    char colCapt[CONF_COL_LEN];
     // High % colour (default: "red")
     char colPctHigh[CONF_COL_LEN];
     // Low % colour (default: "green")

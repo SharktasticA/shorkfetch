@@ -35,6 +35,7 @@ Config CONFIG = {
     '-',
     "bright_cyan",
     "cyan",
+    "bright_cyan",
     "red",
     "green",
     "yellow",
@@ -229,13 +230,11 @@ void bulletCharMenu(MenuItem context)
     }
 }
 
-void colAccMenu(MenuItem context)
+void colArtMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for accents",
-        "Sets the general accent colour used for SHORK ASCII art and field "
-            "names",
-        CONFIG.colAccent);
+    colMenu("Colour for SHORK ASCII art",
+        "Sets the colour used for SHORK ASCII art", CONFIG.colArt);
 }
 
 void colBulMenu(MenuItem context)
@@ -245,6 +244,13 @@ void colBulMenu(MenuItem context)
         "Sets the bullet character colour when in bulleted list mode and "
             "for sublists",
         CONFIG.colBullet);
+}
+
+void colCaptMenu(MenuItem context)
+{
+    (void)context;
+    colMenu("Colour for field captions",
+        "Sets the colour used for field captions", CONFIG.colCapt);
 }
 
 /**
@@ -426,7 +432,7 @@ void compViewMenu(MenuItem context)
 {
     (void)context;
     toggleOptionMenu("Compact view",
-        "Compact mode limits field names to just 3 letters, uses "
+        "Compact mode limits field captions to just 3 letters, uses "
         "appropriate shorthands and contractions, and removes any "
         "non-essential data that does not compromise the overall result",
         &CONFIG.compact, 0);
@@ -825,8 +831,9 @@ int mainMenu(void)
         { "", "Percentage bar character", "", barCharMenu, 1, 0 },
         { "", "Placeholder character", "", plhldrCharMenu, 1, 0 },
         { "", "Separator character", "", sepCharMenu, 1, 0 },
-        { "", "Colour for accents", "", colAccMenu, 1, 0 },
+        { "", "Colour for SHORK ASCII art", "", colArtMenu, 1, 0 },
         { "", "Colour for bullets", "", colBulMenu, 1, 0 },
+        { "", "Colour for field captions", "", colCaptMenu, 1, 0 },
         { "", "Colour for low data/high charge \%", "", colPclMenu, 1, 0 },
         { "", "Colour for medium \%", "", colPcmMenu, 1, 0 },
         { "", "Colour for high data/low charge \%", "", colPchMenu, 1, 0 },
@@ -1599,7 +1606,7 @@ void viewModeMenu(MenuItem context)
 
     MenuItem menu[] = {
         { "bul", "Bulleted list", NULL, NULL, 1, 0 },
-        { "nrm", "Normal (field names)", NULL, NULL, 1, 0 }
+        { "nrm", "Normal (field captions)", NULL, NULL, 1, 0 }
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);
 

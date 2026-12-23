@@ -166,10 +166,12 @@ void readConf(Config *conf)
                 conf->charPlhldr = value[0] ? value[0] : ' ';
             else if (strcmp(key, "charSep") == 0)
                 conf->charSep = value[0] ? value[0] : ' ';
-            else if (strcmp(key, "colAccent") == 0)
-                snprintf(conf->colAccent, CONF_COL_LEN, "%s", value);
+            else if (strcmp(key, "colArt") == 0)
+                snprintf(conf->colArt, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "colBullet") == 0)
                 snprintf(conf->colBullet, CONF_COL_LEN, "%s", value);
+            else if (strcmp(key, "colCapt") == 0)
+                snprintf(conf->colCapt, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "colPctHigh") == 0)
                 snprintf(conf->colPctHigh, CONF_COL_LEN, "%s", value);
             else if (strcmp(key, "colPctLow") == 0)
@@ -494,8 +496,9 @@ void writeConf(Config conf, int suppVerWarning)
             fprintf(stream, "charSep=\n");
         else
             fprintf(stream, "charSep=%c\n", conf.charSep);
-        fprintf(stream, "colAccent=%s\n", conf.colAccent);
+        fprintf(stream, "colArt=%s\n", conf.colArt);
         fprintf(stream, "colBullet=%s\n", conf.colBullet);
+        fprintf(stream, "colCapt=%s\n", conf.colCapt);
         fprintf(stream, "colPctHigh=%s\n", conf.colPctHigh);
         fprintf(stream, "colPctLow=%s\n", conf.colPctLow);
         fprintf(stream, "colPctMed=%s\n", conf.colPctMed);
