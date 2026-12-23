@@ -121,7 +121,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `-s`, `--save`: Saves chosen options to a configuration file
 * `--sep`: Specifies a custom single-byte character to use for separators; empty assignment makes blank lines instead; no assignment returns the current character and exits
 * `--sep-col`: Specifies a custom separator colour; no assignment returns the current colour and exits
-* `--time-unit`: Specifies the largest time unit that can be displayed: [d]ays (default), [h]ours, [m]inutes; no assignment returns the current unit and exits
+* `--time-unit`: Specifies the largest time unit that can be displayed: [y]ears (default), [d]ays, [h]ours, [m]inutes; no assignment returns the current unit and exits
 * `-v`, `--version`: Displays version number and exits
 
 ### SHORKFETCH Configurator Options
@@ -157,9 +157,10 @@ Below are possible field names you can use with the `--fields` option. You enter
 | (single blank space) | (blank line) | 1 | ✓ |
 | `---` | (separator) | 1 | ✓ |
 | `log` | Login (user@hostname) | 1 | ✓ |
-| `date` | Current date & time | 1 | |
+| `date` | Current date & time | 1 | ✓ |
 | `host` | Host computer | 1 | ✓ |
 | `os` | Operating system | 1 | ✓ |
+| `age` | OS install age | 1 | ✓ |
 | `krn` | Kernel | 1 | ✓ |
 | `upt` | Uptime | 1 | ✓ |
 | `pkgs` | Packages (dpkg, emerge, pacman, pkgtool, rpm, nix, flat & snap) | 1 | ✓ |
@@ -185,6 +186,10 @@ Below are possible field names you can use with the `--fields` option. You enter
 #### Regarding the login field
 
 When used as the first field, the login field becomes SHORKFETCH's header. It doesn't show a field caption or a bullet point; instead, it uses the field caption colour to distinguish itself. When used elsewhere, the login field becomes a standard field, showing the "Login:" or "Log:" field caption or a bullet point.
+
+#### Regarding the OS install age field
+
+At present, OS install age is estimated from the root directory's creation timestamp. It may be inaccurate on cloned or imaged systems, or if the system clock was wrong at the time.
 
 #### Regarding the cl* fields
 

@@ -53,6 +53,7 @@ const FieldInfo POSSIBLE_FIELDS[] =
     { "log",    "Login (user@hostname)" },
     { "host",   "Host computer" },
     { "os",     "Operating system" },
+    { "age",    "OS install age" },
     { "krn",    "Kernel" },
     { "upt",    "Uptime" },
     { "pkgs",   "Packages" },
@@ -229,7 +230,7 @@ void readConf(Config *conf)
         conf->barSize = CONF_BAR_SIZE_MAX;
 
     if (conf->dtCapt >= DTFC_COUNT)
-        conf->dtCapt = DTFC_DATETIME;
+        conf->dtCapt = DTFC_NOW;
 
     char possibleUnit[2] = { conf->maxDataUnit, '\0' };
     if (validateDataUnit(possibleUnit) == '\0')
@@ -256,18 +257,18 @@ void readConf(Config *conf)
  */
 char validateDataUnit(const char *unit)
 {
-    if (strcasecmp(unit, "b") == 0 || strcasecmp(unit, "byte") == 0)
-        return 'b';
-    else if (strcasecmp(unit, "k") == 0 || strcasecmp(unit, "kibi") == 0)
-        return 'k';
-    else if (strcasecmp(unit, "m") == 0 || strcasecmp(unit, "mebi") == 0)
-        return 'm';
-    else if (strcasecmp(unit, "g") == 0 || strcasecmp(unit, "gibi") == 0)
-        return 'g';
+    if (strcasecmp(unit, "p") == 0 || strcasecmp(unit, "pebi") == 0)
+        return 'p';
     else if (strcasecmp(unit, "t") == 0 || strcasecmp(unit, "tebi") == 0)
         return 't';
-    else if (strcasecmp(unit, "p") == 0 || strcasecmp(unit, "pebi") == 0)
-        return 'p';
+    else if (strcasecmp(unit, "g") == 0 || strcasecmp(unit, "gibi") == 0)
+        return 'g';
+    else if (strcasecmp(unit, "m") == 0 || strcasecmp(unit, "mebi") == 0)
+        return 'm';
+    else if (strcasecmp(unit, "k") == 0 || strcasecmp(unit, "kibi") == 0)
+        return 'k';
+    else if (strcasecmp(unit, "b") == 0 || strcasecmp(unit, "byte") == 0)
+        return 'b';
     return '\0';
 }
 
@@ -280,13 +281,14 @@ char validateDataUnit(const char *unit)
  */
 DT_FIELD_CAPT validateDTFieldCapt(const char *capt)
 {
-    if (strcasecmp(capt, "&") == 0 || strcasecmp(capt, "date&time") == 0 ||
+    if (strcasecmp(capt, "n") == 0 || strcasecmp(capt, "now") == 0)
+        return DTFC_NOW;
+    else if (strcasecmp(capt, "&") == 0 ||
+        strcasecmp(capt, "date&time") == 0 ||
         strcasecmp(capt, "datetime") == 0)
         return DTFC_DATETIME;
     else if (strcasecmp(capt, "d") == 0 || strcasecmp(capt, "date") == 0)
         return DTFC_DATE;
-    else if (strcasecmp(capt, "n") == 0 || strcasecmp(capt, "now") == 0)
-        return DTFC_NOW;
     else if (strcasecmp(capt, "t") == 0 || strcasecmp(capt, "time") == 0)
         return DTFC_TIME;
     return DTFC_UNKNOWN;
@@ -314,17 +316,19 @@ PCT_TYPE validatePctType(const char *capt)
  * Validates if the given possible time unit is valid and one supported by
  * SHORKFETCH.
  * @param unit Possible data unit to validate
- * @return 'm' for minutes, 'h' for hours, 'd' for days; '\0' if
- *         unrecognised or invalid 
+ * @return 'm' for minutes, 'h' for hours, 'd' for days, 'y' for years; '\0'
+ *         if unrecognised or invalid 
  */
 char validateTimeUnit(const char *unit)
 {
-    if (strcasecmp(unit, "m") == 0 || strcasecmp(unit, "min") == 0)
-        return 'm';
-    else if (strcasecmp(unit, "h") == 0 || strcasecmp(unit, "hour") == 0)
-        return 'h';
+    if (strcasecmp(unit, "y") == 0 || strcasecmp(unit, "year") == 0)
+        return 'y';
     else if (strcasecmp(unit, "d") == 0 || strcasecmp(unit, "day") == 0)
         return 'd';
+    else if (strcasecmp(unit, "h") == 0 || strcasecmp(unit, "hour") == 0)
+        return 'h';
+    else if (strcasecmp(unit, "m") == 0 || strcasecmp(unit, "min") == 0)
+        return 'm';
     return '\0';
 }
 

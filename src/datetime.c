@@ -26,7 +26,8 @@
 
 
 /**
- * @return String containing current date and time; NULL if error
+ * @return Heap-allocated string containing current date and time; NULL if
+ *         error
  */
 char *getDatetime(void)
 {
@@ -68,9 +69,15 @@ char *getUptime(void)
         if (fscanf(fStream, "%lf", &seconds) == 1)
         {
             long totalMin = (long)seconds / 60;
-            long days = 0, hours = 0, minutes;
+            long years = 0, days = 0, hours = 0, minutes;
             switch (CONFIG.maxTimeUnit)
             {
+                case 'y':
+                    years = totalMin / 525600;
+                    days = (totalMin % 525600) / 1440;
+                    hours = (totalMin % 1440) / 60;
+                    minutes = totalMin % 60;
+                    break;
                 case 'd':
                     days = totalMin / 1440;
                     hours = (totalMin % 1440) / 60;
@@ -86,7 +93,10 @@ char *getUptime(void)
             }
 
             const char *sep = COMPACT ? ":" : ", ";
-            if (days > 0)
+            if (years > 0)
+                snprintf(uptime, UPTIME_LEN, "%ldy%s%ldd%s%ldh%s%ldm",
+                    years, sep,  days, sep, hours, sep, minutes);
+            else if (days > 0)
                 snprintf(uptime, UPTIME_LEN, "%ldd%s%ldh%s%ldm", days, sep,
                     hours, sep, minutes);
             else if (hours > 0)

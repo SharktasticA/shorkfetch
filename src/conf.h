@@ -32,8 +32,8 @@
 
 typedef enum
 {
-    DTFC_DATETIME,
     DTFC_DATE,
+    DTFC_DATETIME,
     DTFC_NOW,
     DTFC_TIME,
     DTFC_UNKNOWN
@@ -104,7 +104,7 @@ typedef struct
     char colSep[CONF_COL_LEN];
     // Compact view (default: 0)
     int compact;
-    // Datetime field caption (default: DTFC_DATETIME)
+    // Datetime field caption (default: DTFC_NOW)
     DT_FIELD_CAPT dtCapt;
     // Datetime field format (default: "%Y-%m-%d %H:%M:%S %Z")
     char dtFormat[CONF_DT_FORMAT_LEN];
@@ -112,7 +112,7 @@ typedef struct
     char fields[CONF_FIELDS_LEN];
     // Maximum data unit (default: 'p')
     char maxDataUnit;
-    // Maximum time unit (default: 'd')
+    // Maximum time unit (default: 'y')
     char maxTimeUnit;
     // View mode (default: VM_NORMAL)
     VIEW_MODE mode;

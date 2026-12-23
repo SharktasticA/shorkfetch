@@ -149,6 +149,8 @@ char *getFieldCaption(const char *field, const char *colCapt,
         else if (CONFIG.dtCapt == DTFC_TIME)
             snprintf(text, sizeof text, "%s", COMPACT ? "Tme" : "Time");
     }
+    else if (strcmp(field, "age") == 0)
+        snprintf(text, sizeof text, "Age");
     else
         return NULL;
 
@@ -486,9 +488,10 @@ void showHelp(void)
     free(sepCol);
 
     WORD_WRAPPED *timeUnit = wordWrap("    --time-unit    Specifies the "
-        "largest time unit that can be displayed: [d]ays (default), "
-        "[h]ours, [m]inutes; no assignment returns the current unit and "
-        "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        "largest time unit that can be displayed: [y]ears (default), "
+        "[d]ays, [h]ours, [m]inutes; no assignment returns the current "
+        "unit and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        0, 0);
     printf("%s", timeUnit->str);
     free(timeUnit->str);
     free(timeUnit);
@@ -516,10 +519,11 @@ void showHelp(void)
     free(expressions->str);
     free(expressions);
 
-    WORD_WRAPPED *fieldNames = wordWrap("Fields: log, date, host, os, krn, "
-        "upt, pkgs, loc, scn, de, wm, trm, sh, cpu, gpu, ram, swap, dsk, "
-        "root, bat, lip, xip, clrs, clba, clbr, --- (separator), single "
-        "blank space (blank line)\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
+    WORD_WRAPPED *fieldNames = wordWrap("Fields: log, date, host, os, age, "
+        "krn, upt, pkgs, loc, scn, de, wm, trm, sh, cpu, gpu, ram, swap, "
+        "dsk, root, bat, lip, xip, clrs, clba, clbr, --- (separator), "
+        "single blank space (blank line)\n", TERM_SIZE.ws_col, NULL, NULL,
+        0, 0);
     printf("%s", fieldNames->str);
     free(fieldNames->str);
     free(fieldNames);
@@ -1406,6 +1410,25 @@ int shorkfetch(int argc, char *argv[])
                 }
             }
         }
+        else if (strcmp(fieldsProcessed[i], "age") == 0)
+        {
+            char *age = getOSAge();
+            if (age && age[0] != '\0')
+            {
+                if (!CONFIG.showEsc) printShorkLine();
+                if (CONFIG.mode == VM_NORMAL)
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset),
+                        age);
+                else
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%sCreated %s\n", icon,
+                        age);
+            }
+            free(age);
+        }
         else if (strcmp(fieldsProcessed[i], "krn") == 0)
         {
             char *kernel = getKernel(u, uStatus);
@@ -1451,7 +1474,8 @@ int shorkfetch(int argc, char *argv[])
                 else
                 {
                     outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, uptime);
+                        OUTPUT_LEN - outputPos, "%sUp for %s\n", icon,
+                        uptime);
                 }
             }
             free(uptime);

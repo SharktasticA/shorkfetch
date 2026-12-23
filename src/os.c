@@ -22,8 +22,13 @@
 #endif
 #include "os.h"
 
+#include <fcntl.h> 
+#include <linux/stat.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/syscall.h>
+#include <time.h>
+#include <unistd.h>
 
 
 
@@ -31,8 +36,8 @@
  * @param u Parsed uname data
  * @param uStatus The status returned from uname attempt
  * @param osArch OS architecture substr to add (can be NULL to skip)
- * @return String containing the OS/Linux distro's name; NULL if
- *         undetermined/error
+ * @return Heap-allocated string containing the OS/Linux distro's name; NULL
+ *         if undetermined/error
  */
 char *getOS(struct utsname u, int uStatus, char *osArch)
 {
@@ -155,6 +160,73 @@ char *getOS(struct utsname u, int uStatus, char *osArch)
     }
 
     return os;
+}
+
+/**
+ * @return Heap-allocated string containing OS install age; NULL if
+ *         unavailable/error
+ */
+char *getOSAge(void)
+{
+#if defined(SYS_statx) && defined(STATX_BTIME)
+    struct statx stx;
+    // TODO: this would otherwise ENOSYS on kernel 4.11 or older, so we need
+    // a fallback solution eventually
+    if (syscall(SYS_statx, AT_FDCWD, "/", 0, STATX_BTIME, &stx) != 0)
+        return NULL;
+
+    // Make sure the filesystem has a timestamp to use
+    if (!(stx.stx_mask & STATX_BTIME) || stx.stx_btime.tv_sec <= 0)
+        return NULL;
+
+    time_t now = time(NULL);
+    if (now == (time_t)-1 || now < stx.stx_btime.tv_sec)
+        return NULL;
+
+    char *result = malloc(OS_AGE_LEN);
+    if (!result)
+        return NULL;
+
+    long long totalMin = (now - stx.stx_btime.tv_sec) / 60;
+    long long years = 0, days = 0, hours = 0, minutes;
+    switch (CONFIG.maxTimeUnit)
+    {
+        case 'y':
+            years = totalMin / 525600;
+            days = (totalMin % 525600) / 1440;
+            hours = (totalMin % 1440) / 60;
+            minutes = totalMin % 60;
+            break;
+        case 'd':
+            days = totalMin / 1440;
+            hours = (totalMin % 1440) / 60;
+            minutes = totalMin % 60;
+            break;
+        case 'h':
+            hours = totalMin / 60;
+            minutes = totalMin % 60;
+            break;
+        default:
+            minutes = totalMin;
+            break;
+    }
+
+    const char *sep = COMPACT ? ":" : ", ";
+    if (years > 0)
+        snprintf(result, OS_AGE_LEN, "%lldy%s%lldd%s%lldh%s%lldm", years,
+            sep, days, sep, hours, sep, minutes);
+    else if (days > 0)
+        snprintf(result, OS_AGE_LEN, "%lldd%s%lldh%s%lldm", days, sep,
+            hours, sep, minutes);
+    else if (hours > 0)
+        snprintf(result, OS_AGE_LEN, "%lldh%s%lldm", hours, sep, minutes);
+    else
+        snprintf(result, OS_AGE_LEN, "%lldm", minutes);
+
+    return result;
+#else
+    return NULL;
+#endif
 }
 
 /**

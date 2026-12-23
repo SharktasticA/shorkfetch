@@ -42,11 +42,11 @@ Config CONFIG = {
     "grey",
     "off",
     0,
-    DTFC_DATETIME,
+    DTFC_NOW,
     "%Y-%m-%d %H:%M:%S %Z",
-    "log,---,host,os,krn,upt,pkgs,loc,scn,de,wm,trm,sh,cpu,gpu,ram,swap,dsk,root,bat,lip, ,clrs, ",
+    "log,---,date,host,os,age,krn,upt,pkgs,loc,scn,de,wm,trm,sh,cpu,gpu,ram,swap,dsk,root,bat,lip, ,clrs, ",
     'p',
-    'd',
+    'y',
     VM_NORMAL,
     PT_NUM,
     1,
@@ -1006,7 +1006,8 @@ void maxTimeUnitMenu(MenuItem context)
     MenuItem menu[] = {
         { "m", "Minutes", NULL, NULL, 1, 0 },
         { "h", "Hours", NULL, NULL, 1, 0 },
-        { "d", "Days", NULL, NULL, 1, 0 }
+        { "d", "Days", NULL, NULL, 1, 0 },
+        { "y", "Years", NULL, NULL, 1, 0 }
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);
 

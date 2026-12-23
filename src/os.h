@@ -21,10 +21,12 @@
 
 
 #define OS_LEN              128
+#define OS_AGE_LEN          24
 
 
 
 char *getOS(struct utsname, int, char*);
+char *getOSAge(void);
 char *getOSArch(struct utsname, int);
 
 #endif

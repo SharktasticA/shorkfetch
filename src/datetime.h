@@ -17,7 +17,7 @@
 #define DATETIME
 
 #define DATETIME_LEN        768
-#define UPTIME_LEN          128
+#define UPTIME_LEN          24
 
 
 
