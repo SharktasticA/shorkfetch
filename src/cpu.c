@@ -39,7 +39,6 @@
 
 
 #ifndef NO_STR_CLEANING
-
 /**
  * Cleans a CPU's name so it is less needlessly verbose and 'to the point'.
  * @param uarch CPU microarchitecture
@@ -306,9 +305,7 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
 
     return result;
 }
-
 #else
-
 char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
 {
     (void)arch;
@@ -327,7 +324,6 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
 
     return result;
 }
-
 #endif
 
 /**
@@ -402,8 +398,23 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
     if (fStream)
     {
         char buffer[CPUINFO_BUFFER_LEN];
+        int inFlags = 0;
         while (fgets(buffer, sizeof(buffer), fStream))
         {
+            // Tolerate x86 flags that may wrap onto newlines
+            if (inFlags)
+            {
+                if (buffer[strspn(buffer, " \t\r\n")] != '\0' &&
+                    !strchr(buffer, ':'))
+                {
+                    size_t currLen = strlen(result->flags);
+                    snprintf(result->flags + currLen, FLAGS_LEN - currLen,
+                        " %s", buffer);
+                    continue;
+                }
+                inFlags = 0;
+            }
+        
 #ifndef X86_ONLY
             // RISC-V: get micro architecture (uarch)
             if (!result->uarch && strncasecmp(buffer, "uarch", 5) == 0)
@@ -876,6 +887,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, FLAGS_LEN, ':');
                 if (extract)
                 {
+                    inFlags = 1;
                     strncpy(result->flags, extract, FLAGS_LEN - 1);
                     result->flags[FLAGS_LEN - 1] = '\0';
                     free(extract);
@@ -1058,8 +1070,14 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
             dst[-1] = '\0';
     }
 
-#ifndef NO_STR_CLEANING
+    // Replace any newlines with " " in the x86 CPU flags string (needed for
+    // when said flags were originally broken onto multiple lines)
+    if (result->arch == X86)
+        for (char *p = result->flags; *p; p++)
+            if (*p == '\n')
+                *p = ' ';
 
+#ifndef NO_STR_CLEANING
     if (result->arch == X86 && result->name)
     {
         // If the model name has GPU name in it, we will extract it and save
@@ -1131,10 +1149,77 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
             }
         }
     }
-
 #endif
 
     (void)gpuFromCPU;
+    return result;
+}
+
+/**
+ * @param data CPUData struct containing target CPU data
+ * @return Heap-allocated string containing the CPU architecture
+ */
+char *getCPUArch(const CPUData *cpu)
+{
+    char *result = malloc(CPU_ARCH_LEN);
+    if (!result)
+        return NULL;
+    result[0] = '\0';
+
+    if (cpu->arch == X86)
+    {
+        // "long mode" flag present = 64-bit
+        if (hasFlag(cpu, "lm"))
+        {
+            int level = 1;
+            if (hasAllFlags(cpu, X86_64_V2_FLAGS))
+            {
+                level = 2;
+                if (hasAllFlags(cpu, X86_64_V3_FLAGS))
+                {
+                    level = 3;
+                    if (hasAllFlags(cpu, X86_64_V4_FLAGS))
+                        level = 4;
+                }
+            }
+            snprintf(result, CPU_ARCH_LEN, "x86-64-v%d", level);
+        }
+        else
+        {
+            if (cpu->family == 3)
+                snprintf(result, CPU_ARCH_LEN, "i386");
+            else if (cpu->family == 4)
+                snprintf(result, CPU_ARCH_LEN, "i486");
+            else if (cpu->family == 5 || (cpu->family >= 6 &&
+                cpu->flags[0] != '\0' && !hasFlag(cpu, "cmov")))
+            {
+                snprintf(result, CPU_ARCH_LEN, "i586%s",
+                    hasFlag(cpu, "mmx") ? "+MMX" : "");
+            }
+            else if (cpu->flags[0] == '\0')
+                snprintf(result, CPU_ARCH_LEN, "x86");
+            else if (cpu->family >= 6)
+            {
+                // Family 6+ is very broad, so we include possible SSE as a
+                // useful differentiator
+                const char *sse = "";
+                if (hasFlag(cpu, "sse"))
+                {
+                    sse = "+SSE";
+                    if (hasFlag(cpu, "sse2"))
+                    {
+                        sse = "+SSE2";
+                        if (hasFlag(cpu, "pni"))
+                            sse = "+SSE3";
+                    }
+                }
+                snprintf(result, CPU_ARCH_LEN, "i686%s", sse);
+            }
+            else
+                snprintf(result, CPU_ARCH_LEN, "x86-32");
+        }
+    }
+
     return result;
 }
 
@@ -1370,6 +1455,23 @@ int hasFlag(const CPUData *cpu, const char *flag)
     }
 
     return 0;
+}
+
+/**
+ * Checks if all the given CPU flags are present in the captured data.
+ * @param cpu Initialised CPUData struct containing the flags string to
+ *            search
+ * @param flags Static array of flags to find
+ * @return 1 if all flags found; 0 if not found or no data
+ */
+int hasAllFlags(const CPUData *cpu, const char *const *flags)
+{
+    if (cpu->flags[0] == '\0')
+        return 0;
+    for (; *flags; flags++)
+        if (!hasFlag(cpu, *flags))
+            return 0;
+    return 1;
 }
 
 /**

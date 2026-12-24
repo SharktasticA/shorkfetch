@@ -286,11 +286,6 @@ const int GPUS_LEN = sizeof(GPUS) / sizeof(GPUS[0]);
 
 
 
-/**
- * Tests the getCPU (and by extension the cleanCPUName) function to ensure they
- * interpret our a set ofcpuinfo examples and extract a GPU name if present in
- * the CPU name
- */
 void testGetCPU(void)
 {
     DIR *testingDir = opendir("cpuinfo-ds");
@@ -450,6 +445,110 @@ void testGetCPU(void)
 
         freeCPU(cpu);
         free(gpuFromCPU);
+    }
+}
+
+void testGetCPUArch(void)
+{
+    DIR *testingDir = opendir("cpuinfo-ds");
+    if (!testingDir) return;
+
+    printf("#######################\n");
+    printf("## GET CPU ARCH TEST ##\n");
+    printf("#######################\n");
+
+    const int MAX_CPUINFOS = 600;
+    char cpuinfos[MAX_CPUINFOS][PATH_MAX];
+    int count = 0;
+
+    struct dirent *dirEntry;
+    while ((dirEntry = readdir(testingDir)) != NULL)
+    {
+        if (count == MAX_CPUINFOS)
+            break;
+
+        if (dirEntry->d_type == DT_DIR)
+        {
+            if (strcmp(dirEntry->d_name, ".") == 0 || strcmp(dirEntry->d_name, "..") == 0 ||
+                strcmp(dirEntry->d_name, "excluded") == 0)
+                continue;
+
+            char subPath[PATH_MAX];
+            snprintf(subPath, PATH_MAX, "cpuinfo-ds/%s", dirEntry->d_name);
+            DIR *subDir = opendir(subPath);
+            if (!subDir) continue;
+
+            struct dirent *subEntry;
+            while ((subEntry = readdir(subDir)) != NULL && count < MAX_CPUINFOS)
+            {
+                const char *ext = strrchr(subEntry->d_name, '.');
+                if (ext == NULL || strcmp(ext, ".cpuinfo") != 0)
+                    continue;
+                snprintf(cpuinfos[count++], PATH_MAX, "%s/%s", dirEntry->d_name, subEntry->d_name);
+            }
+            closedir(subDir);
+            continue;
+        }
+
+        const char *ext = strrchr(dirEntry->d_name, '.');
+        if (ext == NULL || strcmp(ext, ".cpuinfo") != 0)
+            continue;
+        snprintf(cpuinfos[count++], PATH_MAX, "%s", dirEntry->d_name);
+    }
+    closedir(testingDir);
+
+    qsort(cpuinfos, count, sizeof(cpuinfos[0]), natCmp);
+    for (int i = 0; i < count; i++)
+    {
+        char cpuinfo[PATH_MAX + 11];
+        snprintf(cpuinfo, PATH_MAX + 11, "cpuinfo-ds/%s", cpuinfos[i]);
+
+        char bName[PATH_MAX];
+        strncpy(bName, cpuinfos[i], sizeof(bName) - 1);
+        bName[sizeof(bName) - 1] = '\0';
+        char *slash = strrchr(bName, '/');
+        char *base = slash ? slash + 1 : bName;
+        char *dot = strrchr(base, '.');
+        if (dot) *dot = '\0';
+
+        char *gpuFromCPU = NULL;
+        CPUData *cpu = getCPU(cpuinfo, &gpuFromCPU);
+        char *cpuArchStr = getCPUArch(cpu);
+
+        if (cpuArchStr && cpuArchStr[0] != '\0')
+        {
+            int maxLeft = 42;
+            int maxRight = 54;
+            int colWidth = maxLeft + 1 + maxRight;
+
+            int numCols;
+            if (TERM_SIZE.ws_col >= colWidth * 5 + 4)
+                numCols = 5;
+            else if (TERM_SIZE.ws_col >= colWidth * 4 + 3)
+                numCols = 4;
+            else if (TERM_SIZE.ws_col >= colWidth * 3 + 2)
+                numCols = 3;
+            else if (TERM_SIZE.ws_col >= colWidth * 2 + 1)
+                numCols = 2;
+            else
+                numCols = 1;
+
+            char rightSide[512];
+            snprintf(rightSide, sizeof(rightSide), "%s",
+                cpuArchStr ? cpuArchStr : "");
+
+            printf("\033[31m%-*s\033[0m \033[32m%-*s\033[0m", maxLeft, base,
+                (i + 1) % numCols == 0 || i + 1 == count ? 0 : maxRight,
+                rightSide);
+            if ((i + 1) % numCols == 0 || i + 1 == count)
+                printf("\n");
+            else
+                printf("  ");
+        }
+  
+        freeCPU(cpu);
+        free(gpuFromCPU);
+        free(cpuArchStr);
     }
 }
 

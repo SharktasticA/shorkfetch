@@ -64,6 +64,7 @@ const FieldInfo POSSIBLE_FIELDS[] =
     { "trm",    "Terminal emulator/console size" },
     { "sh",     "Shell" },
     { "cpu",    "CPU" },
+    { "arch",   "CPU architecture" },
     { "gpu",    "GPUs" },
     { "ram",    "Physical memory" },
     { "swap",   "Swap memory" },
