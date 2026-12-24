@@ -116,7 +116,7 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
             *at = '\0';
     }
 
-    if (arch == X86)
+    if (arch == ARCH_X86)
     {
         // Shorten "Advanced Micro Devices" to "AMD"
         if (strstr(result, "Advanced Micro Devices"))
@@ -364,7 +364,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
         return NULL;
 
     *result = (CPUData) {
-        .arch = CPU_ARCH_UNKNOWN,
+        .arch = ARCH_UNKNOWN,
 #ifndef X86_ONLY
         .part = 0,
 #endif
@@ -424,8 +424,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, UARCH_LEN, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = RISCV;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_RISCV;
 
                     result->uarch = malloc(UARCH_LEN);
                     strncpy(result->uarch, extract, UARCH_LEN - 1);
@@ -443,8 +443,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, VENDOR_LEN, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->vendor = malloc(VENDOR_LEN);
                     strncpy(result->vendor, extract, VENDOR_LEN - 1);
@@ -464,8 +464,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                     long val = strtol(extract, NULL, 0);
                     int i;
 
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = ARM;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_ARM;
 
                     for (i = 0; ARM_IMPLEMENTERS[i].name != NULL; i++)
                     {
@@ -504,8 +504,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, NAME_LEN, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = ARM;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_ARM;
 
                     result->uarch = malloc(NAME_LEN);
                     // If likely ARM version number
@@ -526,8 +526,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 4, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->family = atoi(extract);
                     free(extract);
@@ -541,8 +541,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, NAME_LEN, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = MIPS;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_MIPS;
 
                     result->name = malloc(NAME_LEN);
                     strncpy(result->name, extract, NAME_LEN - 1);
@@ -557,8 +557,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 9, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = ARM;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_ARM;
                     result->part = strtol(extract, NULL, 0);;
                     free(extract);
                 }
@@ -570,8 +570,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 4, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = ARM;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_ARM;
 
                     result->revisionNo = atoi(extract);
                     free(extract);
@@ -583,8 +583,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, NAME_LEN, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = M68K;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_M68K;
 
                     result->name = malloc(NAME_LEN);
                     strncpy(result->name, extract, NAME_LEN - 1);
@@ -606,8 +606,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
                 if (extract && strncmp(stripped, "cpu:", 4) == 0)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = POWER;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_POWER;
 
                     result->name = malloc(NAME_LEN);
                     strncpy(result->name, extract, NAME_LEN - 1);
@@ -627,8 +627,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, NAME_LEN, ':');
                 if (extract && extract[0] == 'r' && extract[1] == 'v')
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = RISCV;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_RISCV;
 
                     result->name = malloc(NAME_LEN);
                     strncpy(result->name, "RISC-V", NAME_LEN - 1);
@@ -644,8 +644,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 4, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->model = atoi(extract);
                     free(extract);
@@ -658,8 +658,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 4, ':');
                 if (extract && extract[0] != 'u')
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->stepping = atoi(extract);
                 }
@@ -672,8 +672,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 16, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->freq = atof(extract);
                     free(extract);
@@ -687,8 +687,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 16, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = M68K;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_M68K;
 
                     result->freq = atof(extract);
                     free(extract);
@@ -701,8 +701,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 16, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = POWER;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_POWER;
 
                     result->freq = atof(extract);
                     free(extract);
@@ -715,8 +715,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 16, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = RISCV;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_RISCV;
 
                     // RISC-V CPU frequencies are in GHz but the rest of the
                     // code will expect MHz, so let's convert
@@ -738,8 +738,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 #ifndef X86_ONLY
                     else
                     {
-                        if (result->arch == CPU_ARCH_UNKNOWN)
-                            result->arch = ARM;
+                        if (result->arch == ARCH_UNKNOWN)
+                            result->arch = ARCH_ARM;
 
                         result->processor = malloc(PROCESSOR_LEN);
                         strncpy(result->processor, extract,
@@ -806,8 +806,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 5, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->cores = atoi(extract);
                     free(extract);
@@ -821,8 +821,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 5, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->threads = atoi(extract);
                     free(extract);
@@ -835,8 +835,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 5, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = RISCV;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_RISCV;
 
                     result->threads = atoi(extract) + 1;
                     free(extract);
@@ -857,8 +857,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 16, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     result->cacheSize = atoi(extract);
                     free(extract);
@@ -885,8 +885,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, 32, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = X86;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_X86;
 
                     int phys, virt;
                     if (sscanf(extract, "%d bits physical, %d bits virtual",
@@ -906,8 +906,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 char *extract = extractFromPoint(buffer, PLATFORM_LEN, ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = POWER;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_POWER;
 
                     result->platform = malloc(PLATFORM_LEN);
                     strncpy(result->platform, extract, PLATFORM_LEN - 1);
@@ -930,8 +930,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
                 if (extract && strncmp(stripped, "machine:", 8) == 0)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = POWER;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_POWER;
 
                     result->machine = malloc(MACHINE_LEN);
                     strncpy(result->machine, extract, MACHINE_LEN - 1);
@@ -953,8 +953,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
                 if (extract && strncmp(stripped, "vendor:", 7) == 0)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = POWER;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_POWER;
 
                     result->vendor = malloc(VENDOR_LEN);
                     strncpy(result->vendor, extract, VENDOR_LEN - 1);
@@ -970,8 +970,8 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                     ':');
                 if (extract)
                 {
-                    if (result->arch == CPU_ARCH_UNKNOWN)
-                        result->arch = POWER;
+                    if (result->arch == ARCH_UNKNOWN)
+                        result->arch = ARCH_POWER;
 
                     result->revisionStr = malloc(REVISION_STR_LEN);
                     strncpy(result->revisionStr, extract,
@@ -992,7 +992,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
 
 
-    if (CONFIG.showIHA && result->arch == X86)
+    if (CONFIG.showIHA && result->arch == ARCH_X86)
         getIntelHybridCPU(result);
 
     // Remove possible invisible word joiner characters
@@ -1056,13 +1056,13 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
     // Replace any newlines with " " in the x86 CPU flags string (needed for
     // when said flags were originally broken onto multiple lines)
-    if (result->arch == X86)
+    if (result->arch == ARCH_X86)
         for (char *p = result->flags; *p; p++)
             if (*p == '\n')
                 *p = ' ';
 
 #ifndef NO_STR_CLEANING
-    if (result->arch == X86 && result->name)
+    if (result->arch == ARCH_X86 && result->name)
     {
         // If the model name has GPU name in it, we will extract it and save
         // if for later in case we need it as a fallback when GPU detection
@@ -1150,7 +1150,7 @@ char *getCPUArch(const CPUData *cpu)
         return NULL;
     result[0] = '\0';
 
-    if (cpu->arch == X86)
+    if (cpu->arch == ARCH_X86)
     {
         // "long mode" flag present = 64-bit
         if (hasFlag(cpu, "lm"))
@@ -1483,7 +1483,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 #ifndef X86_ONLY
 
     // ARM-specific quirk fixing and customisations
-    if (cpu->arch == ARM)
+    if (cpu->arch == ARCH_ARM)
     {
         // If we don't have a threads value already, see if can infer from
         // the processor index count
@@ -1632,14 +1632,14 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
     }
 
     // m68k-specific quirk fixing and customisations
-    if (cpu->arch == M68K)
+    if (cpu->arch == ARCH_M68K)
     {
         // m68k is guaranteed to be single-core
         cpu->index = cpu->cores = cpu->threads = 1;
     }
 
     // POWER-specific quirk fixing and customisations
-    if (cpu->arch == POWER)
+    if (cpu->arch == ARCH_POWER)
     {
 #ifndef NO_STR_CLEANING
         if (cpu->name && cpu->name[0] != '\0')
@@ -1888,7 +1888,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 #endif
 
     // x86-specific quirk fixing and customisations
-    if (cpu->arch == X86)
+    if (cpu->arch == ARCH_X86)
     {
         if (!cpu->name)
             cpu->name = calloc(1, NAME_LEN);
@@ -3026,7 +3026,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 #ifndef X86_ONLY
         // For ARM with "Arm" implementer ID and a generic "ARMv..." name,
         // don't bother adding the vendor name
-        if (cpu->arch == ARM && cpu->name &&
+        if (cpu->arch == ARCH_ARM && cpu->name &&
             strcmp(cpu->vendor, "Arm") == 0 &&
             strncmp(cpu->name, "ARMv", 4) == 0)
             proceed = 0;
@@ -3059,7 +3059,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
             // We don't have a good way to tell cores from threads for ARM
             // and most POWER CPUs at the moment, so let's not imply our
             // value is for cores
-            if (cpu->arch == ARM || cpu->arch == POWER)
+            if (cpu->arch == ARCH_ARM || cpu->arch == ARCH_POWER)
                 snprintf(coresAndThreads, sizeof coresAndThreads, "%dT",
                     cpu->index);
             else

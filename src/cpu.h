@@ -52,15 +52,15 @@
 // The CPU architectures supported by SHORKFETCH
 typedef enum
 {
-    CPU_ARCH_UNKNOWN,
+    ARCH_UNKNOWN,
 #ifndef X86_ONLY
-    ARM,
-    M68K,
-    MIPS,
-    POWER,
-    RISCV,
+    ARCH_ARM,
+    ARCH_M68K,
+    ARCH_MIPS,
+    ARCH_POWER,
+    ARCH_RISCV,
 #endif
-    X86
+    ARCH_X86
 } CPU_ARCH;
 
 #ifndef X86_ONLY

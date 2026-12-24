@@ -391,18 +391,18 @@ void testGetCPU(void)
             else
                 printf("\033[31m%s:\033[0m \033[32m%s\033[0m\n", base, cpuStr);
 
-            if (cpu->arch == X86)
+            if (cpu->arch == ARCH_X86)
                 printf("    arch:               X86\n");
 #ifndef X86_ONLY
-            else if (cpu->arch == ARM)
+            else if (cpu->arch == ARCH_ARM)
                 printf("    arch:               ARM\n");
-            else if (cpu->arch == M68K)
+            else if (cpu->arch == ARCH_M68K)
                 printf("    arch:               M68K\n");
-            else if (cpu->arch == MIPS)
+            else if (cpu->arch == ARCH_MIPS)
                 printf("    arch:               MIPS\n");
-            else if (cpu->arch == POWER)
+            else if (cpu->arch == ARCH_POWER)
                 printf("    arch:               POWER\n");
-            else if (cpu->arch == RISCV)
+            else if (cpu->arch == ARCH_RISCV)
                 printf("    arch:               RISCV\n");
 #endif
             else
