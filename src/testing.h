@@ -417,7 +417,7 @@ void testGetCPU(void)
 #endif
             printf("    name:               \"%s\"\n", cpu->name ? cpu->name : "(null)");
 #ifndef X86_ONLY
-            printf("    part:               \"%s\"\n", cpu->part ? cpu->part : "(null)");
+            printf("    part:               \"%d\"\n", cpu->part);
 #endif
             printf("    family:             %d\n", cpu->family);
             printf("    model:              %d\n", cpu->model);

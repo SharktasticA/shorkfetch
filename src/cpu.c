@@ -338,7 +338,6 @@ void freeCPU(CPUData *cpu)
     free(cpu->uarch);
     free(cpu->platform);
     free(cpu->machine);
-    free(cpu->part);
     free(cpu->revisionStr);
 #endif
     free(cpu->vendor);
@@ -366,6 +365,9 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
     *result = (CPUData) {
         .arch = CPU_ARCH_UNKNOWN,
+#ifndef X86_ONLY
+        .part = 0,
+#endif
         .family = -1,
         .model = -1,
         .stepping = -1,
@@ -465,7 +467,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                     if (result->arch == CPU_ARCH_UNKNOWN)
                         result->arch = ARM;
 
-                    for (i = 0; i < ARM_IMPLEMENTERS_LEN; i++)
+                    for (i = 0; ARM_IMPLEMENTERS[i].name != NULL; i++)
                     {
                         if (ARM_IMPLEMENTERS[i].id == val)
                         {
@@ -549,33 +551,15 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 }
             }
             // ARM: get part name
-            else if (!result->part &&
+            else if (result->part == 0 &&
                 strncasecmp(buffer, "CPU part", 8) == 0)
             {
                 char *extract = extractFromPoint(buffer, 9, ':');
                 if (extract)
                 {
-                    if (result->vendor &&
-                        strcmp(result->vendor, "Apple") == 0)
-                    {
-                        long val = strtol(extract, NULL, 0);
-                        int i;
-                        for (i = 0; i < APPLE_M_PARTS_LEN; i++)
-                        {
-                            if (APPLE_M_PARTS[i].id == val)
-                            {
-                                result->part = malloc(NAME_LEN);
-                                if (result->part)
-                                {
-                                    strncpy(result->part,
-                                        APPLE_M_PARTS[i].name,
-                                        NAME_LEN - 1);
-                                    result->part[NAME_LEN - 1] = '\0';
-                                }
-                                break;
-                            }
-                        }
-                    }
+                    if (result->arch == CPU_ARCH_UNKNOWN)
+                        result->arch = ARM;
+                    result->part = strtol(extract, NULL, 0);;
                     free(extract);
                 }
             }
@@ -1540,21 +1524,50 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
             (ver[0] == '\0' || strstr(cpu->processor, ver)))
             ignoreProcessor = 1;
 
+        // Look up our predefined ARM part number tables if we have a part
+        // number
+        const IDName *parts = NULL;
+        if (cpu->vendor && cpu->part != 0)
+        {
+            if (strcmp(cpu->vendor, "Apple") == 0)
+                parts = APPLE_M_PARTS;
+            else if (strcmp(cpu->vendor, "Arm") == 0)
+                parts = ARM_PARTS;
+        }
+        if (parts)
+        {
+            for (int i = 0; parts[i].name != NULL; i++)
+            {
+                if (parts[i].id == cpu->part)
+                {
+                    if (!cpu->name)
+                        cpu->name = malloc(NAME_LEN);
+                    snprintf(cpu->name, NAME_LEN, "%s", parts[i].name);
+                    ignoreName = 0;
+                    ignoreProcessor = 1;
+
+                    // The "extra" may contain an uarch override to
+                    // compensate for 32-bit mode obfuscating the true uarch
+                    // to the kernel
+                    if (parts[i].extra[0] != '\0')
+                    {
+                        if (!cpu->uarch)
+                            cpu->uarch = malloc(NAME_LEN);
+                        if (cpu->uarch)
+                            snprintf(cpu->uarch, NAME_LEN, "%s",
+                                parts[i].extra);
+                    }
+                    break;
+                }
+            }
+        }
+
         // If no model name is present or its generic, try to substitute
         // it...
         if (ignoreName)
         {
-            // ...with the vendor and part name
-            if (cpu->vendor && cpu->part && cpu->part[0] != '\0')
-            {
-                if (!cpu->name)
-                    cpu->name = malloc(NAME_LEN);
-                if (cpu->name)
-                    snprintf(cpu->name, NAME_LEN, "%s %s", cpu->vendor,
-                        cpu->part);
-            }
             // ...with the processor name
-            else if (!ignoreProcessor)
+            if (!ignoreProcessor)
             {
                 if (!cpu->name)
                     cpu->name = malloc(NAME_LEN);

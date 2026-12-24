@@ -112,8 +112,8 @@ typedef struct {
     // Model or architecture name (all)
     char *name;
 #ifndef X86_ONLY
-    // Part name (ARM)
-    char *part;
+    // Part number (ARM)
+    unsigned int part;
 #endif
     // Family number (x86)
     int family;
@@ -175,8 +175,8 @@ typedef struct {
 #ifndef X86_ONLY
 // Hardcoded Apple M-series ARM CPU part numbers to allow specific model
 // identification
-// Sources: * https://github.com/AsahiLinux/m1n1/blob/main/src/midr.h
-//          * https://asahilinux.org/docs/hw/soc/soc-codenames/
+// Sources: * github.com/AsahiLinux/m1n1/blob/main/src/midr.h
+//          * asahilinux.org/docs/hw/soc/soc-codenames/
 static const IDName APPLE_M_PARTS[] = {
     { 0x22, "M1", "" },             // T8103 Icestorm
     { 0x23, "M1", "" },             // T8103 Firestorm
@@ -207,10 +207,9 @@ static const IDName APPLE_M_PARTS[] = {
     { 0x64, "M5 Pro", "" },         // T6050 Sotra M-core
     { 0x65, "M5 Pro", "" },         // T6050 Sotra P-core
     { 0x68, "M5 Max", "" },         // T6051 Sotrac M-core
-    { 0x69, "M5 Max", "" }          // T6051 Sotrac P-core
+    { 0x69, "M5 Max", "" },         // T6051 Sotrac P-core
+    { 0 }
 };
-static const int APPLE_M_PARTS_LEN = sizeof(APPLE_M_PARTS) /
-    sizeof(APPLE_M_PARTS[0]);
 
 // Hardcoded ARM CPU implementer values to allow basic ARM CPU vendor
 // identification
@@ -233,10 +232,35 @@ static const IDName ARM_IMPLEMENTERS[] = {
     { 0x69, "Intel", "" },
     { 0x6D, "Microsoft", "" },
     { 0x70, "Phytium", "" },
-    { 0xC0, "Ampere", "" }
+    { 0xC0, "Ampere", "" },
+    { 0 }
 };
-static const int ARM_IMPLEMENTERS_LEN = sizeof(ARM_IMPLEMENTERS) /
-    sizeof(ARM_IMPLEMENTERS[0]);
+
+// Hardcoded ARM part numbers for CPUs. This is used to address any edge
+// cases, shortcomings, or times when Linux may "misreport" an ARM revision
+// number of a 64-bit CPU in 32-bit mode
+// Sources: * en.wikipedia.org/wiki/Comparison_of_ARM_processors
+//          * www.raspberrypi.com/documentation/computers/processors.html
+static const IDName ARM_PARTS[] = {
+    { 0xb76,    "ARM1176",      "ARMv6" },
+    { 0xd01,    "Cortex-A32",   "ARMv8" },
+    { 0xd02,    "Cortex-A34",   "ARMv8" },
+    { 0xd03,    "Cortex-A53",   "ARMv8" },
+    { 0xd04,    "Cortex-A35",   "ARMv8" },
+    { 0xd05,    "Cortex-A55",   "ARMv8" },
+    { 0xd06,    "Cortex-A65",   "ARMv8" },
+    { 0xd07,    "Cortex-A57",   "ARMv8" },
+    { 0xd08,    "Cortex-A72",   "ARMv8" },
+    { 0xd09,    "Cortex-A73",   "ARMv8" },
+    { 0xd0a,    "Cortex-A75",   "ARMv8" },
+    { 0xd0b,    "Cortex-A76",   "ARMv8" },
+    { 0xd0d,    "Cortex-A77",   "ARMv8" },
+    { 0xd0e,    "Cortex-A76AE", "ARMv8" },
+    { 0xd41,    "Cortex-A78",   "ARMv8" },
+    { 0xd43,    "Cortex-A65AE", "ARMv8" },
+    { 0xd44,    "Cortex-X1",    "ARMv8" },
+    { 0 }
+};
 #endif
 
 #ifndef NO_STR_CLEANING
