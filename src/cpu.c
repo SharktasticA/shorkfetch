@@ -829,24 +829,18 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 }
             }
 #ifndef X86_ONLY
-            // RISC-V: get hardware thread (hart) count
-            else if (strncasecmp(buffer, "hart", 4) == 0)
+            // RISC-V: Count hardware threads (hart)
+            else if (strncasecmp(buffer, "hart", 4) == 0 &&
+                strncasecmp(buffer, "hart isa", 8) != 0)
             {
                 char *extract = extractFromPoint(buffer, 5, ':');
                 if (extract)
                 {
                     if (result->arch == ARCH_UNKNOWN)
                         result->arch = ARCH_RISCV;
-
-                    result->threads = atoi(extract) + 1;
-                    free(extract);
-
-                    // Whilst typically the exception and not the rule, some
-                    // CPUs like SiFive Freedom U540 start from 1 instead of
-                    // 0. If the hart count is more than 1 and is odd, we'll
-                    // decrement it.
-                    if (result->threads > 1 && result->threads % 2 != 0)
-                        result->threads--;
+                    if (result->threads == -1)
+                        result->threads = 0;
+                    result->threads++;
                 }
             }
 #endif
