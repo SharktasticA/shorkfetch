@@ -76,6 +76,8 @@ Below are some optional parameters you can include when running `make` or `make 
 
 ### SHORKFETCH Options
 
+* `--a64-nomen=0|1`: Disable/enable AMD64 nomenclature when displaying 64-bit x86 architecture names; no assignment returns the current setting and exits
+    * Only available for x86
 * `--abd=0|1`: Disable/enable AMD Bulldozer family-specific core counting; no assignment returns the current setting and exits
     * Only available for x86
     * Enabled: (e.g.) `AMD FX-8350 (4F/8I)`
@@ -89,6 +91,10 @@ Below are some optional parameters you can include when running `make` or `make 
 * `--capt-col`: Specifies a custom field caption colour; no assignment returns the current colour and exits
 * `--compact=0|1`: Disable/enable compact view; no assignment returns the current setting and exits
 * `-c`, `--conf`: Launches SHORKFETCH Configurator and exits
+* `--cpu-arch=0|1`: Disable/enable CPU architecture name in the CPU field; no assignment returns the current setting and exits
+    * Enabled: (e.g.) `Intel Core i5-4200M (x86-64-v3, 2C/4T)`
+    * Disabled: (e.g.) `Intel Core i5-4200M (2C/4T)`
+    * This extra information is the same as what would be reported in the dedicated CPU architecture field.
 * `--data-unit`: Specifies the largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, [g]ibi, [t]ebi, [p]ebi (default); no assignment returns the current unit and exits
 * `--dt-capt`: Specifies the current date & time field's caption: "&" ("Datetime", default), "d" ("Date"), "n" ("Now"), "t" ("Time"); no assignment returns the current option and exits
 * `--dt-format`: Specifies the strftime-style datetime format the current date & time field should use; no assignment returns the current format and exits
@@ -114,7 +120,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `--pct`: Selects which percentage type to use: [n]umeric (default), [b]ar, n[o]ne; no assignment returns the current type and exits
 * `--plhd`: Specifies a custom single-byte character to use for placeholders; empty assignment makes blank placeholders instead; no assignment returns the current character and exits
 * `--plhd-col`: Specifies a placeholder colour; no assignment returns the current colour and exits
-* `--os-arch=0|1`: Disable/enable OS architecture at the end of OS field's value; no assignment returns the current setting and exits
+* `--os-arch=0|1`: Disable/enable OS compiled architecture in the OS field; no assignment returns the current setting and exits
 * `-r`, `--reset`: Resets to default, deletes configuration file and exits
 * `--rev=0|1`: Disable/enable showing ARM revision numbers; no assignment returns the current setting and exits
     * Only available for ARM
@@ -171,6 +177,7 @@ Below are possible field names you can use with the `--fields` option. You enter
 | `trm` | Terminal emulator/console size | 1 | ✓ |
 | `sh` | Shell | 1 | ✓ |
 | `cpu` | CPU | 1 | ✓ |
+| `arch` | CPU architecture | 1 | |
 | `gpu` | GPUs | 1-4 | ✓ |
 | `ram` | Physical memory | 1 | ✓ |
 | `swap` | Swap memory | 1 | ✓ |

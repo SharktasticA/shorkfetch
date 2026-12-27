@@ -49,7 +49,8 @@
 
 
 enum {
-    OPT_ABD = 256,
+    OPT_A64_NOMEN = 256,
+    OPT_ABD,
     OPT_ART,
     OPT_ART_COL,
     OPT_BAR,
@@ -58,6 +59,7 @@ enum {
     OPT_BULL_COL,
     OPT_CAPT_COL,
     OPT_COMPACT,
+    OPT_CPU_ARCH,
     OPT_DAT_UNIT,
     OPT_DT_CAPT,
     OPT_DT_FORMAT,
@@ -82,6 +84,7 @@ enum {
 static const char *shortOpts = "hcm::rsv";
 
 static const struct option longOpts[] = {
+    { "a64-nomen",      optional_argument,  0,  OPT_A64_NOMEN },
 #if defined(__x86_64__) || defined(__i386__)
     { "abd",            optional_argument,  0,  OPT_ABD },
 #endif
@@ -94,6 +97,7 @@ static const struct option longOpts[] = {
     { "capt-col",       optional_argument,  0,  OPT_CAPT_COL },
     { "compact",        optional_argument,  0,  OPT_COMPACT },
     { "conf",           no_argument,        0,  'c' },
+    { "cpu-arch",       optional_argument,  0,  OPT_CPU_ARCH },
     { "data-unit",      optional_argument,  0,  OPT_DAT_UNIT },
     { "dt-capt",        optional_argument,  0,  OPT_DT_CAPT },
     { "dt-format",      optional_argument,  0,  OPT_DT_FORMAT },
@@ -151,6 +155,8 @@ char *getFieldCaption(const char *field, const char *colCapt,
     }
     else if (strcmp(field, "age") == 0)
         snprintf(text, sizeof text, "Age");
+    else if (strcmp(field, "arch") == 0)
+        snprintf(text, sizeof text, "Arch");
     else
         return NULL;
 
@@ -229,275 +235,291 @@ void showHelp(void)
     free(options);
 
 #if defined(__x86_64__) || defined(__i386__)
-    WORD_WRAPPED *abd = wordWrap("    --abd=0|1      Disable/enable AMD "
+    WORD_WRAPPED *a64Nomen = wordWrap("    --a64-nomen=0|1 Disable/enable "
+        "AMD64 nomenclature when displaying 64-bit x86 architecture names; "
+        "no assignment returns the current setting and exits\n",
+        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+    printf("%s", a64Nomen->str);
+    free(a64Nomen->str);
+    free(a64Nomen);
+
+    WORD_WRAPPED *abd = wordWrap("    --abd=0|1       Disable/enable AMD "
         "Bulldozer family-specific core counting; no assignment returns "
         "the current setting and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", abd->str);
     free(abd->str);
     free(abd);
 #endif
 
-    WORD_WRAPPED *art = wordWrap("    --art=0|1      Disable/enable SHORK "
+    WORD_WRAPPED *art = wordWrap("    --art=0|1       Disable/enable SHORK "
         "ASCII art; no assignment returns the current setting and exits\n",
-        TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", art->str);
     free(art->str);
     free(art);
 
-    WORD_WRAPPED *artCol = wordWrap("    --art-col      Specifies a "
+    WORD_WRAPPED *artCol = wordWrap("    --art-col       Specifies a "
         "custom SHORK ASCII art colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
     printf("%s", artCol->str);
     free(artCol->str);
     free(artCol);
 
-    WORD_WRAPPED *bar = wordWrap("    --bar          Specifies a custom "
+    WORD_WRAPPED *bar = wordWrap("    --bar           Specifies a custom "
         "single-byte character to use for filling in percentage bars with; "
         "empty assignment makes blank bars instead; no assignment returns "
         "the current character and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", bar->str);
     free(bar->str);
     free(bar);
 
-    WORD_WRAPPED *barSize = wordWrap("    --bar-size     Specifies a "
+    WORD_WRAPPED *barSize = wordWrap("    --bar-size      Specifies a "
         "custom percentage bar size between 3 and 18; no assignment "
         "returns the current size and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", barSize->str);
     free(barSize->str);
     free(barSize);
 
-    WORD_WRAPPED *bullet = wordWrap("    --bullet       Specifies a "
+    WORD_WRAPPED *bullet = wordWrap("    --bullet        Specifies a "
         "custom single-byte character to use with bulleted list mode and "
         "sublists; empty assignment allows lists with no bullet; no "
         "assignment returns the current character and exits\n",
-        TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", bullet->str);
     free(bullet->str);
     free(bullet);
 
-    WORD_WRAPPED *bulletCol = wordWrap("    --bullet-col   Specifies a "
+    WORD_WRAPPED *bulletCol = wordWrap("    --bullet-col    Specifies a "
         "custom bullet-point colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
     printf("%s", bulletCol->str);
     free(bulletCol->str);
     free(bulletCol);
 
-    WORD_WRAPPED *captCol = wordWrap("    --capt-col     Specifies a "
+    WORD_WRAPPED *captCol = wordWrap("    --capt-col      Specifies a "
         "custom field caption colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
     printf("%s", captCol->str);
     free(captCol->str);
     free(captCol);
 
-    WORD_WRAPPED *compact = wordWrap("    --compact=0|1  Disable/enable "
+    WORD_WRAPPED *compact = wordWrap("    --compact=0|1   Disable/enable "
         "compact view; no assignment returns the current setting and "
-        "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", compact->str);
     free(compact->str);
     free(compact);
 
-    WORD_WRAPPED *conf = wordWrap("-c, --conf         Launches SHORKFETCH "
-        "Configurator and exits\n", TERM_SIZE.ws_col, "                   ",
+    WORD_WRAPPED *conf = wordWrap("-c, --conf          Launches SHORKFETCH "
+        "Configurator and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", conf->str);
     free(conf->str);
     free(conf);
 
-    WORD_WRAPPED *dataUnit = wordWrap("    --data-unit    Specifies the "
+    WORD_WRAPPED *cpuArch = wordWrap("    --cpu-arch=0|1  Disable/enable "
+        "CPU architecture name in the CPU field; no assignment returns the "
+        "current setting and exits\n", TERM_SIZE.ws_col,
+        "                    ", NULL, 0, 0);
+    printf("%s", cpuArch->str);
+    free(cpuArch->str);
+    free(cpuArch);
+
+    WORD_WRAPPED *dataUnit = wordWrap("    --data-unit     Specifies the "
         "largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, "
         "[g]ibi, [t]ebi, [p]ebi (default); no assignment returns the "
         "current unit and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", dataUnit->str);
     free(dataUnit->str);
     free(dataUnit);
 
-    WORD_WRAPPED *dtCapt = wordWrap("    --dt-capt      Specifies "
+    WORD_WRAPPED *dtCapt = wordWrap("    --dt-capt       Specifies "
         "the current date & time field's caption: \"&\" (\"Datetime\", "
         "default), \"d\" (\"Date\"), \"n\" (\"Now\"), \"t\" (\"Time\"); no "
         "assignment returns the current option and exits\n",
-        TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", dtCapt->str);
     free(dtCapt->str);
     free(dtCapt);
 
-    WORD_WRAPPED *dtFormat = wordWrap("    --dt-format    Specifies the "
+    WORD_WRAPPED *dtFormat = wordWrap("    --dt-format     Specifies the "
         "strftime-style datetime format the current date & time field "
         "should use; no assignment returns the current format and exits\n",
-        TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", dtFormat->str);
     free(dtFormat->str);
     free(dtFormat);
 
-    WORD_WRAPPED *esc = wordWrap("    --esc=0|1      Disable/enable ANSI "
+    WORD_WRAPPED *esc = wordWrap("    --esc=0|1       Disable/enable ANSI "
         "escape codes and colour features; no assignment returns the "
         "current setting and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", esc->str);
     free(esc->str);
     free(esc);
 
-    WORD_WRAPPED *expr = wordWrap("    --expr         Specifies a custom "
+    WORD_WRAPPED *expr = wordWrap("    --expr          Specifies a custom "
         "SHORK ASCII art expression; no assignment returns the current "
-        "expression and exits\n", TERM_SIZE.ws_col, "                   ",
+        "expression and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", expr->str);
     free(expr->str);
     free(expr);
 
-    WORD_WRAPPED *fields = wordWrap("    --fields       Specifies a custom "
+    WORD_WRAPPED *fields = wordWrap("    --fields        Specifies a custom "
         "fields list and order; no assignment returns list of current "
-        "fields and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        "fields and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
     printf("%s", fields->str);
     free(fields->str);
     free(fields);
 
-    WORD_WRAPPED *help = wordWrap("-h, --help         Displays help "
-        "information and exits\n", TERM_SIZE.ws_col, "                   ",
+    WORD_WRAPPED *help = wordWrap("-h, --help          Displays help "
+        "information and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", help->str);
     free(help->str);
     free(help);
 
-    WORD_WRAPPED *highCol = wordWrap("    --high-col     Specifies a "
+    WORD_WRAPPED *highCol = wordWrap("    --high-col      Specifies a "
         "custom high data/low charge percentage colour; no assignment "
         "returns the current colour and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", highCol->str);
     free(highCol->str);
     free(highCol);
 
 #if defined(__x86_64__) || defined(__i386__)
-    WORD_WRAPPED *iha = wordWrap("    --iha=0|1      Disable/enable Intel "
+    WORD_WRAPPED *iha = wordWrap("    --iha=0|1       Disable/enable Intel "
         "Hybrid Architecture-specific core counting; no assignment returns "
         "the current setting and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", iha->str);
     free(iha->str);
     free(iha);
 #endif
 
-    WORD_WRAPPED *ip = wordWrap("    --ip=0|1       Disable/enable IP "
+    WORD_WRAPPED *ip = wordWrap("    --ip=0|1        Disable/enable IP "
         "address fields; no assignment returns the current setting and "
-        "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", ip->str);
     free(ip->str);
     free(ip);
 
-    WORD_WRAPPED *lowCol = wordWrap("    --low-col      Specifies a custom "
+    WORD_WRAPPED *lowCol = wordWrap("    --low-col       Specifies a custom "
         "low data/high charge percentage colour; no assignment returns the "
         "current colour and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", lowCol->str);
     free(lowCol->str);
     free(lowCol);
 
-    WORD_WRAPPED *medCol = wordWrap("    --med-col      Specifies a custom "
+    WORD_WRAPPED *medCol = wordWrap("    --med-col       Specifies a custom "
         "medium percentage colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
     printf("%s", medCol->str);
     free(medCol->str);
     free(medCol);
 
-    WORD_WRAPPED *mode = wordWrap("-m, --mode         Specifies which view "
+    WORD_WRAPPED *mode = wordWrap("-m, --mode          Specifies which view "
         "mode to use: [n]ormal (default), [b]ullet list; no assignment "
         "returns the current mode and exits\n",
-        TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", mode->str);
     free(mode->str);
     free(mode);
 
-    WORD_WRAPPED *pct = wordWrap("    --pct          Selects which "
+    WORD_WRAPPED *pct = wordWrap("    --pct           Selects which "
         "percentage type to use: [n]umeric (default), [b]ar, n[o]ne; no "
         "assignment returns the current type and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", pct->str);
     free(pct->str);
     free(pct);
 
-    WORD_WRAPPED *plhd = wordWrap("    --plhd         Specifies a custom "
+    WORD_WRAPPED *plhd = wordWrap("    --plhd          Specifies a custom "
         "single-byte character to use for placeholders; empty assignment "
         "makes blank placeholders instead; no assignment returns the "
         "current character and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", plhd->str);
     free(plhd->str);
     free(plhd);
 
-    WORD_WRAPPED *plhdCol = wordWrap("    --plhd-col     Specifies a "
+    WORD_WRAPPED *plhdCol = wordWrap("    --plhd-col      Specifies a "
         "placeholder colour; no assignment returns the current colour and "
-        "exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", plhdCol->str);
     free(plhdCol->str);
     free(plhdCol);
 
-    WORD_WRAPPED *osArch = wordWrap("    --os-arch=0|1  Disable/enable OS "
-        "architecture at the end of OS field's value; no assignment "
+    WORD_WRAPPED *osArch = wordWrap("    --os-arch=0|1   Disable/enable OS "
+        "compiled architecture in the OS field; no assignment "
         "returns the current setting and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", osArch->str);
     free(osArch->str);
     free(osArch);
 
-    WORD_WRAPPED *reset = wordWrap("-r, --reset        Resets to default, "
+    WORD_WRAPPED *reset = wordWrap("-r, --reset         Resets to default, "
         "deletes configuration file and exits\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", reset->str);
     free(reset->str);
     free(reset);
 
 #if defined(__aarch64__) || defined(__arm__)
-    WORD_WRAPPED *rev = wordWrap("    --rev=0|1      Disable/enable "
+    WORD_WRAPPED *rev = wordWrap("    --rev=0|1       Disable/enable "
         "showing ARM revision numbers; no assignment returns the current "
-        "setting and exits\n", TERM_SIZE.ws_col, "                   ",
+        "setting and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", rev->str);
     free(rev->str);
     free(rev);
 #endif
 
-    WORD_WRAPPED *save = wordWrap("-s, --save         Saves chosen "
+    WORD_WRAPPED *save = wordWrap("-s, --save          Saves chosen "
         "options to a configuration file\n", TERM_SIZE.ws_col,
-        "                   ", NULL, 0, 0);
+        "                    ", NULL, 0, 0);
     printf("%s", save->str);
     free(save->str);
     free(save);
 
-    WORD_WRAPPED *sep = wordWrap("    --sep          Specifies a custom "
+    WORD_WRAPPED *sep = wordWrap("    --sep           Specifies a custom "
         "single-byte character to use for separators; empty assignment "
         "makes blank lines instead; no assignment returns the current "
-        "character and exits\n", TERM_SIZE.ws_col, "                   ",
+        "character and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", sep->str);
     free(sep->str);
     free(sep);
 
-    WORD_WRAPPED *sepCol = wordWrap("    --sep-col      Specifies a "
+    WORD_WRAPPED *sepCol = wordWrap("    --sep-col       Specifies a "
         "custom separator colour; no assignment returns the current colour "
-        "and exits\n", TERM_SIZE.ws_col, "                   ", NULL, 0, 0);
+        "and exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", sepCol->str);
     free(sepCol->str);
     free(sepCol);
 
-    WORD_WRAPPED *timeUnit = wordWrap("    --time-unit    Specifies the "
+    WORD_WRAPPED *timeUnit = wordWrap("    --time-unit     Specifies the "
         "largest time unit that can be displayed: [y]ears (default), "
         "[d]ays, [h]ours, [m]inutes; no assignment returns the current "
-        "unit and exits\n", TERM_SIZE.ws_col, "                   ", NULL,
+        "unit and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
     printf("%s", timeUnit->str);
     free(timeUnit->str);
     free(timeUnit);
 
-    WORD_WRAPPED *version = wordWrap("-v, --version      Displays version "
-        "number and exits\n\n", TERM_SIZE.ws_col, "                   ",
+    WORD_WRAPPED *version = wordWrap("-v, --version       Displays version "
+        "number and exits\n\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", version->str);
     free(version->str);
@@ -520,9 +542,10 @@ void showHelp(void)
     free(expressions);
 
     WORD_WRAPPED *fieldNames = wordWrap("Fields: log, date, host, os, age, "
-        "krn, upt, pkgs, loc, scn, de, wm, trm, sh, cpu, gpu, ram, swap, "
-        "dsk, root, bat, lip, xip, clrs, clba, clbr, --- (separator), "
-        "single blank space (blank line)\n", TERM_SIZE.ws_col, NULL, NULL,
+        "krn, upt, pkgs, loc, scn, de, wm, trm, sh, cpu, arch, gpu, ram, "
+        "swap, dsk, root, bat, lip, xip, clrs, clba, clbr, "
+        "--- (separator), single blank space (blank line)\n",
+        TERM_SIZE.ws_col, NULL, NULL,
         0, 0);
     printf("%s", fieldNames->str);
     free(fieldNames->str);
@@ -570,6 +593,24 @@ int shorkfetch(int argc, char *argv[])
         size_t optargLen = optarg ? strlen(optarg) : 0;
         switch (opt)
         {
+        case OPT_A64_NOMEN:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.useAMD64Nomen);
+                return 0;
+            }
+            if (strcmp(optarg, "0") == 0)
+                CONFIG.useAMD64Nomen = 0;
+            else if (strcmp(optarg, "1") == 0)
+                CONFIG.useAMD64Nomen = 1;
+            else
+            {
+                printf("ERROR: --a64-nomen takes either 0 or 1, not "
+                    "\"%s\"\n", optarg);
+                return 1;
+            }
+            break;
+
 #if defined(__x86_64__) || defined(__i386__)
         case OPT_ABD:
             if (!optarg)
@@ -702,6 +743,24 @@ int shorkfetch(int argc, char *argv[])
 
         case 'c':
             return launchConf();
+
+        case OPT_CPU_ARCH:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.showCPUArch);
+                return 0;
+            }
+            if (strcmp(optarg, "0") == 0)
+                CONFIG.showCPUArch = 0;
+            else if (strcmp(optarg, "1") == 0)
+                CONFIG.showCPUArch = 1;
+            else
+            {
+                printf("ERROR: --cpu-arch only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
+                return 1;
+            }
+            break;
 
         case OPT_DAT_UNIT:
             if (!optarg)
@@ -1198,6 +1257,7 @@ int shorkfetch(int argc, char *argv[])
     testInterpretScreen();
     testInterpretGPU();
     testGetCPU();
+    testGetCPUArch();
     testInterpretBattery();
     freeCols(colArt, colBullet, colCapt, colPctLow, colPctMed, colPctHigh,
         colPlhldr, colSep);
@@ -1795,6 +1855,25 @@ int shorkfetch(int argc, char *argv[])
                         cpuStr);
                 }
             }
+        }
+        else if (strcmp(fieldsProcessed[i], "arch") == 0)
+        {
+            char *arch = getCPUArch(cpu, 1);
+            if (arch && arch[0] != '\0')
+            {
+                if (!CONFIG.showEsc) printShorkLine();
+                if (CONFIG.mode == VM_NORMAL)
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset),
+                        arch);
+                else
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%sCreated %s\n", icon,
+                        arch);
+            }
+            free(arch);
         }
         else if (strcmp(fieldsProcessed[i], "gpu") == 0)
         {

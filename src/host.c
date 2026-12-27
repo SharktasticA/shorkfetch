@@ -15,7 +15,6 @@
 
 #include "../shorkcommon/general.h"
 #include "../shorkcommon/shorkmenu.h"
-#include "cpu.h"
 
 #include "host.h"
 #ifndef NO_STR_CLEANING

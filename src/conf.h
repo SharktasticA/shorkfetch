@@ -122,6 +122,8 @@ typedef struct
     int showABD;
     // Show SHORK ASCII art (default: 1)
     int showArt;
+    // Show architecture in CPU (default: 1)
+    int showCPUArch;
     // Show escape codes (default: 1)
     int showEsc;
     // Show Intel Hybrid Architecture-specific core counting
@@ -135,6 +137,8 @@ typedef struct
     int showRev;
     // Suppress version warning (default: 0)
     int suppVerWarning;
+    // Use AMD64 nomenclature for 64-bit x86 architecture (default: 0)
+    int useAMD64Nomen;
 } Config;
 
 typedef struct

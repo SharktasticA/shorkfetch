@@ -204,6 +204,8 @@ void readConf(Config *conf)
                 conf->showABD = atoi(value);
             else if (strcmp(key, "showArt") == 0)
                 conf->showArt = atoi(value);
+            else if (strcmp(key, "showCPUArch") == 0)
+                conf->showCPUArch = atoi(value);
             else if (strcmp(key, "showEsc") == 0)
                 conf->showEsc = atoi(value);
             else if (strcmp(key, "showIHA") == 0)
@@ -216,6 +218,8 @@ void readConf(Config *conf)
                 conf->showRev = atoi(value);
             else if (strcmp(key, "suppVerWarning") == 0)
                 conf->suppVerWarning = atoi(value);
+            else if (strcmp(key, "useAMD64Nomen") == 0)
+                conf->useAMD64Nomen = atoi(value);
         }
         fclose(stream);
         LOADED_CONF = 1;
@@ -519,12 +523,14 @@ void writeConf(Config conf, int suppVerWarning)
         fprintf(stream, "pctType=%d\n", conf.pctType);
         fprintf(stream, "showABD=%d\n", conf.showABD);
         fprintf(stream, "showArt=%d\n", conf.showArt);
+        fprintf(stream, "showCPUArch=%d\n", conf.showCPUArch);
         fprintf(stream, "showEsc=%d\n", conf.showEsc);
         fprintf(stream, "showIHA=%d\n", conf.showIHA);
         fprintf(stream, "showIP=%d\n", conf.showIP);
         fprintf(stream, "showOSArch=%d\n", conf.showOSArch);
         fprintf(stream, "showRev=%d\n", conf.showRev);
         fprintf(stream, "suppVerWarning=%d\n", suppVerWarning);
+        fprintf(stream, "useAMD64Nomen=%d\n", conf.useAMD64Nomen);
         
         fflush(stream);
         fsync(fileno(stream));

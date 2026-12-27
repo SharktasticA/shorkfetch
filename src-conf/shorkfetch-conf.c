@@ -51,10 +51,12 @@ Config CONFIG = {
     PT_NUM,
     1,
     1,
+    0,
     1,
     1,
     1,
     1,
+    0,
     0,
     0
 };
@@ -64,6 +66,95 @@ int NO_FIELDS = 0;
 
 
 #if defined(__x86_64__) || defined(__i386__)
+void amd64NomenMenu(MenuItem context)
+{
+    (void)context;
+    MenuItem menu[] = {
+        { "", "x86-64-vX (default)", NULL, NULL, 1, 0 },
+        { "", "amd64vX", NULL, NULL, 1, 0 }
+    };
+    int realMenuSize = sizeof(menu) / sizeof(menu[0]);
+    int menuSize = realMenuSize;
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    char msg[150] = "Selects which 64-bit x86 nomenclature should be used "
+        "when displaying such's architecture names";
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            // Mark/unmark the selected expression
+            for (int i = 0; i < menuSize; i++)
+            {
+                if (i == (int)CONFIG.useAMD64Nomen)
+                {
+                    markEntry(menu[i].name, COL_FOR_GREEN, 0);
+                    cursorY = i + 1;
+                }
+                else
+                    unmarkEntry(menu[i].name);
+            }
+            menuSize = realMenuSize;
+
+            clearScreen();
+            printHeader("64-bit x86 nomenclature");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Select [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                CONFIG.useAMD64Nomen = cursorY - 1;
+                writeConf(CONFIG, 0);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
+}
+
 void abdMenu(MenuItem context)
 {
     (void)context;
@@ -251,6 +342,18 @@ void colCaptMenu(MenuItem context)
     (void)context;
     colMenu("Colour for field captions",
         "Sets the colour used for field captions", CONFIG.colCapt);
+}
+
+void cpuArchMenu(MenuItem context)
+{
+    (void)context;
+    toggleOptionMenu("CPU architecture in CPU field",
+        "Controls whether the CPU's architecture is shown in the CPU "
+        "field. If enabled, it will be added to the start of the brackets "
+        "that contains the core/thread count. This extra information is the "
+        "same as what would be reported in the dedicated CPU architecture "
+        "field.",
+        &CONFIG.showCPUArch, 0);
 }
 
 /**
@@ -814,15 +917,17 @@ int mainMenu(void)
         { "", "Percentage type", "", pctTypeMenu, 1, 0 },
         { "", "Date & time field caption", "", dtCaptMenu, 1, 0 },
         { "", "Date & time field format", "", dtFieldFormatMenu, 1, 0 },
-        { "", "OS architecture", "", osArchMenu, 1, 0 },
+        { "", "OS architecture in OS field", "", osArchMenu, 1, 0 },
         { "", "Largest data unit", "", maxDataUnitMenu, 1, 0 },
         { "", "Largest time unit", "", maxTimeUnitMenu, 1, 0 },
 #if defined(__x86_64__) || defined(__i386__)
+        { "", "64-bit x86 nomenclature", "", amd64NomenMenu, 1, 0 },
         { "", "AMD Bulldozer support", "", abdMenu, 1, 0 },
 #endif
 #if defined(__aarch64__) || defined(__arm__)
         { "", "ARM revision number", "", armRevMenu, 1, 0 },
 #endif
+        { "", "CPU architecture in CPU field", "", cpuArchMenu, 1, 0 },
 #if defined(__x86_64__) || defined(__i386__)
         { "", "Intel Hybrid Architecture support", "", ihaMenu, 1, 0 },
 #endif
@@ -1176,7 +1281,7 @@ int modifyField(MenuItem action, const int ind)
 void osArchMenu(MenuItem context)
 {
     (void)context;
-    toggleOptionMenu("OS architecture",
+    toggleOptionMenu("OS architecture in OS field",
         "Controls whether the operating system's compiled architecture is "
             "shown at the end of the OS field's value. This can differ to "
             "the CPU's architecture (for example, running an i686-compiled "
@@ -1606,8 +1711,8 @@ void viewModeMenu(MenuItem context)
     (void)context;
 
     MenuItem menu[] = {
-        { "bul", "Bulleted list", NULL, NULL, 1, 0 },
-        { "nrm", "Normal (field captions)", NULL, NULL, 1, 0 }
+        { "nrm", "Normal (field captions)", NULL, NULL, 1, 0 },
+        { "bul", "Bulleted list", NULL, NULL, 1, 0 }
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);
 

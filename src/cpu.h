@@ -22,7 +22,7 @@
 // /proc/cpuinfo read buffer string length
 #define CPUINFO_BUFFER_LEN      4096
 // CPU architecture string length
-#define CPU_ARCH_LEN            64
+#define CPU_ARCH_LEN            18
 // Flag value for PHYS_IDS.noUniquePhysIDs when PHYS_IDS.uniquePhysIDs is
 // unreliable and should be ignored
 #define IGNORE_UNIQUE_PHYS_IDS  -1
@@ -95,6 +95,8 @@ typedef struct {
 
 // Datapoints for a CPU being read and processed
 typedef struct {
+    // Flags if this data has already been intepreted by interpretCPU()
+    int intepreted;
     // Major architecture (all)
     CPU_ARCH arch;
 #ifndef X86_ONLY
@@ -149,13 +151,20 @@ typedef struct {
     int threads;
     // Cache size in KB (x86)
     int cacheSize;
-    // CPU flags (x86)
+    // CPU flags (x86)/ISA flags (RISC-V)
     char flags[FLAGS_LEN];
     // Physical address size (x86)
     int physAddrSize;
     // Virtual address size (x86)
     int virtAddrSize;
 } CPUData;
+
+// Maps a CPU name prefix to a ISA name
+typedef struct {
+    const char *prefix;
+    const char *isa;
+    int len;
+} CPUISA;
 
 // Maps an unsigned ID number to some name
 typedef struct {
@@ -236,7 +245,7 @@ static const IDName ARM_IMPLEMENTERS[] = {
     { 0 }
 };
 
-// Hardcoded ARM part numbers for CPUs. This is used to address any edge
+// Hardcoded Arm CPU part numbers. This is used to address any edge
 // cases, shortcomings, or times when Linux may "misreport" an ARM revision
 // number of a 64-bit CPU in 32-bit mode
 // Sources: * en.wikipedia.org/wiki/Comparison_of_ARM_processors
@@ -266,15 +275,45 @@ static const IDName ARM_PARTS[] = {
 #ifndef NO_STR_CLEANING
 // Hardcoded search needles to use when looking for a GPU name inside a CPU
 // name
-static const char *GPU_FROM_CPU_NEEDLES[] = {
+static const char *const GPU_FROM_CPU_NEEDLES[] = {
     "with AMD Radeon",
     "with Radeon",
     "w/ Radeon",
     " RADEON",
     " Radeon",
+    NULL,
 };
-static const int GPU_FROM_CPU_NEEDLES_LEN = sizeof(GPU_FROM_CPU_NEEDLES) /
-    sizeof(GPU_FROM_CPU_NEEDLES[0]);
+#endif
+
+#ifndef X86_ONLY
+// Common POWER CPU name prefixes to PowerPC/Power ISA revision numbers
+// Sources: * en.wikipedia.org/wiki/IBM_Power_microprocessors
+//          * en.wikipedia.org/wiki/Power_ISA
+//          * https://en.wikipedia.org/wiki/Cell_(processor)
+static const CPUISA POWER_NAMES_TO_ISAS[] = {
+    { "power3",                 "PowerPC 1.1",       6 },
+    { "power4+",                "PowerPC 2.01",      7 },
+    { "PowerPC G5",             "PowerPC 2.01",     10 },
+    { "PowerPC 970",            "PowerPC 2.01",     11 },
+    { "power4",                 "PowerPC 2.0",       6 },
+    { "power5+",                "Power ISA 2.03",    7 },
+    { "PowerPC 405",            "Power ISA 2.03",   11 },
+    { "PowerPC 44",             "Power ISA 2.03",   10 },
+    { "PowerPC 45",             "Power ISA 2.03",   10 },
+    { "PowerPC 46",             "Power ISA 2.03",   10 },
+    { "power5",                 "PowerPC 2.02",      6 },
+    { "Cell/B.E.",              "PowerPC 2.02",      9 },
+    { "power6",                 "Power ISA 2.05",    6 },
+    { "PowerPC 47",             "Power ISA 2.05",   10 },
+    { "power7",                 "Power ISA 2.06",    6 },
+    { "power8",                 "Power ISA 2.07",    6 },
+    { "power9",                 "Power ISA 3.0",     6 },
+    { "power10",                "Power ISA 3.1",     7 },
+    { "power11",                "Power ISA 3.1",     7 },
+    { "PowerPC ",               "PowerPC 1.x",       8 },
+    { "MCP",                    "PowerPC 1.x",       3 },
+    { "Motorola PowerQUICC",    "PowerPC 1.x",      19 },
+};
 #endif
 
 // Known CPU vendor canonical-alias name mappings
@@ -290,19 +329,20 @@ static const VendorAlias VENDOR_ALIASES[] = {
     { "Transmeta",      "GenuineTMx86" },
     { "Transmeta",      "TransmetaCPU" },
 #ifndef X86_ONLY
-    { "HiSilicon",      "HUAWEI" }
+    { "HiSilicon",      "HUAWEI" },
 #endif
+    { 0 }
 };
-static const int VENDOR_ALIASES_LEN = sizeof(VENDOR_ALIASES) /
-    sizeof(VENDOR_ALIASES[0]);
 
 static const char *const X86_64_V2_FLAGS[] = {
     "cx16", "lahf_lm", "popcnt", "pni", "ssse3", "sse4_1", "sse4_2", NULL
 };
+
 static const char *const X86_64_V3_FLAGS[] = {
     "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "abm", "movbe", "xsave",
     NULL
 };
+
 static const char *const X86_64_V4_FLAGS[] = {
     "avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl", NULL
 };
@@ -312,10 +352,13 @@ static const char *const X86_64_V4_FLAGS[] = {
 char *cleanCPUName(const CPU_ARCH, const char*, int);
 void freeCPU(CPUData*);
 CPUData *getCPU(char*, char**);
-char *getCPUArch(const CPUData*);
+char *getCPUArch(CPUData*, const int);
 int getIntelHybridCPU(CPUData*);
 int hasFlag(const CPUData*, const char*);
 int hasAllFlags(const CPUData*, const char* const*);
 char *interpretCPU(CPUData*, char**);
+#ifndef X86_ONLY
+int interpretRVxx(CPUData*, char*);
+#endif
 
 #endif

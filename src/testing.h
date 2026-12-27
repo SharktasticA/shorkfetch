@@ -295,7 +295,7 @@ void testGetCPU(void)
     printf("## GET CPU TEST ##\n");
     printf("##################\n");
 
-    const int MAX_CPUINFOS = 600;
+    const int MAX_CPUINFOS = 700;
     char cpuinfos[MAX_CPUINFOS][PATH_MAX];
     int count = 0;
     int showRaw = 0;
@@ -357,7 +357,7 @@ void testGetCPU(void)
         if (!showRaw)
         {
             int maxLeft = 42;
-            int maxRight = 54;
+            int maxRight = 65;
             int colWidth = maxLeft + 1 + maxRight;
 
             int numCols;
@@ -469,7 +469,8 @@ void testGetCPUArch(void)
 
         if (dirEntry->d_type == DT_DIR)
         {
-            if (strcmp(dirEntry->d_name, ".") == 0 || strcmp(dirEntry->d_name, "..") == 0 ||
+            if (strcmp(dirEntry->d_name, ".") == 0 ||
+                strcmp(dirEntry->d_name, "..") == 0 ||
                 strcmp(dirEntry->d_name, "excluded") == 0)
                 continue;
 
@@ -479,12 +480,14 @@ void testGetCPUArch(void)
             if (!subDir) continue;
 
             struct dirent *subEntry;
-            while ((subEntry = readdir(subDir)) != NULL && count < MAX_CPUINFOS)
+            while ((subEntry = readdir(subDir)) != NULL &&
+                count < MAX_CPUINFOS)
             {
                 const char *ext = strrchr(subEntry->d_name, '.');
                 if (ext == NULL || strcmp(ext, ".cpuinfo") != 0)
                     continue;
-                snprintf(cpuinfos[count++], PATH_MAX, "%s/%s", dirEntry->d_name, subEntry->d_name);
+                snprintf(cpuinfos[count++], PATH_MAX, "%s/%s",
+                    dirEntry->d_name, subEntry->d_name);
             }
             closedir(subDir);
             continue;
@@ -513,25 +516,18 @@ void testGetCPUArch(void)
 
         char *gpuFromCPU = NULL;
         CPUData *cpu = getCPU(cpuinfo, &gpuFromCPU);
-        char *cpuArchStr = getCPUArch(cpu);
+        char *cpuArchStr = getCPUArch(cpu, 0);
 
         if (cpuArchStr && cpuArchStr[0] != '\0')
         {
             int maxLeft = 42;
-            int maxRight = 54;
+            int maxRight = 65;
             int colWidth = maxLeft + 1 + maxRight;
+            int colGap = 1;
 
-            int numCols;
-            if (TERM_SIZE.ws_col >= colWidth * 5 + 4)
-                numCols = 5;
-            else if (TERM_SIZE.ws_col >= colWidth * 4 + 3)
-                numCols = 4;
-            else if (TERM_SIZE.ws_col >= colWidth * 3 + 2)
-                numCols = 3;
-            else if (TERM_SIZE.ws_col >= colWidth * 2 + 1)
-                numCols = 2;
-            else
-                numCols = 1;
+            int numCols = (TERM_SIZE.ws_col + colGap) / (colWidth + colGap);
+            if (numCols > 5) numCols = 5;
+            if (numCols < 1) numCols = 1;
 
             char rightSide[512];
             snprintf(rightSide, sizeof(rightSide), "%s",

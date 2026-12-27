@@ -28,21 +28,20 @@ extern int NO_FIELDS;
 
 
 #if defined(__x86_64__) || defined(__i386__)
+void amd64NomenMenu(MenuItem);
 void abdMenu(MenuItem);
 #endif
-
 int addField(void);
-
 #if defined(__aarch64__) || defined(__arm__)
 void armRevMenu(MenuItem);
 #endif
-
 void barCharMenu(MenuItem);
 void barSizeMenu(MenuItem);
 void bulletCharMenu(MenuItem);
 void colArtMenu(MenuItem);
 void colBulMenu(MenuItem);
 void colCaptMenu(MenuItem);
+void cpuArchMenu(MenuItem);
 void colMenu(char*, char*, char*);
 void colPclMenu(MenuItem);
 void colPcmMenu(MenuItem);
@@ -55,11 +54,9 @@ void dtFieldFormatMenu(MenuItem);
 void escCodesMenu(MenuItem);
 int fieldActionsMenu(char*, const int);
 void fieldsMenu(MenuItem);
-
 #if defined(__x86_64__) || defined(__i386__)
 void ihaMenu(MenuItem);
 #endif
-
 void ipMenu(MenuItem);
 int mainMenu(void);
 void maxDataUnitMenu(MenuItem);

@@ -364,6 +364,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
         return NULL;
 
     *result = (CPUData) {
+        .intepreted = 0,
         .arch = ARCH_UNKNOWN,
 #ifndef X86_ONLY
         .part = 0,
@@ -622,17 +623,22 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
                 free(extract);
             }
             // RISC-V: get instruction set architecture (ISA)
-            else if (!result->name && strncasecmp(buffer, "isa", 3) == 0)
+            else if (result->flags[0] == '\0' &&
+                strncasecmp(buffer, "isa", 3) == 0)
             {
-                char *extract = extractFromPoint(buffer, NAME_LEN, ':');
+                char *extract = extractFromPoint(buffer, FLAGS_LEN, ':');
                 if (extract && extract[0] == 'r' && extract[1] == 'v')
                 {
                     if (result->arch == ARCH_UNKNOWN)
                         result->arch = ARCH_RISCV;
 
-                    result->name = malloc(NAME_LEN);
-                    strncpy(result->name, "RISC-V", NAME_LEN - 1);
-                    result->name[NAME_LEN - 1] = '\0';
+                    strncpy(result->flags, extract, FLAGS_LEN - 1);
+                    result->flags[FLAGS_LEN - 1] = '\0';
+
+                    if (!result->name)
+                    {
+                        result->name = strdup("RISC-V");
+                    }
                 }
                 free(extract);
             }
@@ -1061,7 +1067,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
         // If the model name has GPU name in it, we will extract it and save
         // if for later in case we need it as a fallback when GPU detection
         // fails or produces no results
-        for (int i = 0; i < GPU_FROM_CPU_NEEDLES_LEN; i++)
+        for (int i = 0; GPU_FROM_CPU_NEEDLES[i] != NULL; i++)
         {
             char *found = strstr(result->name, GPU_FROM_CPU_NEEDLES[i]);
             if (found)
@@ -1134,11 +1140,34 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 }
 
 /**
+ * Summarises the architecture for the given CPU. The format is different
+ * depending on the architecture:
+ * ARM: "ARMvX..."
+ * POWER: "PowerPC x.x" or "Power ISA x.x"
+ * RISC-V: "RVxx..."
+ * x86 (32-bit): "ix86+[MMX/SSE[1/2/3/4.[1/2]]/SSSE3]"
+ * x86 (64-bit): "amd64vX" or "x86-64-vX"
  * @param data CPUData struct containing target CPU data
+ * @param ignoreInterpeted Flags if cpu->intepreted doesn't need to be
+ *                         checked
  * @return Heap-allocated string containing the CPU architecture
  */
-char *getCPUArch(const CPUData *cpu)
+char *getCPUArch(CPUData *cpu, const int ignoreInterpeted)
 {
+    if (!cpu)
+        return NULL;
+
+    // Some of the following logic relies on changes made in interpretCPU().
+    // Normally, interpretCPU() is called before, but if so some reason it
+    // wasn't, we should call it now.
+    if (!ignoreInterpeted)
+    {
+        if (!cpu->intepreted)
+            free(interpretCPU(cpu, NULL));
+        if (!cpu->intepreted)
+            return NULL;
+    }
+
     char *result = malloc(CPU_ARCH_LEN);
     if (!result)
         return NULL;
@@ -1160,7 +1189,10 @@ char *getCPUArch(const CPUData *cpu)
                         level = 4;
                 }
             }
-            snprintf(result, CPU_ARCH_LEN, "x86-64-v%d", level);
+            if (CONFIG.useAMD64Nomen)
+                snprintf(result, CPU_ARCH_LEN, "amd64v%d", level);
+            else
+                snprintf(result, CPU_ARCH_LEN, "x86-64-v%d", level);
         }
         else
         {
@@ -1188,7 +1220,23 @@ char *getCPUArch(const CPUData *cpu)
                     {
                         sse = "+SSE2";
                         if (hasFlag(cpu, "pni"))
+                        {
                             sse = "+SSE3";
+                            if (hasFlag(cpu, "ssse3"))
+                            {
+                                sse = "+SSSE3";
+                                // To be real, most i686s will never get
+                                // here, but added just in case a VM is
+                                // presenting a 32-bit CPU that still
+                                // exposes SSE4.x flags
+                                if (hasFlag(cpu, "sse4_1"))
+                                {
+                                    sse = "+SSE4.1";
+                                    if (hasFlag(cpu, "sse4_2"))
+                                        sse = "+SSE4.2";
+                                }
+                            }
+                        }
                     }
                 }
                 snprintf(result, CPU_ARCH_LEN, "i686%s", sse);
@@ -1196,6 +1244,46 @@ char *getCPUArch(const CPUData *cpu)
             else
                 snprintf(result, CPU_ARCH_LEN, "x86-32");
         }
+    }
+#ifndef X86_ONLY
+    else if (cpu->arch == ARCH_ARM)
+    {
+        if (cpu->uarch && cpu->uarch[0] != '\0')
+            snprintf(result, CPU_ARCH_LEN, "%s", cpu->uarch);
+        else
+            snprintf(result, CPU_ARCH_LEN, "ARM");
+    }
+    else if (cpu->arch == ARCH_M68K)
+        snprintf(result, CPU_ARCH_LEN, "m68k");
+    else if (cpu->arch == ARCH_MIPS)
+        snprintf(result, CPU_ARCH_LEN, "MIPS");
+    else if (cpu->arch == ARCH_POWER)
+    {
+        int found = 0;
+        for (int i = 0; POWER_NAMES_TO_ISAS[i].prefix != NULL; i++)
+        {
+            if (strncasecmp(cpu->name, POWER_NAMES_TO_ISAS[i].prefix,
+                    POWER_NAMES_TO_ISAS[i].len) == 0)
+            {
+                snprintf(result, CPU_ARCH_LEN, "%s",
+                    POWER_NAMES_TO_ISAS[i].isa);
+                found = 1;
+                break;
+            }
+        }
+        if (!found)
+            snprintf(result, CPU_ARCH_LEN, "Power");
+    }
+    else if (cpu->arch == ARCH_RISCV)
+    {
+        if (!interpretRVxx(cpu, result))
+            snprintf(result, CPU_ARCH_LEN, "RV");
+    }
+#endif
+    else
+    {
+        free(result);
+        return NULL;
     }
 
     return result;
@@ -1464,7 +1552,8 @@ int hasAllFlags(const CPUData *cpu, const char *const *flags)
  */
 char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 {
-    if (!cpu) return NULL;
+    if (!cpu || cpu->intepreted)
+        return NULL;
 
     const int RESULT_LEN = NAME_LEN * 2;
     char *result = malloc(RESULT_LEN);
@@ -1902,7 +1991,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
         // VENDOR_ALIASES
         if (cpu->vendor && cpu->vendor[0] != '\0')
         {
-            for (int i = 0; i < VENDOR_ALIASES_LEN; i++)
+            for (int i = 0; VENDOR_ALIASES[i].canonical != NULL; i++)
             {
                 if (strcmp(cpu->vendor, VENDOR_ALIASES[i].alias) == 0)
                 {
@@ -2984,9 +3073,10 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
                     // AMD APUs. If not already used, we use gpuFromCPU to
                     // report this in case it's needed later.
                     // See: Opteron X3418
-                    if (cpu->model == 96 && strstr(cpu->name, "Opteron") &&
-                        !(*gpuFromCPU) && strstr(cpu->name, "APU"))
-                        (*gpuFromCPU) = strdup("AMD Radeon");
+                    if (cpu->model == 96 && gpuFromCPU && !*gpuFromCPU &&
+                        strstr(cpu->name, "Opteron") &&
+                        strstr(cpu->name, "APU"))
+                        *gpuFromCPU = strdup("AMD Radeon");
                 }
             }
         }
@@ -3007,7 +3097,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
         int proceed = 1;
         // If the current result already contains an alias to a known
         // vendor, we don't need to proceed with adding another such name
-        for (int i = 0; i < VENDOR_ALIASES_LEN; i++)
+        for (int i = 0; VENDOR_ALIASES[i].canonical != NULL; i++)
         {
             if (strstr(result, VENDOR_ALIASES[i].alias) ||
                 strstr(result, VENDOR_ALIASES[i].canonical))
@@ -3036,15 +3126,23 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 
 
 
-    // Compile our cores/threads substring
-    char coresAndThreads[56] = "";
+    // Clean up the result string
+    char *cleanedResult = cleanCPUName(cpu->arch, result, RESULT_LEN);
+    strncpy(result, cleanedResult, RESULT_LEN-1);
+    free(cleanedResult);
 
-    // Simple core/thread safety net
-    if (cpu->threads > 0 && cpu->cores > cpu->threads)
-        cpu->threads = cpu->cores;
 
+
+    // CPU arch + cores/threads substring
     if (!COMPACT)
     {
+        // Compile the cores/threads sub-substring
+        char coresAndThreads[56] = "";
+
+        // Simple core/thread safety net
+        if (cpu->threads > 0 && cpu->cores > cpu->threads)
+            cpu->threads = cpu->cores;
+
         // If we don't have cores or threads, we use the processor index
         // count in its place
         if (cpu->cores <= 0 && cpu->threads <= 0 && cpu->index > 0)
@@ -3102,22 +3200,39 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
             snprintf(coresAndThreads, sizeof coresAndThreads, "%dC/%dT",
                 cpu->cores, cpu->threads);
 
-        // If successful, add the substring to the result string
+        // Fold the potential CPU arch and cores/threads strings into one
+        char substr[sizeof(coresAndThreads) + CPU_ARCH_LEN + 1] = {0};
+        size_t substrLen = 0;
+
+        if (CONFIG.showCPUArch)
+        {
+            char *arch = getCPUArch(cpu, 1);
+            if (arch)
+            {
+                substrLen = snprintf(substr, sizeof(substr), "%s", arch);
+                free(arch);
+            }
+        }
+
         if (coresAndThreads[0] != '\0')
+            substrLen = snprintf(substr + substrLen,
+                sizeof(substr) - substrLen, "%s%s",
+                substrLen > 0 ? ", " : "", coresAndThreads);
+
+        if (substrLen > 0)
         {
             // If our result string has vendor and/or name, we add our
-            // cores/threads substring on the end
+            // arch+cores/threads substring on the end
             if (result[0] != '\0')
             {
-                char tmp[RESULT_LEN];
-                snprintf(tmp, RESULT_LEN, "%s (%s)", result,
-                    coresAndThreads);
-                snprintf(result, RESULT_LEN, "%s", tmp);
+                size_t resultLen = strlen(result);
+                snprintf(result + resultLen, RESULT_LEN - resultLen,
+                    " (%s)", substr);
             }
-            // If our result is blank, we make it our cores/threads
+            // If our result is blank, we make it our arch+cores/threads
             // substring
             else
-                strncpy(result, coresAndThreads, RESULT_LEN-1);
+                strncpy(result, substr, RESULT_LEN-1);
         }
     }
 
@@ -3153,10 +3268,53 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 
 
 
-    // Clean up the result string
-    char *cleanedResult = cleanCPUName(cpu->arch, result, RESULT_LEN);
-    strncpy(result, cleanedResult, RESULT_LEN-1);
-    free(cleanedResult);
-
+    cpu->intepreted = 1;
     return result;
 }
+
+#ifndef X86_ONLY
+/**
+ * Interprets a RISC-V's CPU ISA information into the standardised RVxx ISA
+ * name. They can be comprised of the following:
+ * Base: RVxxIMA (no float), RVxxIMAF (float only), RVxxG (float+double,
+ *       general-purpose)
+ * Optional: Q (quad float), C (compressed instructions), B (bit
+ *           manipulation), V (vector), H (hypervisor)
+ * @param cpu CPUData struct containing target CPU data
+ * @param result String of CPU_ARCH_LEN bytes to put the result in
+ * @return 1 if successfully interpreted; 0 if not (result will be
+ *         untouched)
+ */
+int interpretRVxx(CPUData *cpu, char *result)
+{
+    if (strncmp(cpu->flags, "rv64", 4) != 0 &&
+        strncmp(cpu->flags, "rv32", 4) != 0)
+        return 0;
+
+    // Get single-letter ISA extensions, which end at the first '_', 'x' or
+    // 'z'
+    char base[128];
+    snprintf(base, sizeof(base), "%.*s",
+        (int)strcspn(cpu->flags + 4, "_xz"), cpu->flags + 4);
+
+    // Test if we have 'G', a shorthand for "IMAFD"
+    int g = strchr(base, 'g') || (strchr(base, 'i') && strchr(base, 'm') &&
+        strchr(base, 'a') && strchr(base, 'f') && strchr(base, 'd'));
+    // In case needed, infer 'B' from having Zba, Zbb and Zbs
+    int zb = strstr(cpu->flags, "_zba") && strstr(cpu->flags, "_zbb") &&
+        strstr(cpu->flags, "_zbs");
+
+    // Create RVxxG or RVxxI prefix
+    snprintf(result, CPU_ARCH_LEN, "RV%.2s%c", cpu->flags + 2,
+        g ? 'G' : 'I');
+    char *out = result + 5;
+
+    // Append other extensions in a fixed order
+    for (const char *ext = g ? "qcbvh" : "mafdqcbvh"; *ext; ext++)
+        if (strchr(base, *ext) || (*ext == 'b' && zb))
+            *out++ = toupper(*ext);
+    *out = '\0';
+
+    return 1;
+}
+#endif
