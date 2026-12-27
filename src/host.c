@@ -274,6 +274,21 @@ char *getHost(const DMIVals *vals)
                 replaces++;
             }
         }
+
+        int strLen  = strlen(host);
+        while (strLen > 0 && host[strLen - 1] == ' ')
+            strLen--;
+        if (strLen > 0 && host[strLen - 1] == ')')
+        {
+            for (int i = strLen - 1; i >= 0; i--)
+            {
+                if (host[i] == '(')
+                {
+                    host[i] = '\0';
+                    break;
+                }
+            }
+        }
     }
 #else
     (void)skipCleaning;
