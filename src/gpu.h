@@ -36,7 +36,7 @@ typedef struct {
 
 extern const IDName GPU_VENDORS[];
 #ifndef NO_STR_CLEANING
-extern const char *INTEL_IGPUS[];
+extern const IDName INTEL_IGPUS[];
 #endif
 
 
