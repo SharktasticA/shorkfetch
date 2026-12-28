@@ -26,6 +26,7 @@
 #include "cpu.h"
 #include "globals.h"
 #include "gpu.h"
+#include <strings.h>
 #ifndef NO_STR_CLEANING
 #include "replacements.h"
 #endif
@@ -1572,44 +1573,18 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
         // the processor index count
         if (cpu->threads <= 0 && cpu->index > 0)
             cpu->threads = cpu->index;
-        
-        // Flags if microarchitecture-related codepaths should be skipped
-        // when the microarchitecture name has already been integrated into
-        // the model name
-        int uarchAdded = 0;
 
-        // Derive a major ARM version from uarch for comparative purposes
-        // e.g. "ARMv6TEJ" -> "ARMv6"
-        char ver[6];
-        ver[0] = '\0';
-        if (cpu->uarch && cpu->uarch[0] != '\0')
-            snprintf(ver, 6, "%s", cpu->uarch);
-
-        // Flags if we should overwrite the model name if possible
-        int ignoreName = 0;
-        // If no model name is present, of course ignore it!
-        if (!cpu->name || cpu->name[0] == '\0')
-            ignoreName = 1;
-        // Also ignore the name if its just a generic "ArmvX-compatible"
-        // one. That said, only do so if the version number matches that of
-        // uarch's - if it doesn't, then the name is actually trusted over
-        // uarch's and thus must be preserved.
-        else if (strstr(cpu->name, "-compatible processor") &&
-            (ver[0] == '\0' || strstr(cpu->name, ver)))
-            ignoreName = 1;
-
-        // Flags if we should ignore the processor name as a substitue for
-        // the model name (same principles as ignoreName)
-        int ignoreProcessor = 0;
-        if (!cpu->processor || cpu->processor[0] == '\0')
-            ignoreProcessor = 1;
-        else if (strstr(cpu->processor, "-compatible processor") &&
-            (ver[0] == '\0' || strstr(cpu->processor, ver)))
-            ignoreProcessor = 1;
+        // We'll need this
+        if (!cpu->name)
+        {
+            cpu->name = malloc(NAME_LEN);
+            cpu->name[0] = '\0';
+        }
 
         // Look up our predefined ARM part number tables if we have a part
         // number
         const IDName *parts = NULL;
+        int partFound = 0;
         if (cpu->vendor && cpu->part != 0)
         {
             if (strcmp(cpu->vendor, "Apple") == 0)
@@ -1617,17 +1592,15 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
             else if (strcmp(cpu->vendor, "Arm") == 0)
                 parts = ARM_PARTS;
         }
+
         if (parts)
         {
             for (int i = 0; parts[i].name != NULL; i++)
             {
                 if (parts[i].id == cpu->part)
                 {
-                    if (!cpu->name)
-                        cpu->name = malloc(NAME_LEN);
                     snprintf(cpu->name, NAME_LEN, "%s", parts[i].name);
-                    ignoreName = 0;
-                    ignoreProcessor = 1;
+                    partFound = 1;
 
                     // The "extra" may contain an uarch override to
                     // compensate for 32-bit mode obfuscating the true uarch
@@ -1645,32 +1618,30 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
             }
         }
 
-        // If no model name is present or its generic, try to substitute
-        // it...
-        if (ignoreName)
+        // If we didn't find a set part name...
+        if (!partFound)
         {
-            // ...with the processor name
-            if (!ignoreProcessor)
+            // If we have an empty or generic "ARMvX" model name (ARMv
+            // numbers are optionally added on elsewhere), try using the
+            // "Processor" name instead
+            if (cpu->name && (cpu->name[0] == '\0' ||
+                    strncmp(cpu->name, "ARMv", 4) == 0))
             {
-                if (!cpu->name)
-                    cpu->name = malloc(NAME_LEN);
-                if (cpu->name)
+                cpu->name[0] = '\0';
+                if (cpu->processor &&
+                    strncasecmp(cpu->processor, "ARMv", 4) != 0)
                     snprintf(cpu->name, NAME_LEN, "%s", cpu->processor);
-            }
-            // ...or the microarchitecture name
-            else if (cpu->uarch && cpu->uarch[0] != '\0')
-            {
-                if (!cpu->name)
-                    cpu->name = malloc(NAME_LEN);
-                if (cpu->name)
-                    snprintf(cpu->name, NAME_LEN, "%s", cpu->uarch);
-                uarchAdded = 1;
+
+                // If we have nothing else, just make sure this CPU is
+                // called "ARM"
+                if (cpu->name[0] == '\0')
+                    snprintf(cpu->name, NAME_LEN, "ARM");
             }
         }
 
-        if (cpu->name && cpu->name[0] != '\0')
-        {
 #ifndef NO_STR_CLEANING
+        if (cpu->name[0] != '\0')
+        {
             // Remove any existing bracketed content
             char *tmp = removeBrackets(cpu->name, NAME_LEN);
             if (tmp)
@@ -1678,38 +1649,27 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
                 free(cpu->name);
                 cpu->name = tmp;
             }
+        }
 #endif
 
-            // If absent and desired, add the revision number in
-            if (CONFIG.showRev && cpu->revisionNo != -1 &&
-                !strstr(cpu->name, " rev "))
+        // If absent and desired, add the revision number in
+        if (CONFIG.showRev && cpu->revisionNo != -1 &&
+            (cpu->name[0] == '\0' || !strstr(cpu->name, " rev ")))
+        {
+            size_t len = strlen(cpu->name);
+            snprintf(cpu->name + len, NAME_LEN - len, "%srev %d",
+                (len > 0) ? " " : "", cpu->revisionNo);
+        }
+        // If revision numbers aren't desired, remove any existing one
+        else if (!CONFIG.showRev && cpu->name)
+        {
+            char *needle = strstr(cpu->name, " rev ");
+            if (needle)
             {
-                size_t len = strlen(cpu->name);
-                snprintf(cpu->name + len, NAME_LEN - len, " rev %d",
-                    cpu->revisionNo);
-            }
-            // If revision numbers aren't desired, remove the existing one
-            else if (!CONFIG.showRev)
-            {
-                char *needle = strstr(cpu->name, " rev ");
-                if (needle)
-                {
-                    char *end = needle + strlen(" rev ");
-                    while (*end >= '0' && *end <= '9')
-                        end++;
-                    memmove(needle, end, strlen(end) + 1);
-                }
-            }
-
-            // If the uarch name hasn't already been added, add it in
-            // brackets
-            if (!uarchAdded && cpu->uarch && cpu->uarch[0] != '\0' &&
-                !strstr(cpu->name, "ARMv") &&
-                !strstr(cpu->name, cpu->uarch))
-            {
-                size_t len = strlen(cpu->name);
-                snprintf(cpu->name + len, NAME_LEN - len, " (%s)",
-                    cpu->uarch);
+                char *end = needle + strlen(" rev ");
+                while (*end >= '0' && *end <= '9')
+                    end++;
+                memmove(needle, end, strlen(end) + 1);
             }
         }
     }
@@ -3086,9 +3046,7 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
 
     // Use the CPU name as the core of the result string
     if (cpu->name)
-        strncpy(result, cpu->name, RESULT_LEN-1);
-
-
+        strncpy(result, cpu->name, RESULT_LEN - 1);
 
     // If we have a vendor name, add it to the start
     if (cpu->vendor && cpu->vendor[0] != '\0' && cpu->vendor[0] != 'u' &&
@@ -3108,18 +3066,22 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
         }
 
 #ifndef X86_ONLY
-        // For ARM with "Arm" implementer ID and a generic "ARMv..." name,
+        // For ARM with "Arm" implementer ID and a generic "ARM" name,
         // don't bother adding the vendor name
         if (cpu->arch == ARCH_ARM && cpu->name &&
             strcmp(cpu->vendor, "Arm") == 0 &&
-            strncmp(cpu->name, "ARMv", 4) == 0)
+            (strcmp(cpu->name, "ARM") == 0 ||
+                strncmp(cpu->name, "ARM rev ", 8) == 0))
             proceed = 0;
 #endif
 
         if (proceed)
         {
             char tmp[RESULT_LEN];
-            snprintf(tmp, RESULT_LEN, "%s %s", cpu->vendor, result);
+            if (result[0] == '\0')
+                snprintf(tmp, RESULT_LEN, "%s", cpu->vendor);
+            else
+                snprintf(tmp, RESULT_LEN, "%s %s", cpu->vendor, result);
             snprintf(result, RESULT_LEN, "%s", tmp);
         }
     }

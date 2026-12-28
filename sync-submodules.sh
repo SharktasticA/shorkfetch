@@ -5,7 +5,7 @@ set -e
 SHORKCOMMON_URL="https://github.com/SharktasticA/shorkcommon"
 SHORKCOMMON_COMMIT="4792beb534d7124bd464436b39b482a336b3e7e7"
 CPUINFO_DS_URL="https://github.com/SharktasticA/cpuinfo-ds"
-CPUINFO_DS_COMMIT="2d91ca50a280e6e9892f56b33190227a9f933df1"
+CPUINFO_DS_COMMIT="83ef0b006df1675424b2755ad328bdb2f9af9fbb"
 
 sync_dir()
 {

@@ -6,7 +6,7 @@
         flake = false;
     };
     inputs.cpuinfo-ds = {
-        url = "github:SharktasticA/cpuinfo-ds/2d91ca50a280e6e9892f56b33190227a9f933df1";
+        url = "github:SharktasticA/cpuinfo-ds/83ef0b006df1675424b2755ad328bdb2f9af9fbb";
         flake = false;
     };
 

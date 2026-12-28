@@ -150,7 +150,6 @@ typedef struct
 
 
 extern int LOADED_CONF;
-
 extern const char *POSSIBLE_EXPRESSIONS[SE_COUNT];
 extern const FieldInfo POSSIBLE_FIELDS[];
 extern const int POSSIBLE_FIELDS_LEN;
