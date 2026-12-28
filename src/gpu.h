@@ -43,6 +43,6 @@ extern const IDName INTEL_IGPUS[];
 
 char *cleanGPUName(const char*, const char*, const int);
 GPUIDs* getGPUs(int *);
-char *interpretGPU(GPUIDs*, const char *);
+char *interpretGPU(GPUIDs*, const char*, const char *);
 
 #endif

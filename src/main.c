@@ -1889,7 +1889,7 @@ int shorkfetch(int argc, char *argv[])
 
                 for (int j = 0; j < noGPUs; j++)
                 {
-                    char *gpuStr = interpretGPU(&gpus[j], os);
+                    char *gpuStr = interpretGPU(&gpus[j], cpuStr, os);
 
                     if (gpuStr && gpuStr[0] != '\0')
                     {

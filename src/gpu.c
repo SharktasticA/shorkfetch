@@ -52,7 +52,10 @@ const IDName GPU_VENDORS[] = {
 
 #ifndef NO_STR_CLEANING
 // Harcoded Intel iGPU names to use via device ID lookup to replace "messy"
-// data from pci.ids
+// data from pci.ids. If a device ID is reused for one or more differently
+// named GPUs, IDName.extra will contain a substring to query against the
+// CPU name. If the GPU name doesn't contain a number or a "for" substring,
+// the host CPU's or chipset's name is put in brackets.
 const IDName INTEL_IGPUS[] = {
 //  DID:        Name:                                           Example host CPUs:
     { 0x0042,   "HD Graphics (Clarkdale)", "" },                // Core i5-650
@@ -164,10 +167,10 @@ const IDName INTEL_IGPUS[] = {
     { 0x3ea6,   "Iris Plus Graphics 645", "" },                 // Core i5-8257U
     { 0x3ea8,   "Iris Plus Graphics 655", "" },                 //
     { 0x3ea9,   "UHD Graphics 620", "" },                       // Core i5-8260U
-    { 0x4555,   "UHD Graphics for 10th Gen (16EU)", "" },       // Celeron J6413/N6211
-    { 0x4571,   "UHD Graphics for 10th Gen (32EU)", "" },       // Atom x6425E, Pentium J6426
-    { 0x4626,   "Iris Xe Graphics", "" },                       // Core i7-12700H
-    { 0x4628,   "Iris Xe Graphics", "" },                       // Core i5-1235U
+    { 0x4555,   "UHD Graphics for 10th Gen", "" },              // Celeron J6413/N6211 (16EU)
+    { 0x4571,   "UHD Graphics for 10th Gen", "" },              // Atom x6425E, Pentium J6426 (32EU)
+    { 0x4626,   "Iris Xe Graphics (Alder Lake)", "" },          // Core i7-12700H
+    { 0x4628,   "Iris Xe Graphics (Alder Lake)", "" },          // Core i5-1235U
     { 0x4680,   "UHD Graphics 770", "" },                       // Core i5-13500/i7-12700K
     { 0x4682,   "UHD Graphics 730", "" },                       // Core i5-12400/i5-13400
     { 0x4688,   "UHD Graphics 770", "" },                       // Core i7-13700HX
@@ -175,13 +178,21 @@ const IDName INTEL_IGPUS[] = {
     { 0x4690,   "UHD Graphics 770", "" },                       // Core i5-12600
     { 0x4692,   "UHD Graphics 730", "" },                       // Core i5-12400
     { 0x4693,   "UHD Graphics 710", "" },                       // Celeron G6900, Pentium Gold G7400
+    { 0x46a3,   "UHD Graphics 730", "12300HL" },                // Core i3-12300HL (48EU)
+    { 0x46a3,   "UHD Graphics for 12th Gen", "" },              // Core i5-12450H (48EU), Core i7-12650H (64EU)
+    { 0x46a6,   "UHD Graphics (Alder Lake)", "12300HE" },       // Core i3-12300HE (48EU)
+    { 0x46a6,   "Iris Xe Graphics (Alder Lake)", "" },          // Core i5-12600HL (80EU), Core i9-12900HK (96EU)
+    { 0x46a8,   "Iris Xe Graphics (Alder Lake)", "" },          // Core i5-1235UL (80EU), Core i7-1265UL (96EU)
+    { 0x46aa,   "Iris Xe Graphics (Alder Lake)", "" },          // Core i5-1240U (80EU), Core i7-1260U (96EU)
+    { 0x46b3,   "UHD Graphics for 12th Gen", "" },              // Celeron 7305L (48EU), Pentium Gold 8505 (48EU), Core i3-1215UL (64EU)
+    { 0x46c3,   "UHD Graphics for 12th Gen", "" },              // Pentium Gold 8500 (48EU), Core i3-1210U (64EU)
     { 0x4c8a,   "UHD Graphics 750", "" },                       // Core i7-11700K
     { 0x4c8b,   "UHD Graphics 730", "" },                       // Core i5-11400
     { 0x4c90,   "UHD Graphics P750", "" },                      // Xeon W-1350P/W-1370/W-1370P
     { 0x4c9a,   "UHD Graphics P750", "" },                      // Xeon E-2356G/E-2388G
-    { 0x4e55,   "UHD Graphics (Jasper Lake, 16EU)", "" },       // Celeron N4500/N5095
-    { 0x4e61,   "UHD Graphics (Jasper Lake, 24EU)", "" },       // Celeron N5105
-    { 0x4e71,   "UHD Graphics (Jasper Lake, 32EU)", "" },       // Pentium Silver N6000/N6005
+    { 0x4e55,   "UHD Graphics (Jasper Lake)", "" },             // Celeron N4500/N5095 (16EU)
+    { 0x4e61,   "UHD Graphics (Jasper Lake)", "" },             // Celeron N5105 (24EU)
+    { 0x4e71,   "UHD Graphics (Jasper Lake)", "" },             // Pentium Silver N6000/N6005 (32EU)
     { 0x5902,   "HD Graphics 610", "" },                        // Celeron G3930, Pentium G4560
     { 0x5906,   "HD Graphics 610", "" },                        // Celeron 3867U, Pentium Gold 4415U/4417U
     { 0x590b,   "HD Graphics 610", "" },                        //
@@ -205,46 +216,48 @@ const IDName INTEL_IGPUS[] = {
 
     { 0x87c0,   "UHD Graphics 617", "" },                       // Core i5-8210Y
     { 0x87ca,   "UHD Graphics 617", "" },                       // Core i5-10310Y
-    { 0x8a51,   "Iris Plus Graphics", "" },                     // Core i5-1030G7
-    { 0x8a52,   "Iris Plus Graphics", "" },                     // Core i5-1035G7
-    { 0x8a53,   "Iris Plus Graphics", "" },                     // Core i5-1038NG7
-    { 0x8a56,   "UHD Graphics for 10th Gen (32EU)", "" },       // Core i3-1005G1
-    { 0x8a58,   "UHD Graphics for 10th Gen (32EU)", "" },       // Core i3-1000G1
-    { 0x8a5a,   "Iris Plus Graphics", "" },                     // Core i5-1035G4
-    { 0x8a5c,   "Iris Plus Graphics", "" },                     // Core i5-1030G4
-    { 0x9a40,   "Iris Xe Graphics", "" },                       // Core i5-1140G7
-    { 0x9a49,   "Iris Xe Graphics (80EU)", "" },                // Core i5-1135G7
-    { 0x9a60,   "UHD Graphics for 11th Gen (32EU)", "" },       // Core i9-11950H
-    { 0x9a68,   "UHD Graphics for 10th/11th Gen (16EU)", "" },  // Core i5-11260H, Celeron 6600HE, Xeon W-11155MLE
-    { 0x9a70,   "UHD Graphics for 11th Gen (32EU)", "" },       // Xeon W-11555MLE
-    { 0x9a78,   "UHD Graphics for 11th Gen (48EU)", "" },       // Core i3-1115G4
+    { 0x8a51,   "Iris Plus Graphics (Ice Lake)", "" },          // Core i5-1030G7
+    { 0x8a52,   "Iris Plus Graphics (Ice Lake)", "" },          // Core i5-1035G7
+    { 0x8a53,   "Iris Plus Graphics (Ice Lake)", "" },          // Core i5-1038NG7
+    { 0x8a56,   "UHD Graphics for 10th Gen", "" },              // Core i3-1005G1 (32EU)
+    { 0x8a58,   "UHD Graphics for 10th Gen", "" },              // Core i3-1000G1 (32EU)
+    { 0x8a5a,   "Iris Plus Graphics (Ice Lake)", "" },          // Core i5-1035G4
+    { 0x8a5c,   "Iris Plus Graphics (Ice Lake)", "" },          // Core i5-1030G4
+    { 0x9840,   "UHD Graphics (Lakefield)", "" },               // Core i5-L16G7 (64EU), https://xorg.freedesktop.org/docs/intel/LKF/intel-gfx-prm-osrc-lkf-vol04-configurations.pdf
+    { 0x9841,   "UHD Graphics (Lakefield)", "" },               // Core i3-L13G4 (48EU), https://xorg.freedesktop.org/docs/intel/LKF/intel-gfx-prm-osrc-lkf-vol04-configurations.pdf
+    { 0x9a40,   "Iris Xe Graphics (Tiger Lake)", "" },          // Core i5-1140G7
+    { 0x9a49,   "Iris Xe Graphics (Tiger Lake)", "" },          // Core i5-1135G7 (80EU)
+    { 0x9a60,   "UHD Graphics for 11th Gen)", "" },             // Core i9-11950H (32EU)
+    { 0x9a68,   "UHD Graphics for 10/11th Gen", "" },           // Core i5-11260H, Celeron 6600HE, Xeon W-11155MLE (16EU)
+    { 0x9a70,   "UHD Graphics for 11th Gen", "" },              // Xeon W-11555MLE (32EU)
+    { 0x9a78,   "UHD Graphics for 11th Gen", "" },              // Core i3-1115G4 (48EU)
     { 0x9b21,   "UHD Graphics 610", "" },                       // Celeron 5305U, Pentium Gold 6405U
-    { 0x9b41,   "UHD Graphics for 10th Gen (24EU)", "" },       // Core i7-10510U/i7-10610U
+    { 0x9b41,   "UHD Graphics for 10th Gen", "" },              // Core i7-10510U/10610U (24EU)
     { 0x9ba4,   "UHD Graphics 610", "" },                       // Core i5-10200H
     { 0x9ba8,   "UHD Graphics 610", "" },                       // Celeron G5905, Pentium Gold G6400
     { 0x9baa,   "UHD Graphics 610", "" },                       // Celeron 5205U
     { 0x9bc4,   "UHD Graphics 630", "" },                       // Core i5-10300H
-    { 0x9bc5,   "UHD Graphics 630", "" },                       // Core i7-10700/i7-10700K
+    { 0x9bc5,   "UHD Graphics 630", "" },                       // Core i7-10700/10700K
     { 0x9bc6,   "UHD Graphics P630", "" },                      // Xeon W-1250P/W-1290P
-    { 0x9bc8,   "UHD Graphics 630", "" },                       // Core i3-10100/i5-10500
-    { 0x9bca,   "UHD Graphics for 10th Gen (24EU)", "" },       // Core i5-10210U/i7-10710U
-    { 0x9bcc,   "UHD Graphics for 10th Gen (24EU)", "" },       // Core i5-10210U/i7-10510U/i7-10610U/i7-10710U
+    { 0x9bc8,   "UHD Graphics 630", "" },                       // Core i3-10100, Core i5-10500
+    { 0x9bca,   "UHD Graphics for 10th Gen", "" },              // Core i5-10210U, Core i7-10710U (24EU)
+    { 0x9bcc,   "UHD Graphics for 10th Gen", "" },              // Core i5-10210U, Core i7-10510U/10610U/10710U (24EU)
     { 0x9be6,   "UHD Graphics P630", "" },                      // Xeon W-1250
     { 0x9bf6,   "UHD Graphics P630", "" },                      // Xeon W-10885M
-    { 0xa720,   "Iris Xe Graphics (80-96EU)", "" },             // Core i5-13500H/i9-13900H
-    { 0xa721,   "Iris Xe Graphics (80-96EU)", "" },             // Core i5-1335U/i7-1355U
-    { 0xa780,   "UHD Graphics 770", "" },                       // Core i7-13700K/i9-14900T
+    { 0xa720,   "Iris Xe Graphics (Raptor Lake)", "" },         // Core i5-13500H (80EU), Core i9-13900H (96EU)
+    { 0xa721,   "Iris Xe Graphics (Raptor Lake)", "" },         // Core i5-1335U (80EU), Core i7-1355U (96EU)
+    { 0xa780,   "UHD Graphics 770", "" },                       // Core i7-13700K, Core i9-14900T
     { 0xa782,   "UHD Graphics 730", "" },                       // Core i5-13400
     { 0xa788,   "UHD Graphics 770", "" },                       // Core i9-14900HX
-    { 0xa78b,   "UHD Graphics 710", "" },                       // Core i5-13450HX/i7-13650HX
-    { 0xa7a0,   "Iris Xe Graphics (80EU)", "" },                // Core i5-13500H
-    { 0xa7a1,   "Iris Xe Graphics (80EU)", "" },                // Core i5-1335U
+    { 0xa78b,   "UHD Graphics 710", "" },                       // Core i5-13450HX, Core i7-13650HX
+    { 0xa7a0,   "Iris Xe Graphics (Raptor Lake)", "" },         // Core i5-13500H (80EU)
+    { 0xa7a1,   "Iris Xe Graphics (Raptor Lake)", "" },         // Core i5-1335U (80EU)
     { 0xa7a8,   "UHD Graphics 770", "" },                       // Core i7-13620H
-    { 0xa7a9,   "UHD Graphics for 13th Gen (64EU)", "" },       // Core i3-1315U
-    { 0xa7aa,   "Graphics (48-96EU)", "" },                     // Core 5 210H/7 250H/9 270H
-    { 0xa7ab,   "Graphics (48-64EU)", "" },                     // Core 5 210H/7 240H
-    { 0xa7ac,   "Graphics (80-96EU)", "" },                     // Core 5 120U/7 150U
-    { 0xa7ad,   "Graphics (64EU)", "" },                        // Core 3 100U
+    { 0xa7a9,   "UHD Graphics for 13th Gen", "" },              // Core i3-1315U (64EU)
+    { 0xa7aa,   "Graphics (Raptor Lake)", "" },                 // Core 5 210H (48EU), Core 7 250H (96EU), Core 9 270H (96EU)
+    { 0xa7ab,   "Graphics (Raptor Lake)", "" },                 // Core 5 210H (48EU), Core 7 240H (64EU)
+    { 0xa7ac,   "Graphics (Raptor Lake)", "" },                 // Core 5 120U (80EU), Core 7 150U (96EU)
+    { 0xa7ad,   "Graphics (Raptor Lake)", "" },                 // Core 3 100U (64EU)
 
     //{ 0x004a, "UNKNOWN Clarkdale/Arrandale?", "" },           //
     //{ 0x010e, "UNKNOWN", "" },                                //
@@ -306,8 +319,6 @@ const IDName INTEL_IGPUS[] = {
     //{ 0x468a, "UNKNOWN Alder Lake-S", "" },                   //
     //{ 0x46a0, "UNKNOWN Alder Lake-P", "" },                   //
     //{ 0x46a1, "UNKNOWN", "" },                                //
-    //{ 0x9840, "Lakefield GT2 [UHD Graphics]", "" },           //
-    //{ 0x9841, "Lakefield GT1.5 [UHD Graphics]", "" },         //
     //{ 0x9bac, "Comet Lake UHD Graphics", "" },                //
     //{ 0xa781, "Raptor Lake-S UHD Graphics", "" },             //
     //{ 0xa783, "Raptor Lake-S UHD Graphics", "" },             //
@@ -736,11 +747,12 @@ GPUIDs* getGPUs(int *count)
 /**
  * @param gpu GPUIDs struct containing detected vendor and device IDs and
  *            revision number
+ * @param cpu String containing the CPU name (used for CPU-specific checks)
  * @param os String containing the OS name (used for OS-specific checks)
  * @return String containing the GPU's assembled and cleaned full name;
  *         vendor nd device IDs as hex if interpreting failed
  */
-char *interpretGPU(GPUIDs *gpu, const char *os)
+char *interpretGPU(GPUIDs *gpu, const char *cpu, const char *os)
 {
     char *gpuStr = malloc(GPU_NAME_LEN);
     if (!gpuStr)
@@ -758,6 +770,11 @@ char *interpretGPU(GPUIDs *gpu, const char *os)
         {
             if ((unsigned int)gpu->device == INTEL_IGPUS[i].id)
             {
+                // extra != '\0' means we have a CPU name substring to test,
+                // and CPU name not containing means move on
+                if (cpu && INTEL_IGPUS[i].extra[0] != '\0' &&
+                    strstr(cpu, INTEL_IGPUS[i].extra) == NULL)
+                    continue;
                 name = INTEL_IGPUS[i].name;
                 break;
             }

@@ -192,6 +192,12 @@ GPUIDs GPUS[] = {
         -1
     },
     {
+        "Intel Alder Lake-P GT1 [UHD Graphics]",
+        0x8086,
+        0x46a3,
+        -1
+    },
+    {
         "Matrox MGA 2164W [Millennium II]",
         0x102b,
         0x051b,
@@ -615,9 +621,13 @@ void testInterpretGPU(void)
     printf("## INTERPRET GPU TEST ##\n");
     printf("########################\n");
 
+    char *gpuFromCPU = NULL;
+    CPUData *cpu = getCPU("/proc/cpuinfo", &gpuFromCPU);
+    char *cpuStr = cpu ? interpretCPU(cpu, &gpuFromCPU) : NULL;
+
     for (int i = 0; i < GPUS_LEN; i++)
     {
-        char *gpu = interpretGPU(&GPUS[i], NULL);
+        char *gpu = interpretGPU(&GPUS[i], cpuStr, NULL);
         if (gpu && gpu[0] != '\0')
         {
             if (GPUS[i].revision == -1)
@@ -627,6 +637,10 @@ void testInterpretGPU(void)
         }
         free(gpu);
     }
+
+    free(gpuFromCPU);
+    freeCPU(cpu);
+    free(cpuStr);
 }
 
 /**
