@@ -32,6 +32,24 @@
 
 
 
+// Hardcoded GPU vendor PCI IDs to use as a fallback when no pci.ids or
+// other alternative is available
+const IDName GPU_VENDORS[] = {
+    { 0x1002,   "AMD/ATI",                  "" },
+    { 0x1013,   "Cirrus Logic",             "" },
+    { 0x1022,   "AMD",                      "" },
+    { 0x1023,   "Trident",                  "" },
+    { 0x102b,   "Matrox",                   "" },
+    { 0x102c,   "Chips and Technologies",   "" },
+    { 0x10c8,   "Neomagic",                 "" },
+    { 0x10de,   "NVIDIA",                   "" },
+    { 0x121a,   "3dfx",                     "" },
+    { 0x12d2,   "NVIDIA",                   "" },
+    { 0x15ad,   "VMware VM",                "" },
+    { 0x8086,   "Intel",                    "" },
+    { 0 }
+};
+
 #ifndef NO_STR_CLEANING
 // Harcoded Intel iGPU names to use via device ID lookup to replace "messy"
 // data from pci.ids
@@ -465,10 +483,10 @@ char *cleanGPUName(const char *vendor, const char *device,
         if (cleanedDeviceBrac)
             snprintf(cleanedDevice, GPU_NAME_LEN, "%s", cleanedDeviceBrac);
     }
-    // 3Dfx Interactive, Inc.
-    else if (vendor[0] == '3' && strncmp(vendor, "3Dfx", 4) == 0)
+    // 3dfx Interactive, Inc.
+    else if (vendor[0] == '3' && strncmp(vendor, "3dfx", 4) == 0)
     {
-        cleanedVendor = strdup("3Dfx");
+        cleanedVendor = strdup("3dfx");
 
         // If this Voodoo is probably a Velocity (entry-level)
         if (cleanedDeviceBrac && cleanedDeviceBrac[0] == 'V')
@@ -633,10 +651,10 @@ char *cleanGPUName(const char *vendor, const char *device,
 /**
  * @param count Number of GPUs actually detected (intended to be used by
  *              reference)
- * @return Pointer to up to MAX_GPUS of GPU_IDS structs containing detected
+ * @return Pointer to up to MAX_GPUS of GPUIDs structs containing detected
  *         GPUs
  */
-GPU_IDS* getGPUs(int *count)
+GPUIDs* getGPUs(int *count)
 {
     if (!count)
         return NULL;
@@ -649,7 +667,7 @@ GPU_IDS* getGPUs(int *count)
     }
 
     struct dirent *entry;
-    GPU_IDS *gpus = malloc(MAX_GPUS * sizeof(GPU_IDS));
+    GPUIDs *gpus = malloc(MAX_GPUS * sizeof(GPUIDs));
     if (!gpus) 
     {
         *count = 0;
@@ -713,13 +731,13 @@ GPU_IDS* getGPUs(int *count)
 }
 
 /**
- * @param gpu GPU_IDS struct containing detected vendor and device IDs and
+ * @param gpu GPUIDs struct containing detected vendor and device IDs and
  *            revision number
  * @param os String containing the OS name (used for OS-specific checks)
  * @return String containing the GPU's assembled and cleaned full name;
  *         vendor nd device IDs as hex if interpreting failed
  */
-char *interpretGPU(GPU_IDS *gpu, const char *os)
+char *interpretGPU(GPUIDs *gpu, const char *os)
 {
     char *gpuStr = malloc(GPU_NAME_LEN);
     if (!gpuStr)
@@ -729,7 +747,6 @@ char *interpretGPU(GPU_IDS *gpu, const char *os)
 
 
 #ifndef NO_STR_CLEANING
-
     // If Intel GPU, query our pre-defined iGPU list
     if (gpu->vendor == 0x8086)
     {
@@ -786,7 +803,6 @@ char *interpretGPU(GPU_IDS *gpu, const char *os)
             fclose(fStream);
         }
     }
-
 #endif
 
 
@@ -817,82 +833,87 @@ char *interpretGPU(GPU_IDS *gpu, const char *os)
             closedir(store);
         }
     }
-    else
-    {
-        snprintf(gpuStr, GPU_NAME_LEN, "%04x:%04x", gpu->vendor,
-            gpu->device);
-        return gpuStr;
-    }
 
-    if (!pciids)
+    if (pciids)
     {
-        snprintf(gpuStr, GPU_NAME_LEN, "%04x:%04x", gpu->vendor,
-            gpu->device);
-        return gpuStr;
-    }
-
-    FILE *fStream = fopen(pciids, "r");
-    if (!fStream)
-    {
-        snprintf(gpuStr, GPU_NAME_LEN, "%04x:%04x", gpu->vendor,
-            gpu->device);
-        return gpuStr;
-    }
-
-    char *vendor = NULL;
-    char vendorHex[5];
-    sprintf(vendorHex, "%04x", gpu->vendor);
-    char *device = NULL;
-    char deviceHex[5];
-    sprintf(deviceHex, "%04x", gpu->device);
-
-    char buffer[128];
-    while (fgets(buffer, sizeof(buffer), fStream))
-    {
-        if (buffer[0] == '#' || buffer[0] == 'C' || buffer[0] == '\0')
-            continue;
-        
-        if (strncmp(buffer, vendorHex, 4) == 0)
+        FILE *fStream = fopen(pciids, "r");
+        if (!fStream)
         {
-            char *start = buffer + 6;
-            int len = strlen(start);
-            if (len > 0 && start[len - 1] == '\n')
-                start[len - 1] = '\0';
-            vendor = strdup(start);
+            snprintf(gpuStr, GPU_NAME_LEN, "%04x:%04x", gpu->vendor,
+                gpu->device);
+            return gpuStr;
         }
 
-        if (vendor)
-        {
-            int tabs = 0;
-            while (buffer[tabs] == '\t') tabs++;
+        char *vendor = NULL;
+        char vendorHex[5];
+        sprintf(vendorHex, "%04x", gpu->vendor);
+        char *device = NULL;
+        char deviceHex[5];
+        sprintf(deviceHex, "%04x", gpu->device);
 
-            if (tabs > 0)
+        char buffer[128];
+        while (fgets(buffer, sizeof(buffer), fStream))
+        {
+            if (buffer[0] == '#' || buffer[0] == 'C' || buffer[0] == '\0')
+                continue;
+            
+            if (strncmp(buffer, vendorHex, 4) == 0)
             {
-                if (strncmp(buffer + tabs, deviceHex, 4) == 0)
+                char *start = buffer + 6;
+                int len = strlen(start);
+                if (len > 0 && start[len - 1] == '\n')
+                    start[len - 1] = '\0';
+                vendor = strdup(start);
+            }
+
+            if (vendor)
+            {
+                int tabs = 0;
+                while (buffer[tabs] == '\t') tabs++;
+
+                if (tabs > 0)
                 {
-                    char *start = buffer + tabs + 6;
-                    int len = strlen(start);
-                    if (len > 0 && start[len - 1] == '\n')
-                        start[len - 1] = '\0';
-                    device = strdup(start);
-                    break;
+                    if (strncmp(buffer + tabs, deviceHex, 4) == 0)
+                    {
+                        char *start = buffer + tabs + 6;
+                        int len = strlen(start);
+                        if (len > 0 && start[len - 1] == '\n')
+                            start[len - 1] = '\0';
+                        device = strdup(start);
+                        break;
+                    }
                 }
             }
         }
+        fclose(fStream);
+
+        if (vendor && device)
+            snprintf(gpuStr, GPU_NAME_LEN, "%s",
+                cleanGPUName(vendor, device, 0));
+
+        if (vendor)
+            free(vendor);
+        if (device)
+            free(device);
+
+        return gpuStr;
     }
-    fclose(fStream);
 
-    if (!vendor || !device)
-        snprintf(gpuStr, GPU_NAME_LEN, "%04x:%04x", gpu->vendor,
-        gpu->device);
-    else
-        snprintf(gpuStr, GPU_NAME_LEN, "%s",
-            cleanGPUName(vendor, device, 0));
 
-    if (vendor)
-        free(vendor);
-    if (device)
-        free(device);
 
+    // If we couldn't ID via conventional means, at least check our GPU
+    // vendor tables
+    for (int i = 0; GPU_VENDORS[i].name != NULL; i++)
+    {
+        if ((unsigned int)gpu->vendor == GPU_VENDORS[i].id)
+        {
+            snprintf(gpuStr, GPU_NAME_LEN, "%s graphics",
+                GPU_VENDORS[i].name);
+            return gpuStr;
+        }
+    }
+
+    // Fallback: show the IDs
+    snprintf(gpuStr, GPU_NAME_LEN, "%04x:%04x", gpu->vendor, gpu->device);
     return gpuStr;
 }

@@ -124,9 +124,9 @@ static const DMIVals DMI_VALS[] = {
 };
 static const int DMI_VALS_LEN = sizeof(DMI_VALS) / sizeof(DMI_VALS[0]);
 
-GPU_IDS GPUS[] = {
+GPUIDs GPUS[] = {
     {
-        "3Dfx Voodoo 3",
+        "3dfx Voodoo 3",
         0x121a,
         0x0005,
         -1

@@ -1878,7 +1878,7 @@ int shorkfetch(int argc, char *argv[])
         else if (strcmp(fieldsProcessed[i], "gpu") == 0)
         {
             int noGPUs = 0;
-            GPU_IDS *gpus = getGPUs(&noGPUs);
+            GPUIDs *gpus = getGPUs(&noGPUs);
             if (gpus && noGPUs > 0)
             {
                 int pastFirst = 0;

@@ -1,0 +1,13 @@
+CompileFlags:
+  Add:
+    - -xc
+    - -std=gnu99
+    - '-DVERSION="0.7-wip"'
+    - -D_GNU_SOURCE
+    - -DTESTS
+    - -I..
+    - -Wall
+    - -Wextra
+    - -O3
+    - -flto=auto
+    - -fno-plt

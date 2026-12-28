@@ -16,6 +16,8 @@
 #ifndef GPU
 #define GPU
 
+#include "cpu.h"
+
 
 
 #define GPU_NAME_LEN    256
@@ -28,20 +30,19 @@ typedef struct {
     int vendor;
     int device;
     int revision;
-} GPU_IDS;
+} GPUIDs;
 
 
 
+extern const IDName GPU_VENDORS[];
 #ifndef NO_STR_CLEANING
-
 extern const char *INTEL_IGPUS[];
-
 #endif
 
 
 
 char *cleanGPUName(const char*, const char*, const int);
-GPU_IDS* getGPUs(int *);
-char *interpretGPU(GPU_IDS*, const char *);
+GPUIDs* getGPUs(int *);
+char *interpretGPU(GPUIDs*, const char *);
 
 #endif
