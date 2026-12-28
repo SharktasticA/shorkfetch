@@ -15,7 +15,8 @@
 #ifndef SCREEN
 #define SCREEN
 
-#define SCREEN_LEN  128
+#define MAX_SCREENS     8
+#define SCREEN_LEN      128
 
 
 
@@ -39,6 +40,8 @@ typedef struct {
 
 
 Screen *getScreens(int*);
+Screen *getScreensViaDRM(int*);
+Screen *getScreensViaXrandr(int*);
 char *interpretScreen(Screen*);
 
 #endif

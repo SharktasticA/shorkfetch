@@ -171,7 +171,7 @@ Below are possible field names you can use with the `--fields` option. You enter
 | `upt` | Uptime | 1 | ✓ |
 | `pkgs` | Packages (dpkg, emerge, pacman, pkgtool, rpm, nix, flat & snap) | 1 | ✓ |
 | `loc` | Locales | 1 | ✓|
-| `scn` | Screens | 1-∞ | ✓ |
+| `scn` | Screens | 1-8 | ✓ |
 | `de` | Desktop environment | 1 | ✓ |
 | `wm` | Window manager and/or Wayland compositor | 1 | ✓ |
 | `trm` | Terminal emulator/console size | 1 | ✓ |
