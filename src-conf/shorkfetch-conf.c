@@ -51,7 +51,7 @@ Config CONFIG = {
     PT_NUM,
     1,
     1,
-    0,
+    1,
     1,
     1,
     1,
