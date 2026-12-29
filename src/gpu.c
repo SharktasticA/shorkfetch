@@ -16,7 +16,6 @@
 #include "../shorkcommon/general.h"
 #include "../shorkcommon/shorkmenu.h"
 
-#include "exclusions.h"
 #include "globals.h"
 #include "gpu.h"
 #ifndef NO_STR_CLEANING
@@ -34,7 +33,7 @@
 
 // Hardcoded GPU vendor PCI IDs to use as a fallback when no pci.ids or
 // other alternative is available
-const IDName GPU_VENDORS[] = {
+static const IDName GPU_VENDORS[] = {
     { 0x1002,   "AMD/ATI",                  "" },
     { 0x1013,   "Cirrus Logic",             "" },
     { 0x1022,   "AMD",                      "" },
@@ -56,7 +55,7 @@ const IDName GPU_VENDORS[] = {
 // named GPUs, IDName.extra will contain a substring to query against the
 // CPU name. If the GPU name doesn't contain a number or a "for" substring,
 // the host CPU's or chipset's name is put in brackets.
-const IDName INTEL_IGPUS[] = {
+static const IDName INTEL_IGPUS[] = {
 //  DID:        Name:                                           Example host CPUs:
     { 0x0042,   "HD Graphics (Clarkdale)", "" },                // Core i5-650
     { 0x0046,   "HD Graphics (Arrandale)", "" },                // Core i3-380M
@@ -593,7 +592,7 @@ char *cleanGPUName(const char *vendor, const char *device,
     {
         // Apply generic deletions to vender name
         cleanedVendor = strdup(vendor);
-        for (int i = 0; i < DELETIONS_LEN; i++)
+        for (int i = 0; DELETIONS[i] != NULL; i++)
         {
             const char *pattern = DELETIONS[i];
             char *tmp = findErase(cleanedVendor, GPU_NAME_LEN, pattern);
@@ -603,7 +602,7 @@ char *cleanGPUName(const char *vendor, const char *device,
     }
 
     // Apply generic deletions to device name
-    for (int i = 0; i < DELETIONS_LEN; i++)
+    for (int i = 0; DELETIONS[i] != NULL; i++)
     {
         const char *pattern = DELETIONS[i];
         char *tmp = findErase(cleanedDevice, GPU_NAME_LEN, pattern);
@@ -619,7 +618,7 @@ char *cleanGPUName(const char *vendor, const char *device,
     {
         // Apply compact-specific GPU name shortenings
         int replaces = 0;
-        for (int i = 0; i < COMPACT_GPU_REPLACES_LEN; i++)
+        for (int i = 0; COMPACT_GPU_REPLACES[i].match != NULL; i++)
         {
             if (COMPACT_GPU_REPLACES[i].standalone && replaces > 0)
                 continue;
@@ -714,21 +713,6 @@ GPUIDs* getGPUs(int *count)
             int vendor = readHexFile(vendorPath);
             int device = readHexFile(devicePath);
             int revision = readHexFile(revisionPath);
-
-            if (EXCLUDED_PCI_DIDS_LEN > 0)
-            {
-                int excluded = 0;
-                for (int i = 0; i < EXCLUDED_PCI_DIDS_LEN; i++)
-                {
-                    if (EXCLUDED_PCI_DIDS[i] == device)
-                    {
-                        excluded = 1;
-                        break;
-                    }
-                }
-                if (excluded)
-                    continue;
-            }
 
             gpus[*count].vendor = vendor;
             gpus[*count].device = device;
@@ -831,6 +815,8 @@ char *interpretGPU(GPUIDs *gpu, const char *cpu, const char *os)
             fclose(fStream);
         }
     }
+#else
+    (void)cpu;
 #endif
 
 

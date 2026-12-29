@@ -92,10 +92,12 @@ char *getWM(char **de)
         return strdup("Muffin");
 
     // Assemble WM proc names from database into list and search for match
-    const char* procNames[WINDOW_MANAGERS_LEN+1];
-    for (int i = 0; i < WINDOW_MANAGERS_LEN; i++)
+    const char *procNames[sizeof(WINDOW_MANAGERS) /
+        sizeof(WINDOW_MANAGERS[0])];
+    int i = 0;
+    for (; WINDOW_MANAGERS[i].cmd != NULL; i++)
         procNames[i] = WINDOW_MANAGERS[i].cmd;
-    procNames[WINDOW_MANAGERS_LEN] = NULL;
+    procNames[i] = NULL;
 
     int wmID = findProcs(procNames);
     // If no match...
@@ -129,6 +131,9 @@ char *getWM(char **de)
     free(wmCaps);
 
     if (deEqWM)
+    {
+        free(*de);
         return *de = strdup(wm.name);
+    }
     return strdup(wm.name);
 }

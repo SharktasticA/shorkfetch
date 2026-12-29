@@ -127,7 +127,7 @@ char *getOS(struct utsname u, int uStatus, char *osArch)
 
 #ifndef NO_STR_CLEANING
         int replaces = 0;
-        for (int i = 0; i < COMPACT_OS_REPLACES_LEN; i++)
+        for (int i = 0; COMPACT_OS_REPLACES[i].match != NULL; i++)
         {
             if (COMPACT_OS_REPLACES[i].standalone && replaces > 0)
                 continue;

@@ -34,13 +34,6 @@ typedef struct {
 
 
 
-extern const IDName GPU_VENDORS[];
-#ifndef NO_STR_CLEANING
-extern const IDName INTEL_IGPUS[];
-#endif
-
-
-
 char *cleanGPUName(const char*, const char*, const int);
 GPUIDs* getGPUs(int *);
 char *interpretGPU(GPUIDs*, const char*, const char *);

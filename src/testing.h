@@ -120,11 +120,11 @@ static const DMIVals DMI_VALS[] = {
     },
     {
         "OpenStack Foundation", "", "Virtual Machine", "", "OpenStack Nova"
-    }
+    },
+    { "", "", "", "", "" }
 };
-static const int DMI_VALS_LEN = sizeof(DMI_VALS) / sizeof(DMI_VALS[0]);
 
-GPUIDs GPUS[] = {
+static GPUIDs GPUS[] = {
     {
         "3dfx Voodoo 3",
         0x121a,
@@ -286,16 +286,17 @@ GPUIDs GPUS[] = {
         0x15ad,
         0x0405,
         -1
-    }
+    },
+    {0}
 };
-const int GPUS_LEN = sizeof(GPUS) / sizeof(GPUS[0]);
 
 
 
 void testGetCPU(void)
 {
     DIR *testingDir = opendir("cpuinfo-ds");
-    if (!testingDir) return;
+    if (!testingDir)
+        return;
 
     printf("##################\n");
     printf("## GET CPU TEST ##\n");
@@ -560,7 +561,7 @@ void testGetHost(void)
     printf("## GET HOST TEST ##\n");
     printf("###################\n");
 
-    for (int i = 0; i < DMI_VALS_LEN; i++)
+    for (int i = 0; DMI_VALS[i].sysVen[0] != '\0'; i++)
     {
         char *host = getHost(&DMI_VALS[i]);
         if (host)
@@ -625,7 +626,7 @@ void testInterpretGPU(void)
     CPUData *cpu = getCPU("/proc/cpuinfo", &gpuFromCPU);
     char *cpuStr = cpu ? interpretCPU(cpu, &gpuFromCPU) : NULL;
 
-    for (int i = 0; i < GPUS_LEN; i++)
+    for (int i = 0; GPUS[i].name != NULL; i++)
     {
         char *gpu = interpretGPU(&GPUS[i], cpuStr, NULL);
         if (gpu && gpu[0] != '\0')

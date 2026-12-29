@@ -70,9 +70,8 @@ static const WM WINDOW_MANAGERS[] = {
     { "twm",            "TWM",              1 },
     { "wayfire",        "Wayfire",          1 },
     { "weston",         "Weston",           1 },
+    {0}
 };
-static const int WINDOW_MANAGERS_LEN = sizeof(WINDOW_MANAGERS) /
-    sizeof(WINDOW_MANAGERS[0]);
 
 
 

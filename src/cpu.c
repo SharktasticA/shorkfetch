@@ -39,6 +39,174 @@
 
 
 
+#ifndef X86_ONLY
+// Hardcoded Apple M-series ARM CPU part numbers to allow specific model
+// identification
+// Sources: * github.com/AsahiLinux/m1n1/blob/main/src/midr.h
+//          * asahilinux.org/docs/hw/soc/soc-codenames/
+static const IDName APPLE_M_PARTS[] = {
+    { 0x22, "M1", "" },             // T8103 Icestorm
+    { 0x23, "M1", "" },             // T8103 Firestorm
+    { 0x24, "M1 Pro", "" },         // T6000 Icestorm
+    { 0x25, "M1 Pro", "" },         // T6000 Firestorm
+    { 0x28, "M1 Max/Ultra", "" },   // T6001/T6002 Icestorm
+    { 0x29, "M1 Max/Ultra", "" },   // T6001/T6002 Firestorm
+    { 0x32, "M2", "" },             // T8112 Blizzard
+    { 0x33, "M2", "" },             // T8112 Avalanche
+    { 0x34, "M2 Pro", "" },         // T6020 Blizzard
+    { 0x35, "M2 Pro", "" },         // T6020 Avalanche
+    { 0x38, "M2 Max/Ultra", "" },   // T6021/T6022 Blizzard
+    { 0x39, "M2 Max/Ultra", "" },   // T6021/T6022 Avalanche
+    { 0x42, "M3", "" },             // T8122 Sawtooth
+    { 0x43, "M3", "" },             // T8122 Everest
+    { 0x44, "M3 Pro", "" },         // T6030 Sawtooth
+    { 0x45, "M3 Pro", "" },         // T6030 Everest
+    { 0x48, "M3 Max", "" },         // T6031/T6034 Sawtooth
+    { 0x49, "M3 Max", "" },         // T6031/T6034 Everest
+    { 0x52, "M4", "" },             // T8132 Donan E-core
+    { 0x53, "M4", "" },             // T8132 Donan P-core
+    { 0x54, "M4 Pro", "" },         // T6040 Brava Chop E-core
+    { 0x55, "M4 Pro", "" },         // T6040 Brava Chop P-core
+    { 0x58, "M4 Max", "" },         // T6041 Brava E-core
+    { 0x59, "M4 Max", "" },         // T6041 Brava P-core
+    { 0x62, "M5", "" },             // T8142 Hidra E-core
+    { 0x63, "M5", "" },             // T8142 Hidra P-core
+    { 0x64, "M5 Pro", "" },         // T6050 Sotra M-core
+    { 0x65, "M5 Pro", "" },         // T6050 Sotra P-core
+    { 0x68, "M5 Max", "" },         // T6051 Sotrac M-core
+    { 0x69, "M5 Max", "" },         // T6051 Sotrac P-core
+    { 0 }
+};
+
+// Hardcoded ARM CPU implementer values to allow basic ARM CPU vendor
+// identification
+static const IDName ARM_IMPLEMENTERS[] = {
+    { 0x00, "Reserved", "" },
+    { 0x41, "Arm", "" },
+    { 0x42, "Broadcom", "" },
+    { 0x43, "Cavium", "" },
+    { 0x44, "DEC", "" },
+    { 0x46, "Fujitsu", "" },
+    { 0x48, "HiSilicon", "" },
+    { 0x49, "Infineon", "" },
+    { 0x4D, "Motorola/Freescale", "" },
+    { 0x4E, "NVIDIA", "" },
+    { 0x50, "AMCC/Ampere", "" },
+    { 0x51, "Qualcomm", "" },
+    { 0x56, "Marvell", "" },
+    { 0x61, "Apple", "" },
+    { 0x66, "Faraday", "" },
+    { 0x69, "Intel", "" },
+    { 0x6D, "Microsoft", "" },
+    { 0x70, "Phytium", "" },
+    { 0xC0, "Ampere", "" },
+    { 0 }
+};
+
+// Hardcoded Arm CPU part numbers. This is used to address any edge
+// cases, shortcomings, or times when Linux may "misreport" an ARM revision
+// number of a 64-bit CPU in 32-bit mode
+// Sources: * en.wikipedia.org/wiki/Comparison_of_ARM_processors
+//          * www.raspberrypi.com/documentation/computers/processors.html
+static const IDName ARM_PARTS[] = {
+    { 0xb76,    "ARM1176",      "ARMv6" },
+    { 0xd01,    "Cortex-A32",   "ARMv8" },
+    { 0xd02,    "Cortex-A34",   "ARMv8" },
+    { 0xd03,    "Cortex-A53",   "ARMv8" },
+    { 0xd04,    "Cortex-A35",   "ARMv8" },
+    { 0xd05,    "Cortex-A55",   "ARMv8" },
+    { 0xd06,    "Cortex-A65",   "ARMv8" },
+    { 0xd07,    "Cortex-A57",   "ARMv8" },
+    { 0xd08,    "Cortex-A72",   "ARMv8" },
+    { 0xd09,    "Cortex-A73",   "ARMv8" },
+    { 0xd0a,    "Cortex-A75",   "ARMv8" },
+    { 0xd0b,    "Cortex-A76",   "ARMv8" },
+    { 0xd0d,    "Cortex-A77",   "ARMv8" },
+    { 0xd0e,    "Cortex-A76AE", "ARMv8" },
+    { 0xd41,    "Cortex-A78",   "ARMv8" },
+    { 0xd43,    "Cortex-A65AE", "ARMv8" },
+    { 0xd44,    "Cortex-X1",    "ARMv8" },
+    { 0 }
+};
+#endif
+
+#ifndef NO_STR_CLEANING
+// Hardcoded search needles to use when looking for a GPU name inside a CPU
+// name
+static const char *const GPU_FROM_CPU_NEEDLES[] = {
+    "with AMD Radeon",
+    "with Radeon",
+    "w/ Radeon",
+    " RADEON",
+    " Radeon",
+    NULL,
+};
+#endif
+
+#ifndef X86_ONLY
+// Common POWER CPU name prefixes to PowerPC/Power ISA revision numbers
+// Sources: * en.wikipedia.org/wiki/IBM_Power_microprocessors
+//          * en.wikipedia.org/wiki/Power_ISA
+//          * https://en.wikipedia.org/wiki/Cell_(processor)
+static const CPUISA POWER_NAMES_TO_ISAS[] = {
+    { "power3",                 "PowerPC 1.1",       6 },
+    { "power4+",                "PowerPC 2.01",      7 },
+    { "PowerPC G5",             "PowerPC 2.01",     10 },
+    { "PowerPC 970",            "PowerPC 2.01",     11 },
+    { "power4",                 "PowerPC 2.0",       6 },
+    { "power5+",                "Power ISA 2.03",    7 },
+    { "PowerPC 405",            "Power ISA 2.03",   11 },
+    { "PowerPC 44",             "Power ISA 2.03",   10 },
+    { "PowerPC 45",             "Power ISA 2.03",   10 },
+    { "PowerPC 46",             "Power ISA 2.03",   10 },
+    { "power5",                 "PowerPC 2.02",      6 },
+    { "Cell/B.E.",              "PowerPC 2.02",      9 },
+    { "power6",                 "Power ISA 2.05",    6 },
+    { "PowerPC 47",             "Power ISA 2.05",   10 },
+    { "power7",                 "Power ISA 2.06",    6 },
+    { "power8",                 "Power ISA 2.07",    6 },
+    { "power9",                 "Power ISA 3.0",     6 },
+    { "power10",                "Power ISA 3.1",     7 },
+    { "power11",                "Power ISA 3.1",     7 },
+    { "PowerPC ",               "PowerPC 1.x",       8 },
+    { "MCP",                    "PowerPC 1.x",       3 },
+    { "Motorola PowerQUICC",    "PowerPC 1.x",      19 },
+};
+#endif
+
+// Known CPU vendor canonical-alias name mappings
+static const VendorAlias VENDOR_ALIASES[] = {
+    { "Intel",          "GenuineIntel" },
+    { "Intel",          "GenuineIotel" },
+    { "AMD",            "AuthenticAMD" },
+    { "Cyrix",          "CyrixInstead" },
+    { "Centaur/IDT",    "CentaurHauls" },
+    { "Centaur",        "CentaurHauls" },
+    { "IDT",            "CentaurHauls" },
+    { "VIA",            "CentaurHauls" },
+    { "Transmeta",      "GenuineTMx86" },
+    { "Transmeta",      "TransmetaCPU" },
+#ifndef X86_ONLY
+    { "HiSilicon",      "HUAWEI" },
+#endif
+    { 0 }
+};
+
+static const char *const X86_64_V2_FLAGS[] = {
+    "cx16", "lahf_lm", "popcnt", "pni", "ssse3", "sse4_1", "sse4_2", NULL
+};
+
+static const char *const X86_64_V3_FLAGS[] = {
+    "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "abm", "movbe", "xsave",
+    NULL
+};
+
+static const char *const X86_64_V4_FLAGS[] = {
+    "avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl", NULL
+};
+
+
+
 #ifndef NO_STR_CLEANING
 /**
  * Cleans a CPU's name so it is less needlessly verbose and 'to the point'.
@@ -47,7 +215,7 @@
  * @param inputSize Size to use when allocating the result string
  * @return String containing the result after cleaning
  */
-char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
+static char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
 {
     if (!input || inputSize < 2)
         return strdup("");
@@ -71,7 +239,7 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
     }
 
     // Apply generic deletions
-    for (int i = 0; i < DELETIONS_LEN; i++)
+    for (int i = 0; DELETIONS[i] != NULL; i++)
     {
         const char *pattern = DELETIONS[i];
         if (!strstr(result, pattern))
@@ -133,7 +301,7 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
         if (strstr(result, "AMD"))
         {
             int replaces = 0;
-            for (int i = 0; i < AMD_REPLACES_LEN; i++)
+            for (int i = 0; AMD_REPLACES[i].match != NULL; i++)
             {
                 if (AMD_REPLACES[i].standalone && replaces > 0)
                     continue;
@@ -209,7 +377,7 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
             }
 
             int replaces = 0;
-            for (int i = 0; i < INTEL_REPLACES_LEN; i++)
+            for (int i = 0; INTEL_REPLACES[i].match != NULL; i++)
             {
                 if (INTEL_REPLACES[i].standalone && replaces > 0)
                     continue;
@@ -225,30 +393,11 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
                 }
             }
         }
-        // Apply IDT/Centaur-specific replacements
-        else if (strstr(result, "IDT"))
-        {
-            int replaces = 0;
-            for (int i = 0; i < IDT_REPLACES_LEN; i++)
-            {
-                if (IDT_REPLACES[i].standalone && replaces > 0)
-                    continue;
-                else if (strstr(result, IDT_REPLACES[i].match))
-                {
-                    char *tmp = findReplace(result, inputSize,
-                        IDT_REPLACES[i].match, IDT_REPLACES[i].replacement);
-                    strncpy(result, tmp, inputSize - 1);
-                    result[inputSize - 1] = '\0';
-                    free(tmp);
-                    replaces++;
-                }
-            }
-        }
         // Apply VIA-specific replacements
         else if (strstr(result, "VIA"))
         {
             int replaces = 0;
-            for (int i = 0; i < VIA_REPLACES_LEN; i++)
+            for (int i = 0; VIA_REPLACES[i].match != NULL; i++)
             {
                 if (VIA_REPLACES[i].standalone && replaces > 0)
                     continue;
@@ -270,7 +419,7 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
     {
         // Apply compact-specific CPU name shortenings
         int replaces = 0;
-        for (int i = 0; i < COMPACT_CPU_REPLACES_LEN; i++)
+        for (int i = 0; COMPACT_CPU_REPLACES[i].match != NULL; i++)
         {
             if (COMPACT_CPU_REPLACES[i].standalone && replaces > 0)
                 continue;
@@ -307,7 +456,7 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
     return result;
 }
 #else
-char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
+static char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
 {
     (void)arch;
 
@@ -326,6 +475,306 @@ char *cleanCPUName(const CPU_ARCH arch, const char *input, int inputSize)
     return result;
 }
 #endif
+
+/**
+ * Gets Intel Hybrid Architecture-specific CPU data such as LPE-, E- and
+ * P-core counts.
+ * @param cpu Initialised CPUData struct to potentially add new data to
+ * @return 1 if CPU is Intel Hybrid Architecture; 0 if not; -1 if error
+ */
+static int getIntelHybridCPU(CPUData *cpu)
+{
+    if (!fileExists("/sys/devices/system/cpu/cpufreq/policy0/"
+            "base_frequency") ||
+        !fileExists("/sys/devices/cpu_atom/cpus") ||
+        !fileExists("/sys/devices/cpu_core/cpus"))
+        return 0;
+
+    // Count of each type of thread: 0=LPE, 1=E, 2=P
+    int count[3] = {0};
+    // The cpu index numbers for each thread found for each thread type.
+    // Again, 0=LPE, 1=E, 2=P.
+    int indices[3][MAX_INDEX] = {{0}};
+
+    glob_t g;
+    // Primary: Count how many /sys/devices/systemd/cpu/cpufreq/policyX
+    // exists and how many unique base_frequency values there are. If we
+    // find 2 uniques, we have E and P. If 3, we have LPE, E and P!
+    if (glob("/sys/devices/system/cpu/cpufreq/policy*", 0, NULL, &g) == 0)
+    {
+        cpu->threads = cpu->index = g.gl_pathc;
+        globfree(&g);
+
+        const int bufferSize = 9;
+        // The frequency for each thread type
+        char freq[3][bufferSize];
+        memset(freq, 0, sizeof(freq));
+
+        for (int i = 0; i < cpu->threads; i++)
+        {
+            char baseFreqPath[PATH_MAX];
+            snprintf(baseFreqPath, PATH_MAX,
+                "/sys/devices/system/cpu/cpufreq/policy%d/base_frequency",
+                i);
+
+            FILE *fStream = fopen(baseFreqPath, "r");
+            if (!fStream)
+                return -1;
+            char buffer[bufferSize];
+            if (!fgets(buffer, bufferSize, fStream))
+            {
+                fclose(fStream);
+                return -1;
+            }
+            fclose(fStream);
+
+            for (int j = 0; j < 3; j++)
+            {
+                // Empty freq slot: claim
+                if (freq[j][0] == '\0')
+                {
+                    snprintf(freq[j], bufferSize, "%s", buffer);
+                    indices[j][count[j]++] = i;
+                    break;
+                }
+                // Not empty: test if the same
+                else if (!strcmp(freq[j], buffer))
+                {
+                    indices[j][count[j]++] = i;
+                    break;
+                }
+            }
+        }
+
+        // We want count and indices to be sorted by ascending type
+        // (LPE->E->P), yet sysfs almost certainly wasn't ordered...
+        for (int a = 0; a < 2; a++)
+        {
+            for (int b = a + 1; b < 3; b++)
+            {
+                // Skip if b >= a (empty for no LPE will naturally fall to
+                // 0)
+                if (atoi(freq[b]) >= atoi(freq[a]))
+                    continue;
+
+                int n = (count[a] > count[b]) ? count[a] : count[b];
+                for (int j = 0; j < n; j++)
+                {
+                    int t = indices[a][j];
+                    indices[a][j] = indices[b][j];
+                    indices[b][j] = t;
+                }
+
+                char tmpFreq[bufferSize];
+                memcpy(tmpFreq, freq[a], bufferSize);
+                memcpy(freq[a], freq[b], bufferSize);
+                memcpy(freq[b], tmpFreq, bufferSize);
+
+                int tmpCount = count[a];
+                count[a] = count[b];
+                count[b] = tmpCount;
+            }
+        }
+    }
+    // Fallback: Get the E and P from /sys/devices/cpu_atom/cpus and
+    // /sys/devices/cpu_core/cpus, respectively. Potential LPE will be
+    // counted as E though, hence this is not main.
+    else
+    {
+        const char *paths[2] = {
+            "/sys/devices/cpu_atom/cpus",
+            "/sys/devices/cpu_core/cpus",
+        };
+
+        for (int i = 0; i < 2; i++)
+        {
+            char buffer[256];
+            FILE *fStream = fopen(paths[i], "r");
+            if (!fStream)
+                return -1;
+            if (!fgets(buffer, 256, fStream))
+            {
+                fclose(fStream);
+                return -1;
+            }
+            fclose(fStream);
+
+            // Normally, there should only be one range, but just in case
+            // the ranges get broken up if cpus are offline (mayhaps?), we
+            // look for multiple...
+            int noRanges = 1;
+            for (const char *p = buffer; *p; p++)
+                if (*p == ',')
+                    noRanges++;
+            char *ranges[noRanges];
+            if (loadCSVLine(buffer, ranges, noRanges) != noRanges)
+                return -1;
+
+            // For each range found, we find out how many cpus is in it.
+            int threads = 0;
+            for (int j = 0; j < noRanges; j++)
+            {
+                int a, b;
+                int got = sscanf(ranges[j], "%d-%d", &a, &b);
+                if (got == 1)
+                    b = a;
+                else if (got != 2)
+                    return -1;
+
+                for (int c = a; c <= b && threads < MAX_INDEX; c++)
+                    indices[i+1][threads++] = c;
+            }
+            count[i+1] = threads;
+        }
+
+        cpu->threads = cpu->index = count[1] + count[2];
+    }
+
+    // Cross-reference our saved cpu indices with
+    // /sys/devices/system/cpu/cpuX/topology/thread_siblings_list to find
+    // real cores
+    for (int i = 0; i < 3; i++)
+    {
+        // In case we found no LPEs previously
+        if (count[i] == 0)
+            continue;
+
+        int cores = 0;
+        for (int j = 0; j < count[i]; j++)
+        {
+            char tslPath[PATH_MAX], buffer[64];
+            snprintf(tslPath, PATH_MAX, "/sys/devices/system/cpu/cpu%d/"
+                "topology/thread_siblings_list", indices[i][j]);
+
+            FILE *fStream = fopen(tslPath, "r");
+            if (!fStream)
+                return -1;
+            if (!fgets(buffer, 64, fStream))
+            {
+                fclose(fStream);
+                return -1;
+            }
+            fclose(fStream);
+
+            int first;
+            if (sscanf(buffer, "%d", &first) != 1)
+                return -1;
+            if (first == indices[i][j])
+                cores++;
+        }
+
+        if (i == 0)
+            cpu->lpeCores = cores;
+        else if (i == 1)
+            cpu->eCores = cores;
+        else
+            cpu->pCores = cores;
+    }
+
+    return 1;
+}
+
+/**
+ * Checks if the given CPU flag is present in the captured data.
+ * @param cpu Initialised CPUData struct containing the flags string to
+ *            search
+ * @param flag The flag to find ("ht", "pae", etc.)
+ * @return 1 if flag found; 0 if not found or no data
+ */
+static int hasFlag(const CPUData *cpu, const char *flag)
+{
+    // No flags were found, so let's exit...
+    if (cpu->flags[0] == '\0')
+        return 0;
+
+    const char *needle = cpu->flags;
+    int flagLen = strlen(flag);
+
+    while ((needle = strstr(needle, flag)))
+    {
+        // Unless we're at the end of the flags string, we want to search
+        // for the flag with spaces surrounding it so we don't match "sse2"
+        // when we want "sse" (etc.). If we're at the start of the flags
+        // string, we add a "fake" space so the boundary check doesn't read
+        // before the buffer
+        char before = (needle == cpu->flags) ? ' ' : *(needle - 1);
+        char after  = *(needle + flagLen);
+
+        if (before == ' ' && (after == ' ' || after == '\0' ||
+            after == '\n'))
+            return 1;
+
+        needle += flagLen;
+    }
+
+    return 0;
+}
+
+/**
+ * Checks if all the given CPU flags are present in the captured data.
+ * @param cpu Initialised CPUData struct containing the flags string to
+ *            search
+ * @param flags Static array of flags to find
+ * @return 1 if all flags found; 0 if not found or no data
+ */
+static int hasAllFlags(const CPUData *cpu, const char *const *flags)
+{
+    if (cpu->flags[0] == '\0')
+        return 0;
+    for (; *flags; flags++)
+        if (!hasFlag(cpu, *flags))
+            return 0;
+    return 1;
+}
+
+#ifndef X86_ONLY
+/**
+ * Interprets a RISC-V's CPU ISA information into the standardised RVxx ISA
+ * name. They can be comprised of the following:
+ * Base: RVxxIMA (no float), RVxxIMAF (float only), RVxxG (float+double,
+ *       general-purpose)
+ * Optional: Q (quad float), C (compressed instructions), B (bit
+ *           manipulation), V (vector), H (hypervisor)
+ * @param cpu CPUData struct containing target CPU data
+ * @param result String of CPU_ARCH_LEN bytes to put the result in
+ * @return 1 if successfully interpreted; 0 if not (result will be
+ *         untouched)
+ */
+static int interpretRVxx(CPUData *cpu, char *result)
+{
+    if (strncmp(cpu->flags, "rv64", 4) != 0 &&
+        strncmp(cpu->flags, "rv32", 4) != 0)
+        return 0;
+
+    // Get single-letter ISA extensions, which end at the first '_', 'x' or
+    // 'z'
+    char base[128];
+    snprintf(base, sizeof(base), "%.*s",
+        (int)strcspn(cpu->flags + 4, "_xz"), cpu->flags + 4);
+
+    // Test if we have 'G', a shorthand for "IMAFD"
+    int g = strchr(base, 'g') || (strchr(base, 'i') && strchr(base, 'm') &&
+        strchr(base, 'a') && strchr(base, 'f') && strchr(base, 'd'));
+    // In case needed, infer 'B' from having Zba, Zbb and Zbs
+    int zb = strstr(cpu->flags, "_zba") && strstr(cpu->flags, "_zbb") &&
+        strstr(cpu->flags, "_zbs");
+
+    // Create RVxxG or RVxxI prefix
+    snprintf(result, CPU_ARCH_LEN, "RV%.2s%c", cpu->flags + 2,
+        g ? 'G' : 'I');
+    char *out = result + 5;
+
+    // Append other extensions in a fixed order
+    for (const char *ext = g ? "qcbvh" : "mafdqcbvh"; *ext; ext++)
+        if (strchr(base, *ext) || (*ext == 'b' && zb))
+            *out++ = toupper(*ext);
+    *out = '\0';
+
+    return 1;
+}
+#endif
+
+
 
 /**
  * Frees the memory of a given CPUData struct and its children.
@@ -1098,7 +1547,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
                     // Remove possible trailing suffixes like "Graphics" if
                     // present
-                    for (int i = 0; i < GPU_FROM_CPU_SUFFIXES_LEN; i++)
+                    for (int i = 0; GPU_FROM_CPU_SUFFIXES[i] != NULL; i++)
                     {
                         int gpuLen = strlen(*gpuFromCPU);
                         int suffixLen = strlen(GPU_FROM_CPU_SUFFIXES[i]);
@@ -1288,257 +1737,6 @@ char *getCPUArch(CPUData *cpu, const int ignoreInterpeted)
     }
 
     return result;
-}
-
-/**
- * Gets Intel Hybrid Architecture-specific CPU data such as LPE-, E- and
- * P-core counts.
- * @param cpu Initialised CPUData struct to potentially add new data to
- * @return 1 if CPU is Intel Hybrid Architecture; 0 if not; -1 if error
- */
-int getIntelHybridCPU(CPUData *cpu)
-{
-    if (!fileExists("/sys/devices/system/cpu/cpufreq/policy0/"
-            "base_frequency") ||
-        !fileExists("/sys/devices/cpu_atom/cpus") ||
-        !fileExists("/sys/devices/cpu_core/cpus"))
-        return 0;
-
-    // Count of each type of thread: 0=LPE, 1=E, 2=P
-    int count[3] = {0};
-    // The cpu index numbers for each thread found for each thread type.
-    // Again, 0=LPE, 1=E, 2=P.
-    int indices[3][MAX_INDEX] = {{0}};
-
-    glob_t g;
-    // Primary: Count how many /sys/devices/systemd/cpu/cpufreq/policyX
-    // exists and how many unique base_frequency values there are. If we
-    // find 2 uniques, we have E and P. If 3, we have LPE, E and P!
-    if (glob("/sys/devices/system/cpu/cpufreq/policy*", 0, NULL, &g) == 0)
-    {
-        cpu->threads = cpu->index = g.gl_pathc;
-        globfree(&g);
-
-        const int bufferSize = 9;
-        // The frequency for each thread type
-        char freq[3][bufferSize];
-        memset(freq, 0, sizeof(freq));
-
-        for (int i = 0; i < cpu->threads; i++)
-        {
-            char baseFreqPath[PATH_MAX];
-            snprintf(baseFreqPath, PATH_MAX,
-                "/sys/devices/system/cpu/cpufreq/policy%d/base_frequency",
-                i);
-
-            FILE *fStream = fopen(baseFreqPath, "r");
-            if (!fStream)
-                return -1;
-            char buffer[bufferSize];
-            if (!fgets(buffer, bufferSize, fStream))
-            {
-                fclose(fStream);
-                return -1;
-            }
-            fclose(fStream);
-
-            for (int j = 0; j < 3; j++)
-            {
-                // Empty freq slot: claim
-                if (freq[j][0] == '\0')
-                {
-                    snprintf(freq[j], bufferSize, "%s", buffer);
-                    indices[j][count[j]++] = i;
-                    break;
-                }
-                // Not empty: test if the same
-                else if (!strcmp(freq[j], buffer))
-                {
-                    indices[j][count[j]++] = i;
-                    break;
-                }
-            }
-        }
-
-        // We want count and indices to be sorted by ascending type
-        // (LPE->E->P), yet sysfs almost certainly wasn't ordered...
-        for (int a = 0; a < 2; a++)
-        {
-            for (int b = a + 1; b < 3; b++)
-            {
-                // Skip if b >= a (empty for no LPE will naturally fall to
-                // 0)
-                if (atoi(freq[b]) >= atoi(freq[a]))
-                    continue;
-
-                int n = (count[a] > count[b]) ? count[a] : count[b];
-                for (int j = 0; j < n; j++)
-                {
-                    int t = indices[a][j];
-                    indices[a][j] = indices[b][j];
-                    indices[b][j] = t;
-                }
-
-                char tmpFreq[bufferSize];
-                memcpy(tmpFreq, freq[a], bufferSize);
-                memcpy(freq[a], freq[b], bufferSize);
-                memcpy(freq[b], tmpFreq, bufferSize);
-
-                int tmpCount = count[a];
-                count[a] = count[b];
-                count[b] = tmpCount;
-            }
-        }
-    }
-    // Fallback: Get the E and P from /sys/devices/cpu_atom/cpus and
-    // /sys/devices/cpu_core/cpus, respectively. Potential LPE will be
-    // counted as E though, hence this is not main.
-    else
-    {
-        const char *paths[2] = {
-            "/sys/devices/cpu_atom/cpus",
-            "/sys/devices/cpu_core/cpus",
-        };
-
-        for (int i = 0; i < 2; i++)
-        {
-            char buffer[256];
-            FILE *fStream = fopen(paths[i], "r");
-            if (!fStream)
-                return -1;
-            if (!fgets(buffer, 256, fStream))
-            {
-                fclose(fStream);
-                return -1;
-            }
-            fclose(fStream);
-
-            // Normally, there should only be one range, but just in case
-            // the ranges get broken up if cpus are offline (mayhaps?), we
-            // look for multiple...
-            int noRanges = 1;
-            for (const char *p = buffer; *p; p++)
-                if (*p == ',')
-                    noRanges++;
-            char *ranges[noRanges];
-            if (loadCSVLine(buffer, ranges, noRanges) != noRanges)
-                return -1;
-
-            // For each range found, we find out how many cpus is in it.
-            int threads = 0;
-            for (int j = 0; j < noRanges; j++)
-            {
-                int a, b;
-                int got = sscanf(ranges[j], "%d-%d", &a, &b);
-                if (got == 1)
-                    b = a;
-                else if (got != 2)
-                    return -1;
-
-                for (int c = a; c <= b && threads < MAX_INDEX; c++)
-                    indices[i+1][threads++] = c;
-            }
-            count[i+1] = threads;
-        }
-
-        cpu->threads = cpu->index = count[1] + count[2];
-    }
-
-    // Cross-reference our saved cpu indices with
-    // /sys/devices/system/cpu/cpuX/topology/thread_siblings_list to find
-    // real cores
-    for (int i = 0; i < 3; i++)
-    {
-        // In case we found no LPEs previously
-        if (count[i] == 0)
-            continue;
-
-        int cores = 0;
-        for (int j = 0; j < count[i]; j++)
-        {
-            char tslPath[PATH_MAX], buffer[64];
-            snprintf(tslPath, PATH_MAX, "/sys/devices/system/cpu/cpu%d/"
-                "topology/thread_siblings_list", indices[i][j]);
-
-            FILE *fStream = fopen(tslPath, "r");
-            if (!fStream)
-                return -1;
-            if (!fgets(buffer, 64, fStream))
-            {
-                fclose(fStream);
-                return -1;
-            }
-            fclose(fStream);
-
-            int first;
-            if (sscanf(buffer, "%d", &first) != 1)
-                return -1;
-            if (first == indices[i][j])
-                cores++;
-        }
-
-        if (i == 0)
-            cpu->lpeCores = cores;
-        else if (i == 1)
-            cpu->eCores = cores;
-        else
-            cpu->pCores = cores;
-    }
-
-    return 1;
-}
-
-/**
- * Checks if the given CPU flag is present in the captured data.
- * @param cpu Initialised CPUData struct containing the flags string to
- *            search
- * @param flag The flag to find ("ht", "pae", etc.)
- * @return 1 if flag found; 0 if not found or no data
- */
-int hasFlag(const CPUData *cpu, const char *flag)
-{
-    // No flags were found, so let's exit...
-    if (cpu->flags[0] == '\0')
-        return 0;
-
-    const char *needle = cpu->flags;
-    int flagLen = strlen(flag);
-
-    while ((needle = strstr(needle, flag)))
-    {
-        // Unless we're at the end of the flags string, we want to search
-        // for the flag with spaces surrounding it so we don't match "sse2"
-        // when we want "sse" (etc.). If we're at the start of the flags
-        // string, we add a "fake" space so the boundary check doesn't read
-        // before the buffer
-        char before = (needle == cpu->flags) ? ' ' : *(needle - 1);
-        char after  = *(needle + flagLen);
-
-        if (before == ' ' && (after == ' ' || after == '\0' ||
-            after == '\n'))
-            return 1;
-
-        needle += flagLen;
-    }
-
-    return 0;
-}
-
-/**
- * Checks if all the given CPU flags are present in the captured data.
- * @param cpu Initialised CPUData struct containing the flags string to
- *            search
- * @param flags Static array of flags to find
- * @return 1 if all flags found; 0 if not found or no data
- */
-int hasAllFlags(const CPUData *cpu, const char *const *flags)
-{
-    if (cpu->flags[0] == '\0')
-        return 0;
-    for (; *flags; flags++)
-        if (!hasFlag(cpu, *flags))
-            return 0;
-    return 1;
 }
 
 /**
@@ -3233,50 +3431,3 @@ char *interpretCPU(CPUData *cpu, char **gpuFromCPU)
     cpu->intepreted = 1;
     return result;
 }
-
-#ifndef X86_ONLY
-/**
- * Interprets a RISC-V's CPU ISA information into the standardised RVxx ISA
- * name. They can be comprised of the following:
- * Base: RVxxIMA (no float), RVxxIMAF (float only), RVxxG (float+double,
- *       general-purpose)
- * Optional: Q (quad float), C (compressed instructions), B (bit
- *           manipulation), V (vector), H (hypervisor)
- * @param cpu CPUData struct containing target CPU data
- * @param result String of CPU_ARCH_LEN bytes to put the result in
- * @return 1 if successfully interpreted; 0 if not (result will be
- *         untouched)
- */
-int interpretRVxx(CPUData *cpu, char *result)
-{
-    if (strncmp(cpu->flags, "rv64", 4) != 0 &&
-        strncmp(cpu->flags, "rv32", 4) != 0)
-        return 0;
-
-    // Get single-letter ISA extensions, which end at the first '_', 'x' or
-    // 'z'
-    char base[128];
-    snprintf(base, sizeof(base), "%.*s",
-        (int)strcspn(cpu->flags + 4, "_xz"), cpu->flags + 4);
-
-    // Test if we have 'G', a shorthand for "IMAFD"
-    int g = strchr(base, 'g') || (strchr(base, 'i') && strchr(base, 'm') &&
-        strchr(base, 'a') && strchr(base, 'f') && strchr(base, 'd'));
-    // In case needed, infer 'B' from having Zba, Zbb and Zbs
-    int zb = strstr(cpu->flags, "_zba") && strstr(cpu->flags, "_zbb") &&
-        strstr(cpu->flags, "_zbs");
-
-    // Create RVxxG or RVxxI prefix
-    snprintf(result, CPU_ARCH_LEN, "RV%.2s%c", cpu->flags + 2,
-        g ? 'G' : 'I');
-    char *out = result + 5;
-
-    // Append other extensions in a fixed order
-    for (const char *ext = g ? "qcbvh" : "mafdqcbvh"; *ext; ext++)
-        if (strchr(base, *ext) || (*ext == 'b' && zb))
-            *out++ = toupper(*ext);
-    *out = '\0';
-
-    return 1;
-}
-#endif

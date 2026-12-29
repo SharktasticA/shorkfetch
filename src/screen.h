@@ -40,8 +40,6 @@ typedef struct {
 
 
 Screen *getScreens(int*);
-Screen *getScreensViaDRM(int*);
-Screen *getScreensViaXrandr(int*);
 char *interpretScreen(Screen*);
 
 #endif

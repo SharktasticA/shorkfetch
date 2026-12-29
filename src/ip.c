@@ -29,6 +29,15 @@
 
 
 
+static const char *const STUN_SRVS[][2] = {
+    { "stun.cloudflare.com",    "3478" },
+    { "stun.l.google.com",      "19302" },
+    { "stun.nextcloud.com",     "443" },
+    {0}
+};
+
+
+
 /**
  * Gets the external IP address via STUN.
  * @return String containing this computer's external IP address
@@ -48,7 +57,7 @@ char *getExternalIP(void)
     if (randFD >= 0)
         close(randFD);
 
-    for (int i = 0; i < STUN_SRVS_LEN; i++)
+    for (int i = 0; STUN_SRVS[i][0] != NULL; i++)
     {
         // Resolve server's hostname to an IPv4 UDP
         struct addrinfo hints = {

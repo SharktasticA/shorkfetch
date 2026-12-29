@@ -21,6 +21,10 @@
 #ifndef REPLACEMENTS
 #define REPLACEMENTS
 
+#include <stdlib.h>
+
+
+
 typedef struct {
     const char *match;
     const char *replacement;
@@ -45,12 +49,9 @@ static const Replacement AMD_REPLACES[] = {
     { "Quad-Core ",             "",                 0 },    // See FX-4300, Opteron 2350 HE
     { "Six-Core ",              "",                 0 },    // See FX-6300
     { "Eight-Core ",            "",                 0 },    // See FX-8320
-    { "RYZEN AI MAX",           "Ryzen AI Max",     0 }     // See Ryzen AI Max+ 395
+    { "RYZEN AI MAX",           "Ryzen AI Max",     0 },    // See Ryzen AI Max+ 395
+    {0}
 };
-static const int AMD_REPLACES_LEN = sizeof(AMD_REPLACES) /
-    sizeof(AMD_REPLACES[0]);
-
-
 
 static const Replacement COMPACT_CPU_REPLACES[] = {
     { "Core Solo",              "CS",           0 },
@@ -70,12 +71,9 @@ static const Replacement COMPACT_CPU_REPLACES[] = {
     { "Ryzen 9",                "R9",           0 },
     { "rev ",                   "r",            0 },
     { "Rev ",                   "r",            0 },
-    { "Rev. ",                  "r",            0 }
+    { "Rev. ",                  "r",            0 },
+    {0}
 };
-static const int COMPACT_CPU_REPLACES_LEN = sizeof(COMPACT_CPU_REPLACES) /
-    sizeof(COMPACT_CPU_REPLACES[0]);
-
-
 
 static const Replacement COMPACT_GPU_REPLACES[] = {
     { " Adapter",               "",             0 },
@@ -93,31 +91,22 @@ static const Replacement COMPACT_GPU_REPLACES[] = {
     { "Max-Q",                  "M-Q",          0 },
     { "Mobile ",                "",             0 },
     { " Radeon",                "",             0 },
-    { "Vega/Vega",              "Vega",         0 }
+    { "Vega/Vega",              "Vega",         0 },
+    {0}
 };
-static const int COMPACT_GPU_REPLACES_LEN = sizeof(COMPACT_GPU_REPLACES) /
-    sizeof(COMPACT_GPU_REPLACES[0]);
-
-
 
 static const Replacement COMPACT_HOST_REPLACES[] = {
     { "Windows Subsystem for Linux",    "WSL",      0 },
     { "virtual machine",                "VM",       0 },
+    {0}
 };
-static const int COMPACT_HOST_REPLACES_LEN = sizeof(COMPACT_HOST_REPLACES) /
-    sizeof(COMPACT_HOST_REPLACES[0]);
-
-
 
 static const Replacement COMPACT_OS_REPLACES[] = {
     { " GNU/Linux", "",     0 },
     { " INDEV",     "",     0 },
-    { " Linux",     "",     0 }
+    { " Linux",     "",     0 },
+    {0}
 };
-static const int COMPACT_OS_REPLACES_LEN = sizeof(COMPACT_OS_REPLACES) /
-    sizeof(COMPACT_OS_REPLACES[0]);
-
-
 
 static const Replacement COMPANY_REPLACES[] = {
     { "ASUSTeK COMPUTER",           "ASUS",     0 },
@@ -125,14 +114,11 @@ static const Replacement COMPANY_REPLACES[] = {
     { "MEDIONPC",                   "Medion",   0 },
     { "Micro-Star International",   "MSI",      0 },
     { "MICRO-STAR INTERNATIONAL",   "MSI",      0 },
-    { "SAMSUNG ELECTRONICS",        "Samsung",  0 }
+    { "SAMSUNG ELECTRONICS",        "Samsung",  0 },
+    {0}
 };
-static const int COMPANY_REPLACES_LEN = sizeof(COMPANY_REPLACES) /
-    sizeof(COMPANY_REPLACES[0]);
 
-
-
-static const char *DELETIONS[] =
+static const char *const DELETIONS[] =
 {
     ", inc.",
     ", Inc.",
@@ -173,21 +159,16 @@ static const char *DELETIONS[] =
     " Technology LLC",                  // For Loongson
     " Unknown Type",
     " 2x Core/Bus Clock",               // For Cyrix 6x86
-    " 3x Core/Bus Clock"                // For Cyrix 5x86
+    " 3x Core/Bus Clock",               // For Cyrix 5x86
+    NULL
 };
-static const int DELETIONS_LEN = sizeof(DELETIONS) / sizeof(DELETIONS[0]);
 
-
-
-static const char *GPU_FROM_CPU_SUFFIXES[] =
+static const char *const GPU_FROM_CPU_SUFFIXES[] =
 {
     " Graphics",
-    " Gfx"
+    " Gfx",
+    NULL
 };
-static const int GPU_FROM_CPU_SUFFIXES_LEN = sizeof(GPU_FROM_CPU_SUFFIXES) /
-    sizeof(GPU_FROM_CPU_SUFFIXES[0]);
-
-
 
 static const Replacement INTEL_REPLACES[] = {
     { " 486 SX",                " i486SX",              0 },
@@ -201,33 +182,20 @@ static const Replacement INTEL_REPLACES[] = {
     { "Pentium 4 - M",          "Pentium 4-M",          0 },
     { "Core2",                  "Core 2",               0 },
     { "Generation Core",        "Gen Core",             0 },
-    { " Dual-Core",             "",                     0 }     // See Pentium E5300
+    { " Dual-Core",             "",                     0 },    // See Pentium E5300
+    {0}
 };
-static const int INTEL_REPLACES_LEN = sizeof(INTEL_REPLACES) /
-    sizeof(INTEL_REPLACES[0]);
-
-
-
-static const Replacement IDT_REPLACES[] = {};
-static const int IDT_REPLACES_LEN = sizeof(IDT_REPLACES) /
-    sizeof(IDT_REPLACES[0]);
-
-
 
 static const Replacement PROD_NAME_REPLACES[] = {
     { "VivoBook",   "Vivobook",     0 },
+    {0}
 };
-static const int PROD_NAME_REPLACES_LEN = sizeof(PROD_NAME_REPLACES) /
-    sizeof(PROD_NAME_REPLACES[0]);
-
-
 
 static const Replacement VIA_REPLACES[] = {
     { "Samuel",     "Cyrix III",    0 },
     { "Nehemiah",   "C3/Eden-N",    0 },    // See VIA C3
-    { "Esther",     "C7",           0 }     // See VIA C7-M (6-10-9)
+    { "Esther",     "C7",           0 },    // See VIA C7-M (6-10-9)
+    {0}
 };
-static const int VIA_REPLACES_LEN = sizeof(VIA_REPLACES) /
-    sizeof(VIA_REPLACES[0]);
 
 #endif

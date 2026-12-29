@@ -16,7 +16,6 @@
 #include "../shorkcommon/general.h"
 #include "../shorkcommon/shorkmenu.h"
 
-#include "exclusions.h"
 #include "globals.h"
 #include "terminal.h"
 
@@ -24,6 +23,52 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+
+
+// Process names that should be excluded when looking for the host
+// terminal's name
+static const char *const EXCLUDED_TERMINAL_PROCS[] = {
+    // Shells
+    "bash",
+    "sh",
+    "zsh",
+    "fish",
+    "dash",
+    "ksh",
+    "tcsh",
+    "csh",
+    "mksh",
+    "pdksh",
+    "elvish",
+    "nu",
+    "ion",
+    "xonsh",
+    "rc",
+    "zensh",
+
+    // Wrappers
+    "sudo",
+    "doas",
+    "su",
+    "pkexec",
+    "runuser",
+    "firejail",
+    "bubblewrap",
+    "flatpak",
+
+    // Misc
+    "conmon",
+    "systemd",
+    "login",
+    "startx",
+    "xinit",
+    "cinnamon",
+    "tmux",
+    "screen",
+    "Relay",
+    NULL
+};
 
 
 
@@ -66,7 +111,7 @@ char *getTerminal(void)
 
             // We must skip wrappers like doas, su or sudo, and possible
             // shells
-            for (int i = 0; i < EXCLUDED_TERMINAL_PROCS_LEN; i++)
+            for (int i = 0; EXCLUDED_TERMINAL_PROCS[i] != NULL; i++)
             {
                 if (strstr(process.name, EXCLUDED_TERMINAL_PROCS[i]))
                 {

@@ -33,9 +33,8 @@ static const BatteryStatus BATTERY_STATUSES[] = {
     { "Full",           "full",     "=", "high" },
     { "Not charging",   "constant", "=", "med" },
     { "Unknown",        "unknown",  "?", "med" },
+    {0}
 };
-static const int BATTERY_STATUSES_LEN = sizeof(BATTERY_STATUSES) /
-    sizeof(BATTERY_STATUSES[0]);
 
 
 
@@ -104,7 +103,7 @@ Battery *getBatteries(int *countOut)
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/status", i);
         if (!readFile(path, buffer, sizeof(buffer)))
         {
-            for (int i = 0; i < BATTERY_STATUSES_LEN; i++)
+            for (int i = 0; BATTERY_STATUSES[i].colour != NULL; i++)
                 if (strcmp(BATTERY_STATUSES[i].kernel, buffer) == 0)
                     batteries[found].status = BATTERY_STATUSES[i];
             if (batteries[found].status.kernel == NULL)

@@ -33,41 +33,6 @@
 
 
 /**
- * @param count Number of screens detected (passed by reference)
- * @return Heap-allocated Screen array of MAX_SCREENS size containing
- *         possible screen data; NULL if none found, count not allocated or
- *         error
- */
-Screen *getScreens(int *count)
-{
-    if (!count)
-        return NULL;
-
-    // If we don't think we're in a graphical environment, time to leave...
-    if (!WAYLAND_PRESENT && !X11_PRESENT)
-        return NULL;
-
-    Screen *screens = NULL;
-    if (WAYLAND_PRESENT)
-        screens = getScreensViaDRM(count);
-    if (!screens)
-        screens = getScreensViaXrandr(count);
-
-    // Replace possible "Virtual-" with "Virt-"
-    for (int i = 0; i < *count; i++)
-    {
-        char *needle = strstr(screens[i].connector, "Virtual-");
-        if (needle)
-        {
-            memcpy(needle, "Virt-", 5);
-            memmove(needle + 5, needle + 8, strlen(needle + 8) + 1);
-        }
-    }
-
-    return screens;
-}
-
-/**
  * Attempts to populate up to 8 Screens with sysfs DRM data. This method
  * will parse /sys/class/drm/%s/modes (fallback), /sys/class/drm/%s/edid and
  * kernel ioctl. This is the girst method used for Wayland. It likely
@@ -76,7 +41,7 @@ Screen *getScreens(int *count)
  * @return Heap-allocated Screen array of MAX_SCREENS size containing
  *         possible screen data; NULL if none found or error
  */
-Screen *getScreensViaDRM(int *count)
+static Screen *getScreensViaDRM(int *count)
 {
     Screen *screens = NULL;
 
@@ -262,7 +227,7 @@ Screen *getScreensViaDRM(int *count)
  * @return Heap-allocated Screen array of MAX_SCREENS size containing
  *         possible screen data; NULL if none found or error
  */
-Screen *getScreensViaXrandr(int *count)
+static Screen *getScreensViaXrandr(int *count)
 {
     FILE *fStream = popen("xrandr --current 2>/dev/null", "r");
     if (!fStream)
@@ -344,6 +309,43 @@ Screen *getScreensViaXrandr(int *count)
 
     }
     pclose(fStream);
+
+    return screens;
+}
+
+
+
+/**
+ * @param count Number of screens detected (passed by reference)
+ * @return Heap-allocated Screen array of MAX_SCREENS size containing
+ *         possible screen data; NULL if none found, count not allocated or
+ *         error
+ */
+Screen *getScreens(int *count)
+{
+    if (!count)
+        return NULL;
+
+    // If we don't think we're in a graphical environment, time to leave...
+    if (!WAYLAND_PRESENT && !X11_PRESENT)
+        return NULL;
+
+    Screen *screens = NULL;
+    if (WAYLAND_PRESENT)
+        screens = getScreensViaDRM(count);
+    if (!screens)
+        screens = getScreensViaXrandr(count);
+
+    // Replace possible "Virtual-" with "Virt-"
+    for (int i = 0; i < *count; i++)
+    {
+        char *needle = strstr(screens[i].connector, "Virtual-");
+        if (needle)
+        {
+            memcpy(needle, "Virt-", 5);
+            memmove(needle + 5, needle + 8, strlen(needle + 8) + 1);
+        }
+    }
 
     return screens;
 }

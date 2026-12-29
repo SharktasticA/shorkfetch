@@ -29,6 +29,26 @@
 
 
 
+static const char *const PKGTOOL_DIRS[] = {
+    "/var/lib/pkgtools/packages",
+    "/var/log/packages",
+    NULL
+};
+
+static const char *const RPM_DBS[] = {
+    "/var/lib/rpm/rpmdb.sqlite",
+    "/usr/lib/sysimage/rpm/rpmdb.sqlite",
+    NULL
+};
+
+static const char *const SNAP_DIRS[] = {
+    "/snap",
+    "/var/lib/snapd/snap",
+    NULL
+};
+
+
+
 /**
  * Gets a count of various Linux package standards including dpkg, emerge,
  * pacman, pkgtool, rpm, nix, flat and snap.
@@ -112,7 +132,7 @@ char *getPackages(const char *os)
 
     // Get Slackware-style packages by counting inside
     // known .../packages directories
-    for (int i = 0; i < PKGTOOL_DIRS_LEN; i++)
+    for (int i = 0; PKGTOOL_DIRS[i] != NULL; i++)
     {
         DIR *pkgtoolDir = opendir(PKGTOOL_DIRS[i]);
         if (!pkgtoolDir)
@@ -138,7 +158,7 @@ char *getPackages(const char *os)
     int (*sClose)(void *) = NULL;
 
     // Get Fedora-style packages by querying RPM databases with SQLite
-    for (int i = 0; i < RPM_DBS_LEN && rpmCount == 0; i++)
+    for (int i = 0; RPM_DBS[i] != NULL && rpmCount == 0; i++)
     {
         if (access(RPM_DBS[i], R_OK) != 0)
             continue;
@@ -321,7 +341,7 @@ char *getPackages(const char *os)
     }
 
     // Get Snap packages by counting inside snap directories
-    for (int i = 0; i < SNAP_DIRS_LEN; i++)
+    for (int i = 0; SNAP_DIRS[i] != NULL; i++)
     {
         DIR *snapDir = opendir(SNAP_DIRS[i]);
         if (!snapDir)

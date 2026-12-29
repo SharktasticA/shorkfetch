@@ -77,6 +77,7 @@ const FieldInfo POSSIBLE_FIELDS[] =
     { "clba",   "ANSI escape code base 8-colour palette" },
     { "clbr",   "ANSI escape code bright 8-colour palette" }
 };
+// Predefined length since several parts of SHORKFETCH need it
 const int POSSIBLE_FIELDS_LEN = sizeof(POSSIBLE_FIELDS) /
     sizeof(POSSIBLE_FIELDS[0]);
 
