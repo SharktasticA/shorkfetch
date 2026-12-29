@@ -68,9 +68,10 @@ Screen *getScreens(int *count)
 }
 
 /**
- * Attempts to populate up to 8 Screens with sysfs DRM data. This is the
- * first method used for Wayland. It likely doesn't provide info when the
- * proprietary NVIDIA driver is used.
+ * Attempts to populate up to 8 Screens with sysfs DRM data. This method
+ * will parse /sys/class/drm/%s/modes (fallback), /sys/class/drm/%s/edid and
+ * kernel ioctl. This is the girst method used for Wayland. It likely
+ * doesn't provide info when the proprietary NVIDIA driver is used.
  * @param count Number of screens detected (passed by reference)
  * @return Heap-allocated Screen array of MAX_SCREENS size containing
  *         possible screen data; NULL if none found or error
@@ -94,30 +95,136 @@ Screen *getScreensViaDRM(int *count)
             // Prepare to test connector status
             snprintf(path, PATH_MAX, "/sys/class/drm/%s/status",
                 entry->d_name);
-            FILE *fileStream = fopen(path, "r");
-            if (!fileStream)
+            FILE *fStream = fopen(path, "r");
+            if (!fStream)
                 continue;
 
             // Move on if anything but "connected"
             char status[64] = {0};
-            fgets(status, 64, fileStream);
-            fclose(fileStream);
+            fgets(status, 64, fStream);
+            fclose(fStream);
             if (strncmp(status, "connected", 9) != 0)
                 continue;
-    
-            // Prepare to parse mode for resolution
+
+            // Prepare to parse /sys/class/drm/%s/modes
             snprintf(path, PATH_MAX, "/sys/class/drm/%s/modes",
                 entry->d_name);
-            fileStream = fopen(path, "r");
-            if (!fileStream)
+            fStream = fopen(path, "r");
+            if (!fStream)
                 continue;
-    
-            // Parse mode for resolution
+
+            // Parse mode for resolution (first fallback)
             char mode[64] = {0};
-            fgets(mode, 64, fileStream);
-            fclose(fileStream);
+            fgets(mode, 64, fStream);
+            fclose(fStream);
             int pResX = 0, pResY = 0;
             sscanf(mode, "%dx%d", &pResX, &pResY);
+
+            // Parse EDID for physical size, and if nothing from parsing
+            // mode, resolution and preferred timing (second fallback)
+            snprintf(path, PATH_MAX, "/sys/class/drm/%s/edid",
+                entry->d_name);
+            unsigned char edid[128] = {0};
+            size_t len = 0;
+            fStream = fopen(path, "rb");
+            if (fStream)
+            {
+                len = fread(edid, 1, sizeof(edid), fStream);
+                fclose(fStream);
+            }
+            int pRefresh = 0, pPhysX = 0, pPhysY = 0;
+
+            // Check the first detailed timing descriptor:
+            //    54-55: pixel clock (lil-edian, 10kHz units)
+            //    56-58: hotizontal (active, blanking, upper bits of both)
+            //    59-61: vertical (active, blanking, upper bits of both)
+            //    66-68: image size in mm (width, height, upper bits of
+            //           both)
+            unsigned long clock = edid[54] | (edid[55] << 8);
+            if (len == sizeof(edid) && clock)
+            {
+                pPhysX = edid[66] | ((edid[68] & 0xF0) << 4);
+                pPhysY = edid[67] | ((edid[68] & 0x0F) << 8);
+
+                if (pResX <= 0 || pResY <= 0)
+                {
+                    pResX = edid[56] | ((edid[58] & 0xF0) << 4);
+                    pResY = edid[59] | ((edid[61] & 0xF0) << 4);
+                    unsigned long total = (unsigned long)(pResX +
+                        (edid[57] | ((edid[58] & 0x0F) << 8))) *
+                        (pResY + (edid[60] | ((edid[61] & 0x0F) << 8)));
+                    if (total)
+                        pRefresh = (clock * 10000 + total / 2) / total;
+                }
+            }
+
+            // Ask the kernel for the active mode and refresh rate via ioctl
+            snprintf(path, PATH_MAX, "/sys/class/drm/%s/connector_id",
+                entry->d_name);
+            struct drm_mode_get_connector conn = {0};
+            fStream = fopen(path, "r");
+            if (fStream)
+            {
+                fscanf(fStream, "%u", &conn.connector_id);
+                fclose(fStream);
+            }
+
+            // Open the card that "owns" the connector
+            int fDesc = -1;
+            int card = 0;
+            if (conn.connector_id &&
+                sscanf(entry->d_name, "card%d-", &card) == 1)
+            {
+                snprintf(path, PATH_MAX, "/dev/dri/card%d", card);
+                fDesc = open(path, O_RDONLY | O_CLOEXEC);
+            }
+
+            if (fDesc >= 0)
+            {
+                // count_modes = 1 to prevent the kernel reprobing the
+                // monitor
+                struct drm_mode_modeinfo mi;
+                conn.count_modes = 1;
+                conn.modes_ptr = (uint64_t)(uintptr_t)&mi;
+
+                if (ioctl(fDesc, DRM_IOCTL_MODE_GETCONNECTOR, &conn) == 0)
+                {
+                    // Prefer kernel's physical size over EDID
+                    if (conn.mm_width && conn.mm_height)
+                    {
+                        pPhysX = conn.mm_width;
+                        pPhysY = conn.mm_height;
+                    }
+
+                    // Connector -> encoder -> CRTC (which holds the mode)
+                    struct drm_mode_get_encoder enc = {
+                        .encoder_id = conn.encoder_id
+                    };
+                    struct drm_mode_crtc crtc = {0};
+
+                    // No encoder means the connector is "off", so zero the
+                    // resolution to skip this connection/screen
+                    if (!conn.encoder_id)
+                        pResX = pResY = 0;
+                    // Get encoder, note its CRTC, get said CRTC, check it 
+                    // as a usable mode
+                    else if (ioctl(fDesc, DRM_IOCTL_MODE_GETENCODER,
+                            &enc) == 0 && (crtc.crtc_id = enc.crtc_id) &&
+                        ioctl(fDesc, DRM_IOCTL_MODE_GETCRTC, &crtc) == 0 &&
+                        crtc.mode_valid && crtc.mode.htotal &&
+                        crtc.mode.vtotal)
+                    {
+                        pResX = crtc.mode.hdisplay;
+                        pResY = crtc.mode.vdisplay;
+                        uint64_t total = (uint64_t)crtc.mode.htotal *
+                            crtc.mode.vtotal;
+                        pRefresh = (crtc.mode.clock * 1000ULL + total / 2) /
+                            total;
+                    }
+                }
+
+                close(fDesc);
+            }
 
             // If we got nothing, no point of continuing...
             if (pResX <= 0 || pResY <= 0)
@@ -133,11 +240,11 @@ Screen *getScreensViaDRM(int *count)
             // Populate screen data, dropping the "cardX-" prefix
             char *dash = strchr(entry->d_name, '-');
             screens[*count].connector = strdup(dash + 1);
-            screens[*count].physX = 0.0;
-            screens[*count].physY = 0.0;
+            screens[*count].physX = pPhysX;
+            screens[*count].physY = pPhysY;
             screens[*count].resX = pResX;
             screens[*count].resY = pResY;
-            screens[*count].refresh = 0;
+            screens[*count].refresh = pRefresh;
             (*count)++;
 
         }
