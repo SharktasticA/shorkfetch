@@ -99,10 +99,10 @@ Battery *getBatteries(int *countOut)
                     buffer);
         }
 
-        // Fallback to using the sysfs nomenclature as the name or if
-        // CONFIG.useBatNums=1
+        // if CONFIG.useBatNums=1 or as a fallback, use the sysfs-derived
+        // battery number as the name
         if (nameLen == 0)
-            snprintf(batteries[found].name, BATTERY_VAL_LEN, "BAT%d", i);
+            snprintf(batteries[found].name, BATTERY_VAL_LEN, "#%d", i + 1);
 
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/status", i);
         if (!readFile(path, buffer, sizeof(buffer)))
