@@ -79,25 +79,29 @@ Battery *getBatteries(int *countOut)
         memset(&batteries[found], 0, sizeof batteries[found]);
 
         size_t nameLen = 0;
-        // Try to get manufacturer + model name as battery's name
-        snprintf(path, PATH_MAX,
-            "/sys/class/power_supply/BAT%d/manufacturer", i);
-        if (!readFile(path, buffer, sizeof(buffer)))
+        if (!CONFIG.useBatNums)
         {
-            nameLen += snprintf(batteries[found].name, BATTERY_VAL_LEN,
-                "%s", buffer);
-            if (nameLen >= BATTERY_VAL_LEN)
-                nameLen = BATTERY_VAL_LEN - 1;
+            // Try to get manufacturer + model name as battery's name
+            snprintf(path, PATH_MAX,
+                "/sys/class/power_supply/BAT%d/manufacturer", i);
+            if (!readFile(path, buffer, sizeof(buffer)))
+            {
+                nameLen += snprintf(batteries[found].name, BATTERY_VAL_LEN,
+                    "%s", buffer);
+                if (nameLen >= BATTERY_VAL_LEN)
+                    nameLen = BATTERY_VAL_LEN - 1;
+            }
+            snprintf(path, PATH_MAX,
+                "/sys/class/power_supply/BAT%d/model_name", i);
+            if (!readFile(path, buffer, sizeof(buffer)))
+                snprintf(batteries[found].name + nameLen,
+                    BATTERY_VAL_LEN - nameLen, "%s%s", nameLen ? " " : "",
+                    buffer);
         }
-        snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/model_name",
-            i);
-        if (!readFile(path, buffer, sizeof(buffer)))
-            snprintf(batteries[found].name + nameLen,
-                BATTERY_VAL_LEN - nameLen, "%s%s", nameLen ? " " : "",
-                buffer);
 
-        // Fallback to using the sysfs nomenclature as the name
-        if (!batteries[found].name[0])
+        // Fallback to using the sysfs nomenclature as the name or if
+        // CONFIG.useBatNums=1
+        if (nameLen == 0)
             snprintf(batteries[found].name, BATTERY_VAL_LEN, "BAT%d", i);
 
         snprintf(path, PATH_MAX, "/sys/class/power_supply/BAT%d/status", i);

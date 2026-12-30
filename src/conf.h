@@ -139,6 +139,8 @@ typedef struct
     int suppVerWarning;
     // Use AMD64 nomenclature for 64-bit x86 architecture (default: 0)
     int useAMD64Nomen;
+    // Use battery numbers instead of brand & model names (default: 0)
+    int useBatNums;
 } Config;
 
 typedef struct

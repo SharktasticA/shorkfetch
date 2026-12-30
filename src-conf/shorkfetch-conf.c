@@ -58,6 +58,7 @@ Config CONFIG = {
     1,
     0,
     0,
+    0,
     0
 };
 char FIELDS[MAX_FIELDS][5];
@@ -296,6 +297,94 @@ void barSizeMenu(MenuItem context)
         CONF_BAR_SIZE_MIN, CONF_BAR_SIZE_MAX, 0);
     CONFIG.barSize = i;
     writeConf(CONFIG, 0);
+}
+
+void batNamesMenu(MenuItem context)
+{
+    (void)context;
+    MenuItem menu[] = {
+        { "", "Use brand & model names (if available)", NULL, NULL, 1, 0 },
+        { "", "Use numbers", NULL, NULL, 1, 0 }
+    };
+    int realMenuSize = sizeof(menu) / sizeof(menu[0]);
+    int menuSize = realMenuSize;
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    char msg[150] = "Selects which battery name nomenclature is preferred";
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            // Mark/unmark the selected expression
+            for (int i = 0; i < menuSize; i++)
+            {
+                if (i == (int)CONFIG.useBatNums)
+                {
+                    markEntry(menu[i].name, COL_FOR_GREEN, 0);
+                    cursorY = i + 1;
+                }
+                else
+                    unmarkEntry(menu[i].name);
+            }
+            menuSize = realMenuSize;
+
+            clearScreen();
+            printHeader("Battery name nomenclature");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Select [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, msg, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                CONFIG.useBatNums = cursorY - 1;
+                writeConf(CONFIG, 0);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
 }
 
 void bulletCharMenu(MenuItem context)
@@ -931,6 +1020,7 @@ int mainMenu(void)
 #if defined(__x86_64__) || defined(__i386__)
         { "", "Intel Hybrid Architecture support", "", ihaMenu, 1, 0 },
 #endif
+        { "", "Battery name nomenclature", "", batNamesMenu, 1, 0 },
         { "", "IP addresses", "", ipMenu, 1, 0 },
         { "", "Bullet character", "", bulletCharMenu, 1, 0 },
         { "", "Percentage bar character", "", barCharMenu, 1, 0 },

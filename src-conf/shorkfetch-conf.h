@@ -37,6 +37,7 @@ void armRevMenu(MenuItem);
 #endif
 void barCharMenu(MenuItem);
 void barSizeMenu(MenuItem);
+void batNamesMenu(MenuItem);
 void bulletCharMenu(MenuItem);
 void colArtMenu(MenuItem);
 void colBulMenu(MenuItem);

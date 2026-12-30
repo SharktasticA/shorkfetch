@@ -50,6 +50,7 @@ Config CONFIG = {
     1,
     0,
     0,
+    0,
     0
 };
 char *HOME;

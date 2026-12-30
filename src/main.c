@@ -55,6 +55,7 @@ enum {
     OPT_ART_COL,
     OPT_BAR,
     OPT_BAR_SIZE,
+    OPT_BAT_NUMS,
     OPT_BULL,
     OPT_BULL_COL,
     OPT_CAPT_COL,
@@ -92,6 +93,7 @@ static const struct option longOpts[] = {
     { "art-col",        optional_argument,  0,  OPT_ART_COL },
     { "bar",            optional_argument,  0,  OPT_BAR },
     { "bar-size",       optional_argument,  0,  OPT_BAR_SIZE },
+    { "bat-nums",       optional_argument,  0,  OPT_BAT_NUMS },
     { "bullet-col",     optional_argument,  0,  OPT_BULL_COL },
     { "bullet",         optional_argument,  0,  OPT_BULL },
     { "capt-col",       optional_argument,  0,  OPT_CAPT_COL },
@@ -283,6 +285,14 @@ void showHelp(void)
     printf("%s", barSize->str);
     free(barSize->str);
     free(barSize);
+
+    WORD_WRAPPED *batNums = wordWrap("    --bat-nums=0|1  Disable/enable "
+        "battery numbers instead of brand and model names; no "
+        "assignment returns the current setting and exits\n",
+        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+    printf("%s", batNums->str);
+    free(batNums->str);
+    free(batNums);
 
     WORD_WRAPPED *bullet = wordWrap("    --bullet        Specifies a "
         "custom single-byte character to use with bulleted list mode and "
@@ -688,6 +698,24 @@ int shorkfetch(int argc, char *argv[])
                 return 1;
             }
             CONFIG.barSize = optargVal;
+            break;
+
+        case OPT_BAT_NUMS:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.useBatNums);
+                return 0;
+            }
+            if (strcmp(optarg, "0") == 0)
+                CONFIG.useBatNums = 0;
+            else if (strcmp(optarg, "1") == 0)
+                CONFIG.useBatNums = 1;
+            else
+            {
+                printf("ERROR: --bat-nums takes either 0 or 1, not "
+                    "\"%s\"\n", optarg);
+                return 1;
+            }
             break;
 
         case OPT_BULL:

@@ -86,6 +86,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `--art-col`: Specifies a custom SHORK ASCII art colour; no assignment returns the current colour and exits
 * `--bar`: Specifies a custom single-byte character to use for filling in percentage bars with; empty assignment makes blank bars instead; no assignment returns the current character and exits
 * `--bar-size`: Specifies a custom percentage bar size between 3 and 18; no assignment returns the current size and exits
+* `--bat-nums=0|1`: Disable/enable battery numbers instead of brand and model names; no assignment returns the current setting and exits
 * `--bullet`: Specifies a custom single-byte character to use with bulleted list mode and sublists; empty assignment allows lists with no bullet; no assignment returns the current character and exits
 * `--bullet-col`: Specifies a custom bullet colour; no assignment returns the current colour and exits
 * `--capt-col`: Specifies a custom field caption colour; no assignment returns the current colour and exits

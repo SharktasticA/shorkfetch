@@ -292,6 +292,8 @@ void readConf(Config *conf)
         else if (strcmp(key, "useAMD64Nomen") == 0)
             conf->useAMD64Nomen = parseInt(value, 0, 1,
                 conf->useAMD64Nomen);
+        else if (strcmp(key, "useBatNums") == 0)
+            conf->useBatNums = parseInt(value, 0, 1, conf->useBatNums);
     }
 
     fclose(stream);
@@ -577,6 +579,7 @@ void writeConf(Config conf, int suppVerWarning)
         fprintf(stream, "showRev=%d\n", conf.showRev);
         fprintf(stream, "suppVerWarning=%d\n", suppVerWarning);
         fprintf(stream, "useAMD64Nomen=%d\n", conf.useAMD64Nomen);
+        fprintf(stream, "useBatNums=%d\n", conf.useBatNums);
         
         fflush(stream);
         fsync(fileno(stream));
