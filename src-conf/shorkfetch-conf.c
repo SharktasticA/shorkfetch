@@ -16,6 +16,7 @@
 #include "../shorkcommon/shorkmenu.h"
 
 #include "../src/art.h"
+#include "../src/globals.h"
 #include "shorkfetch-conf.h"
 
 #include <sys/ioctl.h>
@@ -25,42 +26,6 @@
 
 
 
-Config CONFIG = {
-    "",
-    SE_NORMAL,
-    9,
-    '#',
-    '*',
-    '.',
-    '-',
-    "bright_cyan",
-    "cyan",
-    "bright_cyan",
-    "red",
-    "green",
-    "yellow",
-    "grey",
-    "off",
-    0,
-    DTFC_NOW,
-    "%Y-%m-%d %H:%M:%S %Z",
-    "log,---,date,host,os,age,krn,upt,pkgs,loc,scn,de,wm,trm,sh,cpu,gpu,ram,swap,dsk,root,bat,lip, ,clrs, ",
-    'p',
-    'y',
-    VM_NORMAL,
-    PT_NUM,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    0,
-    0,
-    0,
-    0
-};
 char FIELDS[MAX_FIELDS][5];
 int NO_FIELDS = 0;
 
@@ -277,7 +242,7 @@ void barCharMenu(MenuItem context)
     char msg[150] = {0};
     snprintf(msg, 150, "Please type a single-byte character to use for "
         "filling in percentage bars. Current character: '%s'", current);
-    int c = printCharInputScreen("Percentage bar character", msg, 1);
+    int c = printCharInputScreen("Percentage bar fill character", msg, 1);
 
     if (c != -1)
     {
@@ -628,6 +593,14 @@ void compViewMenu(MenuItem context)
         "appropriate shorthands and contractions, and removes any "
         "non-essential data that does not compromise the overall result",
         &CONFIG.compact, 0);
+}
+
+void connNamesMenu(MenuItem context)
+{
+    (void)context;
+    toggleOptionMenu("Screen connector names",
+        "Controls whether connector names in brackets are shown for each "
+            "screen", &CONFIG.showConnNames, 0);
 }
 
 void dtCaptMenu(MenuItem context)
@@ -993,22 +966,28 @@ void ipMenu(MenuItem context)
  */
 int mainMenu(void)
 {
-    setupMenuSys(42, 12);
+    setupMenuSys(50, 12);
     readConf(&CONFIG);
 
     MenuItem menu[] = {
         { "", "Fields", "", fieldsMenu, 1, 0 },
+        { "", "General", "", NULL, 1, 1 },
         { "", "View mode", "", viewModeMenu, 1, 0 },
         { "", "Compact view", "", compViewMenu, 1, 0 },
         { "", "SHORK ASCII art", "", shorkArtMenu, 1, 0 },
         { "", "Escape codes", "", escCodesMenu, 1, 0 },
         { "", "Percentage bar size", "", barSizeMenu, 1, 0 },
         { "", "Percentage type", "", pctTypeMenu, 1, 0 },
-        { "", "Date & time field caption", "", dtCaptMenu, 1, 0 },
-        { "", "Date & time field format", "", dtFieldFormatMenu, 1, 0 },
-        { "", "OS architecture in OS field", "", osArchMenu, 1, 0 },
         { "", "Largest data unit", "", maxDataUnitMenu, 1, 0 },
         { "", "Largest time unit", "", maxTimeUnitMenu, 1, 0 },
+        { "", "Datetime", "", NULL, 1, 1 },
+        { "", "Date & time field caption", "", dtCaptMenu, 1, 0 },
+        { "", "Date & time field format", "", dtFieldFormatMenu, 1, 0 },
+        { "", "OS", "", NULL, 1, 1 },
+        { "", "OS architecture in OS field", "", osArchMenu, 1, 0 },
+        { "", "Screen", "", NULL, 1, 1 },
+        { "", "Screen connector names", "", connNamesMenu, 1, 0 },
+        { "", "CPU", "", NULL, 1, 1 },
 #if defined(__x86_64__) || defined(__i386__)
         { "", "64-bit x86 nomenclature", "", amd64NomenMenu, 1, 0 },
         { "", "AMD Bulldozer support", "", abdMenu, 1, 0 },
@@ -1020,20 +999,24 @@ int mainMenu(void)
 #if defined(__x86_64__) || defined(__i386__)
         { "", "Intel Hybrid Architecture support", "", ihaMenu, 1, 0 },
 #endif
+        { "", "Battery", "", NULL, 1, 1 },
         { "", "Battery name nomenclature", "", batNamesMenu, 1, 0 },
+        { "", "IP", "", NULL, 1, 1 },
         { "", "IP addresses", "", ipMenu, 1, 0 },
-        { "", "Bullet character", "", bulletCharMenu, 1, 0 },
-        { "", "Percentage bar character", "", barCharMenu, 1, 0 },
-        { "", "Placeholder character", "", plhldrCharMenu, 1, 0 },
-        { "", "Separator character", "", sepCharMenu, 1, 0 },
-        { "", "Colour for SHORK ASCII art", "", colArtMenu, 1, 0 },
-        { "", "Colour for bullets", "", colBulMenu, 1, 0 },
-        { "", "Colour for field captions", "", colCaptMenu, 1, 0 },
-        { "", "Colour for low data/high charge \%", "", colPclMenu, 1, 0 },
-        { "", "Colour for medium \%", "", colPcmMenu, 1, 0 },
-        { "", "Colour for high data/low charge \%", "", colPchMenu, 1, 0 },
-        { "", "Colour for placeholders", "", colPlhldrMenu, 1, 0 },
-        { "", "Colour for separators", "", colSepMenu, 1, 0 },
+        { "", "Characters", "", NULL, 1, 1 },
+        { "", "Bullets", "", bulletCharMenu, 1, 0 },
+        { "", "Percentage bar fill", "", barCharMenu, 1, 0 },
+        { "", "Placeholders", "", plhldrCharMenu, 1, 0 },
+        { "", "Separators", "", sepCharMenu, 1, 0 },
+        { "", "Colours", "", NULL, 1, 1 },
+        { "", "Art", "", colArtMenu, 1, 0 },
+        { "", "Bullets", "", colBulMenu, 1, 0 },
+        { "", "Field captions", "", colCaptMenu, 1, 0 },
+        { "", "Low data/high charge \%", "", colPclMenu, 1, 0 },
+        { "", "Medium \%", "", colPcmMenu, 1, 0 },
+        { "", "High data/low charge \%", "", colPchMenu, 1, 0 },
+        { "", "Placeholders", "", colPlhldrMenu, 1, 0 },
+        { "", "Separators", "", colSepMenu, 1, 0 },
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);
 

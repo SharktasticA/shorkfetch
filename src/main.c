@@ -60,6 +60,7 @@ enum {
     OPT_BULL_COL,
     OPT_CAPT_COL,
     OPT_COMPACT,
+    OPT_CON_NAMES,
     OPT_CPU_ARCH,
     OPT_DAT_UNIT,
     OPT_DT_CAPT,
@@ -99,6 +100,7 @@ static const struct option longOpts[] = {
     { "capt-col",       optional_argument,  0,  OPT_CAPT_COL },
     { "compact",        optional_argument,  0,  OPT_COMPACT },
     { "conf",           no_argument,        0,  'c' },
+    { "con-names",      optional_argument,  0,  OPT_CON_NAMES },
     { "cpu-arch",       optional_argument,  0,  OPT_CPU_ARCH },
     { "data-unit",      optional_argument,  0,  OPT_DAT_UNIT },
     { "dt-capt",        optional_argument,  0,  OPT_DT_CAPT },
@@ -332,6 +334,14 @@ void showHelp(void)
     printf("%s", conf->str);
     free(conf->str);
     free(conf);
+
+    WORD_WRAPPED *conNames = wordWrap("    --con-names=0|1 Disable/enable "
+        "screen connector names; no assignment returns the current setting "
+        "and exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0,
+        0);
+    printf("%s", conNames->str);
+    free(conNames->str);
+    free(conNames);
 
     WORD_WRAPPED *cpuArch = wordWrap("    --cpu-arch=0|1  Disable/enable "
         "CPU architecture name in the CPU field; no assignment returns the "
@@ -615,8 +625,8 @@ int shorkfetch(int argc, char *argv[])
                 CONFIG.useAMD64Nomen = 1;
             else
             {
-                printf("ERROR: --a64-nomen takes either 0 or 1, not "
-                    "\"%s\"\n", optarg);
+                printf("ERROR: --a64-nomen only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
                 return 1;
             }
             break;
@@ -634,8 +644,8 @@ int shorkfetch(int argc, char *argv[])
                 CONFIG.showABD = 1;
             else
             {
-                printf("ERROR: --abd takes either 0 or 1, not \"%s\"\n",
-                    optarg);
+                printf("ERROR: --abd only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
                 return 1;
             }
             break;
@@ -653,8 +663,8 @@ int shorkfetch(int argc, char *argv[])
                 CONFIG.showArt = 1;
             else
             {
-                printf("ERROR: --art takes either 0 or 1, not \"%s\"\n",
-                    optarg);
+                printf("ERROR: --art only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
                 return 1;
             }
             break;
@@ -712,8 +722,8 @@ int shorkfetch(int argc, char *argv[])
                 CONFIG.useBatNums = 1;
             else
             {
-                printf("ERROR: --bat-nums takes either 0 or 1, not "
-                    "\"%s\"\n", optarg);
+                printf("ERROR: --bat-nums only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
                 return 1;
             }
             break;
@@ -771,6 +781,24 @@ int shorkfetch(int argc, char *argv[])
 
         case 'c':
             return launchConf();
+
+        case OPT_CON_NAMES:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.showConnNames);
+                return 0;
+            }
+            if (strcmp(optarg, "0") == 0)
+                CONFIG.showConnNames = 0;
+            else if (strcmp(optarg, "1") == 0)
+                CONFIG.showConnNames = 1;
+            else
+            {
+                printf("ERROR: --con-names only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
+                return 1;
+            }
+            break;
 
         case OPT_CPU_ARCH:
             if (!optarg)

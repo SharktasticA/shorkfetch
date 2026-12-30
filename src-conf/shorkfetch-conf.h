@@ -21,7 +21,6 @@
 
 
 
-extern Config CONFIG;
 extern char FIELDS[MAX_FIELDS][5];
 extern int NO_FIELDS;
 
@@ -50,6 +49,7 @@ void colPchMenu(MenuItem);
 void colPlhldrMenu(MenuItem);
 void colSepMenu(MenuItem);
 void compViewMenu(MenuItem);
+void connNamesMenu(MenuItem);
 void dtCaptMenu(MenuItem);
 void dtFieldFormatMenu(MenuItem);
 void escCodesMenu(MenuItem);

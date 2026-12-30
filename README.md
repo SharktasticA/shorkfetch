@@ -92,6 +92,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `--capt-col`: Specifies a custom field caption colour; no assignment returns the current colour and exits
 * `--compact=0|1`: Disable/enable compact view; no assignment returns the current setting and exits
 * `-c`, `--conf`: Launches SHORKFETCH Configurator and exits
+* `--con-names=0|1`: Disable/enable screen connector names; no assignment returns the current setting and exits
 * `--cpu-arch=0|1`: Disable/enable CPU architecture name in the CPU field; no assignment returns the current setting and exits
     * Enabled: (e.g.) `Intel Core i5-4200M (x86-64-v3, 2C/4T)`
     * Disabled: (e.g.) `Intel Core i5-4200M (2C/4T)`

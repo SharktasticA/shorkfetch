@@ -274,6 +274,9 @@ void readConf(Config *conf)
             conf->showABD = parseInt(value, 0, 1, conf->showABD);
         else if (strcmp(key, "showArt") == 0)
             conf->showArt = parseInt(value, 0, 1, conf->showArt);
+        else if (strcmp(key, "showConnNames") == 0)
+            conf->showConnNames = parseInt(value, 0, 1,
+                conf->showConnNames);
         else if (strcmp(key, "showCPUArch") == 0)
             conf->showCPUArch = parseInt(value, 0, 1, conf->showCPUArch);
         else if (strcmp(key, "showEsc") == 0)
@@ -571,6 +574,7 @@ void writeConf(Config conf, int suppVerWarning)
         fprintf(stream, "pctType=%d\n", conf.pctType);
         fprintf(stream, "showABD=%d\n", conf.showABD);
         fprintf(stream, "showArt=%d\n", conf.showArt);
+        fprintf(stream, "showConnNames=%d\n", conf.showConnNames);
         fprintf(stream, "showCPUArch=%d\n", conf.showCPUArch);
         fprintf(stream, "showEsc=%d\n", conf.showEsc);
         fprintf(stream, "showIHA=%d\n", conf.showIHA);

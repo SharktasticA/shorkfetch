@@ -387,13 +387,16 @@ Screen *getScreens(int *count)
         screens = getScreensViaXrandr(count);
 
     // Replace possible "Virtual-" with "Virt-"
-    for (int i = 0; i < *count; i++)
+    if (CONFIG.showConnNames)
     {
-        char *needle = strstr(screens[i].connector, "Virtual-");
-        if (needle)
+        for (int i = 0; i < *count; i++)
         {
-            memcpy(needle, "Virt-", 5);
-            memmove(needle + 5, needle + 8, strlen(needle + 8) + 1);
+            char *needle = strstr(screens[i].connector, "Virtual-");
+            if (needle)
+            {
+                memcpy(needle, "Virt-", 5);
+                memmove(needle + 5, needle + 8, strlen(needle + 8) + 1);
+            }
         }
     }
 
@@ -440,7 +443,7 @@ char *interpretScreen(Screen *screen)
 
     // Prepare connector name
     char connector[32] = "";
-    if (screen->connector[0] != '\0')
+    if (CONFIG.showConnNames && screen->connector[0] != '\0')
         snprintf(connector, 32, " (%s)", screen->connector);
     free(screen->connector);
 

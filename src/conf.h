@@ -122,6 +122,8 @@ typedef struct
     int showABD;
     // Show SHORK ASCII art (default: 1)
     int showArt;
+    // Show screen connector names (default: 1)
+    int showConnNames;
     // Show architecture in CPU (default: 1)
     int showCPUArch;
     // Show escape codes (default: 1)
