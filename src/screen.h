@@ -15,8 +15,9 @@
 #ifndef SCREEN
 #define SCREEN
 
-#define MAX_SCREENS     8
-#define SCREEN_LEN      128
+#define MAX_SCREENS             8
+#define SCREEN_LEN              128
+#define SIZE_ROUNDING_THRES     0.2f
 
 
 

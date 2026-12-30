@@ -32,6 +32,30 @@
 
 
 
+// Diagonal screen sizes we should never round
+static const float SIZE_WHITELIST[] = {
+    7.8f,
+    8.4f,
+    9.4f,
+    9.5f,
+    9.8f,
+    10.1f,
+    10.3f,
+    10.4f,
+    11.3f,
+    11.8f,
+    12.1f,
+    12.6f,
+    13.3f,
+    14.1f,
+    14.2f,
+    15.4f,
+    15.6f,
+    16.1f,
+    16.2f,
+    20.1f
+};
+
 /**
  * Attempts to populate up to 8 Screens with sysfs DRM data. This method
  * will parse /sys/class/drm/%s/modes (fallback), /sys/class/drm/%s/edid and
@@ -313,6 +337,32 @@ static Screen *getScreensViaXrandr(int *count)
     return screens;
 }
 
+/**
+ * Potentially rounds a given diagonal screen size.
+ * @param diagIn Diagonal screen size in inches
+ * @return Size to 1dp potentially rounded to a whole number if within
+ *         SIZE_ROUNDING_THRES or left alone if not
+ */
+static float roundDiagSize(float diagIn)
+{
+    // Tenths to avoid float comparison issues
+    int tenths = (int)(diagIn * 10.0f + 0.5f);
+
+    // Check the screen size whitelist for fractional sizes we shouldn't
+    // round (think 15.6 must always be 15.6)
+    size_t total = sizeof(SIZE_WHITELIST) / sizeof(SIZE_WHITELIST[0]);
+    for (size_t i = 0; i < total; i++)
+        if (tenths == (int)(SIZE_WHITELIST[i] * 10.0f + 0.5f))
+            return tenths / 10.0f;
+
+    // Round to the closest whole number if we are within
+    // SIZE_ROUNDING_THRES of it
+    int closest = (tenths + 5) / 10 * 10;
+    if (abs(tenths - closest) <= (int)(SIZE_ROUNDING_THRES * 10.0f + 0.5f))
+        tenths = closest;
+    return tenths / 10.0f;
+}
+
 
 
 /**
@@ -371,19 +421,11 @@ char *interpretScreen(Screen *screen)
     {
         float diagMm = fSqrt(
             screen->physX * screen->physX + screen->physY * screen->physY);
-        float diagIn = diagMm / 25.4f;
-
-        if ((int)(diagIn * 10.0f) % 10 == 0)
+        float diagIn = roundDiagSize(diagMm / 25.4f);
+        if (diagIn == (int)diagIn)
             snprintf(physSize, 32, "%d\" ", (int)diagIn);
         else
-        {
-            float diagInRounded = (float)(int)(diagIn * 10.0f + 0.5f) /
-                10.0f;
-            if (diagInRounded == (int)diagInRounded)
-                snprintf(physSize, 32, "%d\" ", (int)diagInRounded);
-            else
-                snprintf(physSize, 32, "%.1f\" ", diagInRounded);
-        }
+            snprintf(physSize, 32, "%.1f\" ", diagIn);
     }
 
     // Prepare refresh rate
