@@ -35,7 +35,7 @@ typedef struct {
 
 
 char *cleanGPUName(const char*, const char*, const int);
-GPUIDs* getGPUs(int *);
+GPUIDs* getGPUs(int*);
 char *interpretGPU(GPUIDs*, const char*, const char *);
 
 #endif

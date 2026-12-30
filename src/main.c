@@ -48,6 +48,11 @@
 
 
 
+#define FIELD_CAPT_SPACING      2
+#define LONGEST_FIELD_CAPT      9
+
+
+
 enum {
     OPT_A64_NOMEN = 256,
     OPT_ABD,
@@ -140,13 +145,17 @@ static const struct option longOpts[] = {
  * @param field Field ID
  * @param colCapt Field captions colour escape code to use
  * @param colReset Reset colour escape code to use
+ * @param total
+ * @param no
  * @return Field caption to use; NULL if field ID could not be matched
  */
 char *getFieldCaption(const char *field, const char *colCapt,
-    const char *colReset)
+    const char *colReset, const int total, const int no)
 {
-    char text[10] = {0};
-    if (strcmp(field, "date") == 0)
+    char text[LONGEST_FIELD_CAPT + 1] = {0};
+    if (strcmp(field, "log") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Log" : "Login");
+    else if (strcmp(field, "date") == 0)
     {
         if (CONFIG.dtCapt == DTFC_DATETIME)
             snprintf(text, sizeof text, "%s", COMPACT ? "D&T" : "Datetime");
@@ -157,19 +166,94 @@ char *getFieldCaption(const char *field, const char *colCapt,
         else if (CONFIG.dtCapt == DTFC_TIME)
             snprintf(text, sizeof text, "%s", COMPACT ? "Tme" : "Time");
     }
+    else if (strcmp(field, "host") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Hst" : "Host");
+    else if (strcmp(field, "os") == 0)
+        snprintf(text, sizeof text, "OS");
     else if (strcmp(field, "age") == 0)
         snprintf(text, sizeof text, "Age");
+    else if (strcmp(field, "krn") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Krn" : "Kernel");
+    else if (strcmp(field, "upt") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Up" : "Uptime");
+    else if (strcmp(field, "pkgs") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Pkg" : "Packages");
+    else if (strcmp(field, "loc") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Loc" :
+            ((total == 1) ? "Locale" : "Locales"));
+    else if (strcmp(field, "scn") == 0)
+    {
+        if (COMPACT)
+            snprintf(text, sizeof text, "Scn");
+        else if (total == 1)
+            snprintf(text, sizeof text, "%s", "Screen");
+        else if (total > 1 && no == 0)
+            snprintf(text, sizeof text, "%s", "Screens");
+    }
+    else if (strcmp(field, "de") == 0)
+        snprintf(text, sizeof text, "DE");
+    else if (strcmp(field, "wm") == 0)
+        snprintf(text, sizeof text, "WM");
+    else if (strcmp(field, "trm") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Trm" : "Terminal");
+    else if (strcmp(field, "con") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Con" : "Console");
+    else if (strcmp(field, "sh") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Sh" : "Shell");
+    else if (strcmp(field, "cpu") == 0)
+        snprintf(text, sizeof text, "CPU");
     else if (strcmp(field, "arch") == 0)
-        snprintf(text, sizeof text, "Arch");
+        snprintf(text, sizeof text, "%s", COMPACT ? "Arc" : "Arch");
+    else if (strcmp(field, "gpu") == 0)
+    {
+        if (COMPACT)
+            snprintf(text, sizeof text, "GPU");
+        else if (total == 1)
+            snprintf(text, sizeof text, "%s", "GPU");
+        else if (total > 1 && no == 0)
+            snprintf(text, sizeof text, "%s", "GPUs");
+    }
+    else if (strcmp(field, "ram") == 0)
+        snprintf(text, sizeof text, "RAM");
+    else if (strcmp(field, "swap") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "Swp" : "Swap");
+    else if (strcmp(field, "dsk") == 0)
+    {
+        if (COMPACT)
+            snprintf(text, sizeof text, "Dsk");
+        else if (total == 1)
+            snprintf(text, sizeof text, "%s", "Disk");
+        else if (total > 1 && no == 0)
+            snprintf(text, sizeof text, "%s", "Disks");
+    }
+    else if (strcmp(field, "root") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "/" : "Root");
+    else if (strcmp(field, "bat") == 0)
+    {
+        if (COMPACT)
+            snprintf(text, sizeof text, "Bat");
+        else if (total == 1)
+            snprintf(text, sizeof text, "%s", "Battery");
+        else if (total > 1 && no == 0)
+            snprintf(text, sizeof text, "%s", "Batteries");
+    }
+    else if (strcmp(field, "lip") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "LIP" : "Local IP");
+    else if (strcmp(field, "xip") == 0)
+        snprintf(text, sizeof text, "%s", COMPACT ? "XIP" : "Ext. IP");
     else
         return NULL;
 
-    char colon = ':';
-    const int visibleWidth = COMPACT ? 5 : 11;
-    char formattedText[12] = {0};
-    snprintf(formattedText, sizeof formattedText, "%s%c", text, colon);
+    const int visibleWidth = COMPACT ? (3 + FIELD_CAPT_SPACING) :
+        (LONGEST_FIELD_CAPT + FIELD_CAPT_SPACING);
+    char formattedText[sizeof text + 1] = {0};
+    if (text[0] != '\0')
+    {
+        char *colon = ":";
+        snprintf(formattedText, sizeof formattedText, "%s%s", text, colon);
+    }
 
-    static char result[24] = {0};
+    static char result[sizeof text + sizeof formattedText + 2] = {0};
     snprintf(result, sizeof result, "%s%-*s%s", colCapt, visibleWidth,
         formattedText, colReset);
     return result;
@@ -1442,17 +1526,11 @@ int shorkfetch(int argc, char *argv[])
                 else
                 {
                     if (CONFIG.mode == VM_NORMAL)
-                    {
-                        if (!COMPACT)
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos,
-                                "%sLogin:%s     %s@%s\n",
-                                colCapt, colReset, username, hostname);
-                        else
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%sLog:%s %s@%s\n",
-                                colCapt, colReset, username, hostname);
-                    }
+                        outputPos += writeOutput(output + outputPos,
+                            OUTPUT_LEN - outputPos, "%s%s@%s\n",
+                            getFieldCaption(fieldsProcessed[i], colCapt,
+                                colReset, 0, 0),
+                            username, hostname);
                     else
                         outputPos += writeOutput(output + outputPos,
                             OUTPUT_LEN - outputPos, "%s%s@%s\n", icon,
@@ -1470,7 +1548,7 @@ int shorkfetch(int argc, char *argv[])
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n",
                         getFieldCaption(fieldsProcessed[i], colCapt,
-                            colReset),
+                            colReset, 0, 0),
                         dt);
                 else
                     outputPos += writeOutput(output + outputPos,
@@ -1487,16 +1565,11 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sHost:%s      %s\n",
-                            colCapt, colReset, host);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sHst:%s %s\n",
-                            colCapt, colReset, host);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        host);
                 else
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n", icon, host);
@@ -1509,16 +1582,11 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sOS:%s        %s\n",
-                            colCapt, colReset, os);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sOS:%s  %s\n",
-                            colCapt, colReset, os);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        os);
                 else
                 {
                     outputPos += writeOutput(output + outputPos,
@@ -1536,7 +1604,7 @@ int shorkfetch(int argc, char *argv[])
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n",
                         getFieldCaption(fieldsProcessed[i], colCapt,
-                            colReset),
+                            colReset, 0, 0),
                         age);
                 else
                     outputPos += writeOutput(output + outputPos,
@@ -1552,16 +1620,11 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sKernel:%s    %s\n",
-                            colCapt, colReset, kernel);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sKrn:%s %s\n",
-                            colCapt, colReset, kernel);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        kernel);
                 else
                 {
                     outputPos += writeOutput(output + outputPos,
@@ -1577,16 +1640,11 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sUptime:%s    %s\n",
-                            colCapt, colReset, uptime);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sUp:%s  %s\n",
-                            colCapt, colReset, uptime);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        uptime);
                 else
                 {
                     outputPos += writeOutput(output + outputPos,
@@ -1603,16 +1661,11 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sPackages:%s  %s\n",
-                            colCapt, colReset, pkgs);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sPkg:%s %s\n",
-                            colCapt, colReset, pkgs);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        pkgs);
                 else
                 {
                     outputPos += writeOutput(output + outputPos,
@@ -1628,37 +1681,20 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                    {
-                        if (locales->count == 1)
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos,
-                                "%sLocale:%s    %s\n", colCapt, colReset,
-                                locales->found);
-                        else
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos,
-                                "%sLocales:%s   %s\n", colCapt, colReset,
-                                locales->found);
-                    }
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sLoc:%s %s\n",
-                            colCapt, colReset, locales->found);
-                }
-                else 
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, locales->count, 0),
+                        locales->found);
+                else
                 {
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n", icon,
                         locales->found);
                 }
-            }
-            if (locales)
-            {
                 free(locales->found);
-                free(locales);
             }
+            free(locales);
         }
         else if (strcmp(fieldsProcessed[i], "scn") == 0)
         {
@@ -1666,75 +1702,25 @@ int shorkfetch(int argc, char *argv[])
             Screen *screens = getScreens(&noScreens);
             if (screens)
             {
-                int pastFirst = 0;
-                char icon[100] = {0};
-                if (CONFIG.charBullet != '\0')
-                    snprintf(icon, sizeof(icon), " %s%c%s ", colBullet,
-                        CONFIG.charBullet, colReset);
-
                 for (int j = 0; j < noScreens; j++)
                 {
                     char *screen = interpretScreen(&screens[j]);
-
                     if (screen && screen[0] != '\0')
                     {
                         if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                        {
-                            if (!COMPACT)
-                            {
-                                // No compact - no bullet - single screen
-                                if (noScreens == 1)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sScreen:%s    %s\n", colCapt,
-                                        colReset, screen);
-                                // No compact - no bullet - multiple screens
-                                // - first screen
-                                else if (!pastFirst)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sScreens:%s   %s%s\n", colCapt,
-                                        colReset, icon, screen);
-                                // No compact - no bullet - multiple screens
-                                // - subsequent screens
-                                else 
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "           %s%s\n", icon, screen);
-                            }
-                            else
-                            {
-                                // Compact - no bullet - single screen OR
-                                // multiple screens - first screen
-                                if (noScreens == 1 || !pastFirst)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sScn:%s %s\n", colCapt,
-                                        colReset, screen);
-                                // Compact - no bullet - multiple screens -
-                                // subsequent screens
-                                else 
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "     %s\n", screen);
-                            }
-                        }
+                            outputPos += writeOutput(output + outputPos,
+                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                                getFieldCaption(fieldsProcessed[i], colCapt,
+                                    colReset, noScreens, j),
+                                (COMPACT || noScreens == 1) ? "" : icon,
+                                screen);
                         else
-                        {
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos, "%s%s\n", icon,
                                 screen);
-                        }
                     }
-
                     free(screen);
-                    pastFirst = 1;
                 }
                 free(screens);
             }
@@ -1745,16 +1731,11 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sDE:%s        %s\n",
-                            colCapt, colReset, de);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sDE:%s  %s\n",
-                            colCapt, colReset, de);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        de);
                 else
                 {
                     outputPos += writeOutput(output + outputPos,
@@ -1776,16 +1757,11 @@ int shorkfetch(int argc, char *argv[])
                         snprintf(server, 32, " (X11)");
                 }
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sWM:%s        %s%s\n",
-                            colCapt, colReset, wm, server);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sWM:%s  %s\n",
-                            colCapt, colReset, wm);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        wm, server);
                 else 
                 {
                     if (!COMPACT)
@@ -1806,28 +1782,14 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos,
-                            "%sTerminal:%s  %s\n", colCapt,
-                            colReset, trm);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sTrm:%s %s\n",
-                            colCapt, colReset, trm);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        trm);
                 else
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s\n",
-                            icon, trm);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s\n",
-                            icon, trm);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n", icon, trm);
             }
             // If we don't have a terminal name, we can at least still show
             // the console size
@@ -1835,18 +1797,9 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sConsole:%s   %dx%d\n",
-                            colCapt, colReset, TERM_SIZE.ws_col,
-                            TERM_SIZE.ws_row);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sCon:%s %dx%d\n",
-                            colCapt, colReset, TERM_SIZE.ws_col,
-                            TERM_SIZE.ws_row);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption("con", colCapt, colReset, 0, 0), trm);
                 else
                 {
                     if (!COMPACT)
@@ -1869,21 +1822,14 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sShell:%s     %s\n",
-                            colCapt, colReset, shell);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sSh:%s  %s\n",
-                            colCapt, colReset, shell);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        shell);
                 else
-                {
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n", icon, shell);
-                }
             }
             free(shell);
         }
@@ -1893,17 +1839,11 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos,
-                            "%sCPU:%s       %s\n", colCapt, colReset,
-                            cpuStr);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sCPU:%s %s\n",
-                            colCapt, colReset, cpuStr);
-                }
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        cpuStr);
                 else
                 {
                     outputPos += writeOutput(output + outputPos,
@@ -1922,7 +1862,7 @@ int shorkfetch(int argc, char *argv[])
                     outputPos += writeOutput(output + outputPos,
                         OUTPUT_LEN - outputPos, "%s%s\n",
                         getFieldCaption(fieldsProcessed[i], colCapt,
-                            colReset),
+                            colReset, 0, 0),
                         arch);
                 else
                     outputPos += writeOutput(output + outputPos,
@@ -1937,66 +1877,25 @@ int shorkfetch(int argc, char *argv[])
             GPUIDs *gpus = getGPUs(&noGPUs);
             if (gpus && noGPUs > 0)
             {
-                int pastFirst = 0;
-                char icon[100] = {0};
-                if (CONFIG.charBullet != '\0')
-                    snprintf(icon, sizeof(icon), " %s%c%s ", colBullet,
-                        CONFIG.charBullet, colReset);
-
                 for (int j = 0; j < noGPUs; j++)
                 {
                     char *gpuStr = interpretGPU(&gpus[j], cpuStr, os);
-
                     if (gpuStr && gpuStr[0] != '\0')
                     {
                         if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                        {
-                            if (!COMPACT)
-                            {
-                                if (noGPUs == 1)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sGPU:%s       %s\n", colCapt,
-                                        colReset, gpuStr);
-                                else if (!pastFirst)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sGPUs:%s      %s%s\n", colCapt,
-                                        colReset, icon, gpuStr);
-                                else
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "           %s%s\n", icon, gpuStr);
-                            }
-                            else
-                            {
-                                if (noGPUs == 1 || !pastFirst)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sGPU:%s %s\n", colCapt,
-                                        colReset, gpuStr);
-                                else
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "     %s\n", gpuStr);
-                            }
-                        }
+                            outputPos += writeOutput(output + outputPos,
+                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                                getFieldCaption(fieldsProcessed[i], colCapt,
+                                    colReset, noGPUs, j),
+                                (COMPACT || noGPUs == 1) ? "" : icon,
+                                gpuStr);
                         else
-                        {
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos, "%s%s\n", icon,
                                 gpuStr);
-                        }
                     }
-
                     free(gpuStr);
-                    pastFirst = 1;
                 }
             }
             // If we found no GPUs the "traditional" way, at least check if
@@ -2031,17 +1930,12 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sRAM:%s       %s\n",
-                            colCapt, colReset, ram);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sRAM:%s %s\n",
-                            colCapt, colReset, ram);
-                }
-                else 
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        ram);
+                else
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
@@ -2064,17 +1958,12 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sSwap:%s      %s\n",
-                            colCapt, colReset, swap);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sSwp:%s %s\n",
-                            colCapt, colReset, swap);
-                }
-                else 
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        swap);
+                else
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
@@ -2093,62 +1982,18 @@ int shorkfetch(int argc, char *argv[])
             Disks *disks = getDisks();
             if (disks && disks->count > 0)
             {
-                int pastFirst = 0;
-                char icon[100] = {0};
-                if (CONFIG.charBullet != '\0')
-                    snprintf(icon, sizeof(icon), " %s%c%s ", colBullet,
-                        CONFIG.charBullet, colReset);
-
-                for (int i = 0; i < disks->count; i++)
+                for (int j = 0; j < disks->count; j++)
                 {
-                    if (disks->found[i][0] != '\0')
+                    if (disks->found[j][0] != '\0')
                     {
                         if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                        {
-                            if (!COMPACT)
-                            {
-                                // No compact - no bullet - single disk
-                                if (disks->count == 1)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sDisk:%s      %s\n", colCapt,
-                                        colReset, disks->found[i]);
-                                // No compact - no bullet - multiple disks -
-                                // first disk
-                                else if (!pastFirst)
-                                    outputPos += writeOutput(output + 
-                                        outputPos, OUTPUT_LEN - outputPos,
-                                        "%sDisks:%s     %s%s\n", colCapt,
-                                        colReset, icon, disks->found[i]);
-                                // No compact - no bullet - multiple disks -
-                                // subsequent disks
-                                else 
-                                    outputPos += writeOutput(output +
-                                        outputPos, OUTPUT_LEN - outputPos,
-                                        "           %s%s\n", icon,
-                                        disks->found[i]);
-                            }
-                            else
-                            {
-                                // Compact - no bullet - single disks OR
-                                // multiple disks - first screen
-                                if (disks->count == 1 || !pastFirst)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sDsk:%s %s\n", colCapt,
-                                        colReset, disks->found[i]);
-                                // Compact - no bullet - multiple disks -
-                                // subsequent disks
-                                else 
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos, "     %s\n",
-                                        disks->found[i]);
-                            }
-                        }
+                            outputPos += writeOutput(output + outputPos,
+                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                                getFieldCaption(fieldsProcessed[i], colCapt,
+                                    colReset, disks->count, j),
+                                (COMPACT || disks->count == 1) ? "" : icon,
+                                disks->found[j]);
                         else
                         {
                             outputPos += writeOutput(output + outputPos,
@@ -2156,7 +2001,6 @@ int shorkfetch(int argc, char *argv[])
                                 disks->found[i]);
                         }
                     }
-                    pastFirst = 1;
                 }
             }
             free(disks);
@@ -2169,17 +2013,12 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sRoot:%s      %s\n",
-                            colCapt, colReset, root);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s/:%s   %s\n",
-                            colCapt, colReset, root);
-                }
-                else 
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        root);
+                else
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
@@ -2200,69 +2039,27 @@ int shorkfetch(int argc, char *argv[])
 
             if (batteries && noBatteries > 0)
             {
-                int pastFirst = 0;
-                char icon[100] = {0};
-                if (CONFIG.charBullet != '\0')
-                    snprintf(icon, sizeof(icon), " %s%c%s ", colBullet,
-                        CONFIG.charBullet, colReset);
-
                 for (int j = 0; j < noBatteries; j++)
                 {
                     char *batteryStr = interpretBattery(&batteries[j],
                         colPctHigh, colPctMed, colPctLow, colPlhldr,
                         colReset);
-
                     if (batteryStr && batteryStr[0] != '\0')
                     {
                         if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                        {
-                            if (!COMPACT)
-                            {
-                                if (noBatteries == 1)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sBattery:%s   %s\n", colCapt,
-                                        colReset, batteryStr);
-                                else if (!pastFirst)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sBatteries:%s %s%s\n", colCapt,
-                                        colReset, icon, batteryStr);
-                                else
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "           %s%s\n", icon,
-                                        batteryStr);
-                            }
-                            else
-                            {
-                                if (noBatteries == 1 || !pastFirst)
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "%sBat:%s %s\n", colCapt,
-                                        colReset, batteryStr);
-                                else
-                                    outputPos += writeOutput(
-                                        output + outputPos,
-                                        OUTPUT_LEN - outputPos,
-                                        "     %s\n", batteryStr);
-                            }
-                        }
+                            outputPos += writeOutput(output + outputPos,
+                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                                getFieldCaption(fieldsProcessed[i], colCapt,
+                                    colReset, noBatteries, j),
+                                (COMPACT || noBatteries == 1) ? "" : icon,
+                                batteryStr);
                         else
-                        {
                             outputPos += writeOutput(output + outputPos,
                                 OUTPUT_LEN - outputPos, "%s%s\n", icon,
                                 batteryStr);
-                        }
                     }
-
                     free(batteryStr);
-                    pastFirst = 1;
                 }
             }
             free(batteries);
@@ -2274,17 +2071,12 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sLocal IP:%s  %s\n",
-                            colCapt, colReset, localIP);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sLIP:%s %s\n",
-                            colCapt, colReset, localIP);
-                }
-                else 
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        localIP);
+                else
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
@@ -2305,17 +2097,12 @@ int shorkfetch(int argc, char *argv[])
             {
                 if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sExt. IP:%s   %s\n",
-                            colCapt, colReset, extIP);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sXIP:%s %s\n",
-                            colCapt, colReset, extIP);
-                }
-                else 
+                    outputPos += writeOutput(output + outputPos,
+                        OUTPUT_LEN - outputPos, "%s%s\n",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 0, 0),
+                        extIP);
+                else
                 {
                     if (!COMPACT)
                         outputPos += writeOutput(output + outputPos,
