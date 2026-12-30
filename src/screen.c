@@ -60,28 +60,28 @@ static Screen *getScreensViaDRM(int *count)
             // Prepare to test connector status
             snprintf(path, PATH_MAX, "/sys/class/drm/%s/status",
                 entry->d_name);
-            FILE *fStream = fopen(path, "r");
-            if (!fStream)
+            FILE *stream = fopen(path, "r");
+            if (!stream)
                 continue;
 
             // Move on if anything but "connected"
             char status[64] = {0};
-            fgets(status, 64, fStream);
-            fclose(fStream);
+            fgets(status, 64, stream);
+            fclose(stream);
             if (strncmp(status, "connected", 9) != 0)
                 continue;
 
             // Prepare to parse /sys/class/drm/%s/modes
             snprintf(path, PATH_MAX, "/sys/class/drm/%s/modes",
                 entry->d_name);
-            fStream = fopen(path, "r");
-            if (!fStream)
+            stream = fopen(path, "r");
+            if (!stream)
                 continue;
 
             // Parse mode for resolution (first fallback)
             char mode[64] = {0};
-            fgets(mode, 64, fStream);
-            fclose(fStream);
+            fgets(mode, 64, stream);
+            fclose(stream);
             int pResX = 0, pResY = 0;
             sscanf(mode, "%dx%d", &pResX, &pResY);
 
@@ -91,11 +91,11 @@ static Screen *getScreensViaDRM(int *count)
                 entry->d_name);
             unsigned char edid[128] = {0};
             size_t len = 0;
-            fStream = fopen(path, "rb");
-            if (fStream)
+            stream = fopen(path, "rb");
+            if (stream)
             {
-                len = fread(edid, 1, sizeof(edid), fStream);
-                fclose(fStream);
+                len = fread(edid, 1, sizeof(edid), stream);
+                fclose(stream);
             }
             int pRefresh = 0, pPhysX = 0, pPhysY = 0;
 
@@ -127,11 +127,11 @@ static Screen *getScreensViaDRM(int *count)
             snprintf(path, PATH_MAX, "/sys/class/drm/%s/connector_id",
                 entry->d_name);
             struct drm_mode_get_connector conn = {0};
-            fStream = fopen(path, "r");
-            if (fStream)
+            stream = fopen(path, "r");
+            if (stream)
             {
-                fscanf(fStream, "%u", &conn.connector_id);
-                fclose(fStream);
+                fscanf(stream, "%u", &conn.connector_id);
+                fclose(stream);
             }
 
             // Open the card that "owns" the connector
@@ -229,8 +229,8 @@ static Screen *getScreensViaDRM(int *count)
  */
 static Screen *getScreensViaXrandr(int *count)
 {
-    FILE *fStream = popen("xrandr --current 2>/dev/null", "r");
-    if (!fStream)
+    FILE *stream = popen("xrandr --current 2>/dev/null", "r");
+    if (!stream)
         return NULL;
 
     Screen *screens = NULL;
@@ -241,7 +241,7 @@ static Screen *getScreensViaXrandr(int *count)
     char buffer[512];
 
     while ((current || *count < MAX_SCREENS) &&
-        fgets(buffer, sizeof(buffer), fStream))
+        fgets(buffer, sizeof(buffer), stream))
     {
         // An unindented line means new block
         if (buffer[0] != ' ')
@@ -308,7 +308,7 @@ static Screen *getScreensViaXrandr(int *count)
         }
 
     }
-    pclose(fStream);
+    pclose(stream);
 
     return screens;
 }

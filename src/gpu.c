@@ -786,11 +786,11 @@ char *interpretGPU(GPUIDs *gpu, const char *cpu, const char *os)
 
         for (int i = 0; i < 2; i++)
         {
-            FILE *fStream = fopen(amdGPUIDs[i], "r");
-            if (!fStream) continue;
+            FILE *stream = fopen(amdGPUIDs[i], "r");
+            if (!stream) continue;
 
             char line[256];
-            while (fgets(line, sizeof(line), fStream))
+            while (fgets(line, sizeof(line), stream))
             {
                 if (line[0] == '#' || line[0] == '\n')
                     continue;
@@ -807,12 +807,12 @@ char *interpretGPU(GPUIDs *gpu, const char *cpu, const char *os)
                         strncpy(gpuStr, tmp, GPU_NAME_LEN - 1);
                         gpuStr[GPU_NAME_LEN - 1] = '\0';
                         free(tmp);
-                        fclose(fStream);
+                        fclose(stream);
                         return gpuStr;
                     }
                 }
             }
-            fclose(fStream);
+            fclose(stream);
         }
     }
 #else
@@ -850,8 +850,8 @@ char *interpretGPU(GPUIDs *gpu, const char *cpu, const char *os)
 
     if (pciids)
     {
-        FILE *fStream = fopen(pciids, "r");
-        if (!fStream)
+        FILE *stream = fopen(pciids, "r");
+        if (!stream)
         {
             snprintf(gpuStr, GPU_NAME_LEN, "%04x:%04x", gpu->vendor,
                 gpu->device);
@@ -866,7 +866,7 @@ char *interpretGPU(GPUIDs *gpu, const char *cpu, const char *os)
         sprintf(deviceHex, "%04x", gpu->device);
 
         char buffer[128];
-        while (fgets(buffer, sizeof(buffer), fStream))
+        while (fgets(buffer, sizeof(buffer), stream))
         {
             if (buffer[0] == '#' || buffer[0] == 'C' || buffer[0] == '\0')
                 continue;
@@ -899,7 +899,7 @@ char *interpretGPU(GPUIDs *gpu, const char *cpu, const char *os)
                 }
             }
         }
-        fclose(fStream);
+        fclose(stream);
 
         if (vendor && device)
             snprintf(gpuStr, GPU_NAME_LEN, "%s",

@@ -13,6 +13,7 @@
 
 
 
+#include "../shorkcommon/colours.h"
 #include "../shorkcommon/general.h"
 
 #include "conf.h"
@@ -84,6 +85,57 @@ const int POSSIBLE_FIELDS_LEN = sizeof(POSSIBLE_FIELDS) /
 
 
 /**
+ * Parses a whole number read from shorkfetch.conf. If the input is out of
+ * bounds or invalid, a fallback is used in its place.
+ * @param str Input string to parse
+ * @param min Lowest accepted value
+ * @param max Highest accepted value
+ * @param fallback Value to return if input is invalid
+ * @return Parsed number; fallback if out of bounds or invalid
+ */
+static int parseInt(const char *str, int min, int max, int fallback)
+{
+    char *end;
+    long val = strtol(str, &end, 10);
+    if (end == str || *end != '\0' || val < min || val > max)
+        return fallback;
+    return (int)val;
+}
+
+/**
+ * Parses a single printable ASCII character read from shorkfetch.conf.
+ * @param str Input string to parse
+ * @param empty Value to return if input is blank
+ * @param fallback Value to return if input is invalid
+ * @return Parsed character; empty if blank; fallback longer than one char
+ *         or not printable ASCII
+ */
+static char parseChar(const char *str, char empty, char fallback)
+{
+    if (str[0] == '\0')
+        return empty;
+    if (str[1] != '\0' || str[0] < ' ' || str[0] > '~')
+        return fallback;
+    return str[0];
+}
+
+/**
+ * Validates a SHORKMENU colour name read from shorkfetch.conf. dest is left
+ * unchanged if the colour name isn't recognised.
+ * @param val Input string to validate
+ * @param dest String of CONF_COL_LEN bytes to copy the name into
+ */
+static void parseColour(char *val, char *dest)
+{
+    char *esc = validateColour(val);
+    if (esc)
+        snprintf(dest, CONF_COL_LEN, "%s", val);
+    free(esc);
+}
+
+
+
+/**
  * Deletes shorkfetch.conf.
  * @return 1 if deleted successfully; 0 if not
  */
@@ -131,7 +183,8 @@ int launchConf(void)
 }
 
 /**
- * Reads shorkfetch.conf.
+ * Reads shorkfetch.conf. Settings with invalid values are ignored, leaving
+ * what conf already holds.
  */
 void readConf(Config *conf)
 {
@@ -140,117 +193,109 @@ void readConf(Config *conf)
         getenv("HOME"));
 
     FILE *stream = fopen(path, "r");
-    if (stream)
+    if (!stream)
+        return;
+
+    char line[1024];
+    while (fgets(line, sizeof(line), stream))
     {
-        char line[1024];
-        while (fgets(line, sizeof(line), stream))
+        line[strcspn(line, "\r\n")] = '\0';
+
+        char *eq = strchr(line, '=');
+        if (!eq)
+            continue;
+        *eq = '\0';
+
+        char *key = line;
+        char *value = eq + 1;
+
+        if (strcmp(key, "ver") == 0)
+            snprintf(conf->ver, CONF_VER_LEN, "%s", value);
+        else if (strcmp(key, "artExpr") == 0)
+            conf->artExpr = parseInt(value, 0, SE_COUNT - 1, conf->artExpr);
+        else if (strcmp(key, "barSize") == 0)
+            conf->barSize = parseInt(value, CONF_BAR_SIZE_MIN,
+                CONF_BAR_SIZE_MAX, conf->barSize);
+        else if (strcmp(key, "charBar") == 0)
+            conf->charBar = parseChar(value, ' ', conf->charBar);
+        else if (strcmp(key, "charBullet") == 0)
+            conf->charBullet = parseChar(value, '\0', conf->charBullet);
+        else if (strcmp(key, "charPlhldr") == 0)
+            conf->charPlhldr = parseChar(value, ' ', conf->charPlhldr);
+        else if (strcmp(key, "charSep") == 0)
+            conf->charSep = parseChar(value, ' ', conf->charSep);
+        else if (strcmp(key, "colArt") == 0)
+            parseColour(value, conf->colArt);
+        else if (strcmp(key, "colBullet") == 0)
+            parseColour(value, conf->colBullet);
+        else if (strcmp(key, "colCapt") == 0)
+            parseColour(value, conf->colCapt);
+        else if (strcmp(key, "colPctHigh") == 0)
+            parseColour(value, conf->colPctHigh);
+        else if (strcmp(key, "colPctLow") == 0)
+            parseColour(value, conf->colPctLow);
+        else if (strcmp(key, "colPctMed") == 0)
+            parseColour(value, conf->colPctMed);
+        else if (strcmp(key, "colPlhldr") == 0)
+            parseColour(value, conf->colPlhldr);
+        else if (strcmp(key, "colSep") == 0)
+            parseColour(value, conf->colSep);
+        else if (strcmp(key, "compact") == 0)
+            conf->compact = parseInt(value, 0, 1, conf->compact);
+        else if (strcmp(key, "dtCapt") == 0)
+            conf->dtCapt = parseInt(value, 0, DTFC_COUNT - 1, conf->dtCapt);
+        else if (strcmp(key, "dtFormat") == 0)
         {
-            if (line[0] == '\n') continue;
-            line[strcspn(line, "\n")] = '\0';
-
-            char *eq = strchr(line, '=');
-            if (!eq) continue;
-            *eq = '\0';
-
-            char *key = line;
-            char *value = eq + 1;
-
-            if (strcmp(key, "ver") == 0)
-                snprintf(conf->ver, CONF_VER_LEN, "%s", value);
-            else if (strcmp(key, "artExpr") == 0)
-                conf->artExpr = atoi(value);
-            else if (strcmp(key, "barSize") == 0)
-                conf->barSize = atoi(value);
-            else if (strcmp(key, "charBar") == 0)
-                conf->charBar = value[0] ? value[0] : ' ';
-            else if (strcmp(key, "charBullet") == 0)
-                conf->charBullet = value[0];
-            else if (strcmp(key, "charPlhldr") == 0)
-                conf->charPlhldr = value[0] ? value[0] : ' ';
-            else if (strcmp(key, "charSep") == 0)
-                conf->charSep = value[0] ? value[0] : ' ';
-            else if (strcmp(key, "colArt") == 0)
-                snprintf(conf->colArt, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "colBullet") == 0)
-                snprintf(conf->colBullet, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "colCapt") == 0)
-                snprintf(conf->colCapt, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "colPctHigh") == 0)
-                snprintf(conf->colPctHigh, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "colPctLow") == 0)
-                snprintf(conf->colPctLow, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "colPctMed") == 0)
-                snprintf(conf->colPctMed, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "colPlhldr") == 0)
-                snprintf(conf->colPlhldr, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "colSep") == 0)
-                snprintf(conf->colSep, CONF_COL_LEN, "%s", value);
-            else if (strcmp(key, "compact") == 0)
-                conf->compact = atoi(value);
-            else if (strcmp(key, "dtCapt") == 0)
-                conf->dtCapt = atoi(value);
-            else if (strcmp(key, "dtFormat") == 0)
-                snprintf(conf->dtFormat, CONF_DT_FORMAT_LEN, "%s", value);
-            else if (strcmp(key, "fields") == 0)
-                snprintf(conf->fields, CONF_FIELDS_LEN, "%s", value);
-            else if (strcmp(key, "maxDataUnit") == 0)
-                conf->maxDataUnit = value[0];
-            else if (strcmp(key, "maxTimeUnit") == 0)
-                conf->maxTimeUnit = value[0];
-            else if (strcmp(key, "mode") == 0)
-                conf->mode = atoi(value);
-            else if (strcmp(key, "pctType") == 0)
-                conf->pctType = atoi(value);
-            else if (strcmp(key, "showABD") == 0)
-                conf->showABD = atoi(value);
-            else if (strcmp(key, "showArt") == 0)
-                conf->showArt = atoi(value);
-            else if (strcmp(key, "showCPUArch") == 0)
-                conf->showCPUArch = atoi(value);
-            else if (strcmp(key, "showEsc") == 0)
-                conf->showEsc = atoi(value);
-            else if (strcmp(key, "showIHA") == 0)
-                conf->showIHA = atoi(value);
-            else if (strcmp(key, "showIP") == 0)
-                conf->showIP = atoi(value);
-            else if (strcmp(key, "showOSArch") == 0)
-                conf->showOSArch = atoi(value);
-            else if (strcmp(key, "showRev") == 0)
-                conf->showRev = atoi(value);
-            else if (strcmp(key, "suppVerWarning") == 0)
-                conf->suppVerWarning = atoi(value);
-            else if (strcmp(key, "useAMD64Nomen") == 0)
-                conf->useAMD64Nomen = atoi(value);
+            if (value[0] && strlen(value) < CONF_DT_FORMAT_LEN)
+                strcpy(conf->dtFormat, value);
         }
-        fclose(stream);
-        LOADED_CONF = 1;
+        else if (strcmp(key, "fields") == 0)
+        {
+            if (value[0] && strlen(value) < CONF_FIELDS_LEN)
+                strcpy(conf->fields, value);
+        }
+        else if (strcmp(key, "maxDataUnit") == 0)
+        {
+            char unit = validateDataUnit(value);
+            if (unit)
+                conf->maxDataUnit = unit;
+        }
+        else if (strcmp(key, "maxTimeUnit") == 0)
+        {
+            char unit = validateTimeUnit(value);
+            if (unit)
+                conf->maxTimeUnit = unit;
+        }
+        else if (strcmp(key, "mode") == 0)
+            conf->mode = parseInt(value, 0, VM_COUNT - 1, conf->mode);
+        else if (strcmp(key, "pctType") == 0)
+            conf->pctType = parseInt(value, 0, PT_COUNT - 1, conf->pctType);
+        else if (strcmp(key, "showABD") == 0)
+            conf->showABD = parseInt(value, 0, 1, conf->showABD);
+        else if (strcmp(key, "showArt") == 0)
+            conf->showArt = parseInt(value, 0, 1, conf->showArt);
+        else if (strcmp(key, "showCPUArch") == 0)
+            conf->showCPUArch = parseInt(value, 0, 1, conf->showCPUArch);
+        else if (strcmp(key, "showEsc") == 0)
+            conf->showEsc = parseInt(value, 0, 1, conf->showEsc);
+        else if (strcmp(key, "showIHA") == 0)
+            conf->showIHA = parseInt(value, 0, 1, conf->showIHA);
+        else if (strcmp(key, "showIP") == 0)
+            conf->showIP = parseInt(value, 0, 1, conf->showIP);
+        else if (strcmp(key, "showOSArch") == 0)
+            conf->showOSArch = parseInt(value, 0, 1, conf->showOSArch);
+        else if (strcmp(key, "showRev") == 0)
+            conf->showRev = parseInt(value, 0, 1, conf->showRev);
+        else if (strcmp(key, "suppVerWarning") == 0)
+            conf->suppVerWarning = parseInt(value, 0, 1,
+                conf->suppVerWarning);
+        else if (strcmp(key, "useAMD64Nomen") == 0)
+            conf->useAMD64Nomen = parseInt(value, 0, 1,
+                conf->useAMD64Nomen);
     }
 
-    // Perform some basic validation
-    if (conf->artExpr >= SE_COUNT)
-        conf->artExpr = SE_NORMAL;
-
-    if (conf->barSize < CONF_BAR_SIZE_MIN)
-        conf->barSize = CONF_BAR_SIZE_MIN;
-    if (conf->barSize > CONF_BAR_SIZE_MAX)
-        conf->barSize = CONF_BAR_SIZE_MAX;
-
-    if (conf->dtCapt >= DTFC_COUNT)
-        conf->dtCapt = DTFC_NOW;
-
-    char possibleUnit[2] = { conf->maxDataUnit, '\0' };
-    if (validateDataUnit(possibleUnit) == '\0')
-        conf->maxDataUnit = 'p';
-
-    possibleUnit[0] = conf->maxTimeUnit;
-    if (validateTimeUnit(possibleUnit) == '\0')
-        conf->maxTimeUnit = 'd';
-
-    if (conf->pctType >= PT_COUNT)
-        conf->pctType = PT_NUM;
-
-    if (conf->mode >= VM_COUNT)
-        conf->mode = VM_NORMAL;
+    fclose(stream);
+    LOADED_CONF = 1;
 }
 
 /**

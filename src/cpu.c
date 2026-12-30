@@ -517,16 +517,16 @@ static int getIntelHybridCPU(CPUData *cpu)
                 "/sys/devices/system/cpu/cpufreq/policy%d/base_frequency",
                 i);
 
-            FILE *fStream = fopen(baseFreqPath, "r");
-            if (!fStream)
+            FILE *stream = fopen(baseFreqPath, "r");
+            if (!stream)
                 return -1;
             char buffer[bufferSize];
-            if (!fgets(buffer, bufferSize, fStream))
+            if (!fgets(buffer, bufferSize, stream))
             {
-                fclose(fStream);
+                fclose(stream);
                 return -1;
             }
-            fclose(fStream);
+            fclose(stream);
 
             for (int j = 0; j < 3; j++)
             {
@@ -589,15 +589,15 @@ static int getIntelHybridCPU(CPUData *cpu)
         for (int i = 0; i < 2; i++)
         {
             char buffer[256];
-            FILE *fStream = fopen(paths[i], "r");
-            if (!fStream)
+            FILE *stream = fopen(paths[i], "r");
+            if (!stream)
                 return -1;
-            if (!fgets(buffer, 256, fStream))
+            if (!fgets(buffer, 256, stream))
             {
-                fclose(fStream);
+                fclose(stream);
                 return -1;
             }
-            fclose(fStream);
+            fclose(stream);
 
             // Normally, there should only be one range, but just in case
             // the ranges get broken up if cpus are offline (mayhaps?), we
@@ -646,15 +646,15 @@ static int getIntelHybridCPU(CPUData *cpu)
             snprintf(tslPath, PATH_MAX, "/sys/devices/system/cpu/cpu%d/"
                 "topology/thread_siblings_list", indices[i][j]);
 
-            FILE *fStream = fopen(tslPath, "r");
-            if (!fStream)
+            FILE *stream = fopen(tslPath, "r");
+            if (!stream)
                 return -1;
-            if (!fgets(buffer, 64, fStream))
+            if (!fgets(buffer, 64, stream))
             {
-                fclose(fStream);
+                fclose(stream);
                 return -1;
             }
-            fclose(fStream);
+            fclose(stream);
 
             int first;
             if (sscanf(buffer, "%d", &first) != 1)
@@ -847,12 +847,12 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
 
 
 
-    FILE *fStream = fopen(cpuInfo, "r");
-    if (fStream)
+    FILE *stream = fopen(cpuInfo, "r");
+    if (stream)
     {
         char buffer[CPUINFO_BUFFER_LEN];
         int inFlags = 0;
-        while (fgets(buffer, sizeof(buffer), fStream))
+        while (fgets(buffer, sizeof(buffer), stream))
         {
             // Tolerate x86 flags that may wrap onto newlines
             if (inFlags)
@@ -1432,7 +1432,7 @@ CPUData *getCPU(char *cpuInfo, char **gpuFromCPU)
             }
 #endif
         }
-        fclose(fStream);
+        fclose(stream);
     }
     else 
     {

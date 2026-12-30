@@ -213,31 +213,31 @@ char *getPackages(const char *os)
     // Get Fedora-style packages by capturing rpm's output (fallback)
     if (rpmCount == 0 && isProgramInstalled("rpm", 0))
     {
-        FILE *fStream = popen("rpm -qa 2>/dev/null | wc -l", "r");
-        if (fStream)
+        FILE *stream = popen("rpm -qa 2>/dev/null | wc -l", "r");
+        if (stream)
         {
-            fscanf(fStream, "%d", &rpmCount);
-            pclose(fStream);
+            fscanf(stream, "%d", &rpmCount);
+            pclose(stream);
         }
     }
 
     // Get Nix packages by capturing nix-store's output
     if (isProgramInstalled("nix-store", 0))
     {
-        FILE *fStream = popen("nix-store -q --references "
+        FILE *stream = popen("nix-store -q --references "
             "/run/current-system/sw 2>/dev/null | wc -l", "r");
-        if (fStream)
+        if (stream)
         {
-            fscanf(fStream, "%d", &nixSysCount);
-            pclose(fStream);
+            fscanf(stream, "%d", &nixSysCount);
+            pclose(stream);
         }
 
-        fStream = popen("nix-store -qR /nix/var/nix/profiles/default "
+        stream = popen("nix-store -qR /nix/var/nix/profiles/default "
             "2>/dev/null | wc -l", "r");
-        if (fStream)
+        if (stream)
         {
-            fscanf(fStream, "%d", &nixDefCount);
-            pclose(fStream);
+            fscanf(stream, "%d", &nixDefCount);
+            pclose(stream);
         }
     }
 

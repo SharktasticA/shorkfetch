@@ -47,11 +47,11 @@ char *getOS(struct utsname u, int uStatus, char *osArch)
     os[0] = '\0';
 
     // Try os-release
-    FILE *fStream = fopen("/etc/os-release", "r");
-    if (fStream)
+    FILE *stream = fopen("/etc/os-release", "r");
+    if (stream)
     {
         char buffer[OS_LEN];
-        while (fgets(buffer, sizeof(buffer), fStream))
+        while (fgets(buffer, sizeof(buffer), stream))
         {
             if (strncmp(buffer, "PRETTY_NAME=", 12) == 0)
             {
@@ -61,17 +61,17 @@ char *getOS(struct utsname u, int uStatus, char *osArch)
                 break;
             }
         }
-        fclose(fStream);
+        fclose(stream);
     }
 
     // Try issue
     if (os[0] == '\0')
     {
-        fStream = fopen("/etc/issue", "r");
-        if (fStream)
+        stream = fopen("/etc/issue", "r");
+        if (stream)
         {
             char buffer[OS_LEN];
-            if (fgets(buffer, sizeof(buffer), fStream))
+            if (fgets(buffer, sizeof(buffer), stream))
             {
                 int len = strlen(buffer);
                 if (len > 0 && buffer[len - 1] == '\n')
@@ -82,7 +82,7 @@ char *getOS(struct utsname u, int uStatus, char *osArch)
                 strncpy(os, buffer, OS_LEN - 1);
                 os[OS_LEN - 1] = '\0';
             }
-            fclose(fStream);
+            fclose(stream);
         }
     }
 

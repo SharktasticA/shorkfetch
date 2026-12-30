@@ -62,11 +62,11 @@ char *getUptime(void)
         return NULL;
     uptime[0] = '\0'; 
 
-    FILE *fStream = fopen("/proc/uptime", "r");
-    if (fStream)
+    FILE *stream = fopen("/proc/uptime", "r");
+    if (stream)
     {
         double seconds;
-        if (fscanf(fStream, "%lf", &seconds) == 1)
+        if (fscanf(stream, "%lf", &seconds) == 1)
         {
             long totalMin = (long)seconds / 60;
             long years = 0, days = 0, hours = 0, minutes;
@@ -105,7 +105,7 @@ char *getUptime(void)
             else
                 snprintf(uptime, UPTIME_LEN, "%ldm", minutes);
         }
-        fclose(fStream);
+        fclose(stream);
     }
 
     return uptime;

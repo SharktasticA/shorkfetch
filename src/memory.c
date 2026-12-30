@@ -32,12 +32,12 @@ MemInfo getMemInfo(void)
 {
     MemInfo mi = {0};
 
-    FILE *fStream = fopen("/proc/meminfo", "r");
-    if (fStream)
+    FILE *stream = fopen("/proc/meminfo", "r");
+    if (stream)
     {
         char buffer[128];
         int parsed = 0;
-        while (fgets(buffer, sizeof(buffer), fStream) && parsed < 7)
+        while (fgets(buffer, sizeof(buffer), stream) && parsed < 7)
         {
             if (sscanf(buffer, "MemTotal: %ld", &mi.memTotal) == 1)
                 { parsed++; continue; }
@@ -55,7 +55,7 @@ MemInfo getMemInfo(void)
             else if (sscanf(buffer, "SwapFree: %ld", &mi.swapFree) == 1)
                 { parsed++; continue; }
         }
-        fclose(fStream);
+        fclose(stream);
     }
 
     return mi;

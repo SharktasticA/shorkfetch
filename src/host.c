@@ -184,12 +184,12 @@ static const struct TypeName IBM_TYPES[] = {
 static int inWSL(void)
 {
     char buffer[256] = { 0 };
-    FILE *fStream = fopen("/proc/version", "r");
-    if (!fStream)
+    FILE *stream = fopen("/proc/version", "r");
+    if (!stream)
         return -1;
 
-    size_t len = fread(buffer, 1, 255, fStream);
-    fclose(fStream);
+    size_t len = fread(buffer, 1, 255, stream);
+    fclose(stream);
     buffer[len] = '\0';
 
     // WSL kernels should always have "Microsoft" or "microsoft"
