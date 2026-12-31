@@ -20,9 +20,12 @@
 Config CONFIG = {
     "",
     SE_NORMAL,
+    1,
     9,
+    1,
     '#',
     '*',
+    ':',
     '.',
     '-',
     "bright_cyan",
@@ -51,11 +54,11 @@ Config CONFIG = {
     1,
     0,
     0,
+    1,
     0,
     0
 };
 char *HOME;
-int SHORK_LINE = 0;
 int WAYLAND_PRESENT;
 int X11_PRESENT;
 char *XDG_CURRENT_DESKTOP;

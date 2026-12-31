@@ -20,7 +20,6 @@
 #include "gpu.h"
 #include "host.h"
 
-#include <ctype.h>
 #include <dirent.h>
 #include <linux/limits.h>
 

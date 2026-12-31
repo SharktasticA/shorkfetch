@@ -29,39 +29,39 @@ void showHelp(void)
 {
     TERM_SIZE = getTerminalSize();
 
-    WORD_WRAPPED *desc = wordWrap("SHORKFETCH's menu-driven configuration "
+    WordWrapped *desc = wordWrap("SHORKFETCH's menu-driven configuration "
         "editor.\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s\n", desc->str);
     free(desc->str);
     free(desc);
 
-    WORD_WRAPPED *usage = wordWrap("Usage: shorkfetch-conf [OPTIONS]\n\n",
+    WordWrapped *usage = wordWrap("Usage: shorkfetch-conf [OPTIONS]\n\n",
         TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s", usage->str);
     free(usage->str);
     free(usage);
 
-    WORD_WRAPPED *options = wordWrap("Options:\n", TERM_SIZE.ws_col, NULL,
+    WordWrapped *options = wordWrap("Options:\n", TERM_SIZE.ws_col, NULL,
         NULL, 0, 0);
     printf("%s", options->str);
     free(options->str);
     free(options);
 
-    WORD_WRAPPED *help = wordWrap("-h, --help     Displays help "
+    WordWrapped *help = wordWrap("-h, --help     Displays help "
         "information and exits\n", TERM_SIZE.ws_col, "               ",
         NULL, 0, 0);
     printf("%s", help->str);
     free(help->str);
     free(help);
 
-    WORD_WRAPPED *reset = wordWrap("-r, --reset    Resets to default, "
+    WordWrapped *reset = wordWrap("-r, --reset    Resets to default, "
         "deletes configuration file and exits\n", TERM_SIZE.ws_col,
         "               ", NULL, 0, 0);
     printf("%s", reset->str);
     free(reset->str);
     free(reset);
 
-    WORD_WRAPPED *version = wordWrap("-v, --version  Displays version "
+    WordWrapped *version = wordWrap("-v, --version  Displays version "
         "number and exits\n", TERM_SIZE.ws_col, "               ", NULL, 0,
         0);
     printf("%s", version->str);

@@ -103,7 +103,7 @@ char *getTerminal(void)
     // processes to get the name
     if (termProgram[0] == '\0')
     {
-        PROCESS process = getParentProcess(getpid());
+        Process process = getParentProcess(getpid());
         while (process.pid > 1)
         {
             // Flags if we must not use this process as our terminal

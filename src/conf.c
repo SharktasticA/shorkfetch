@@ -213,13 +213,22 @@ void readConf(Config *conf)
             snprintf(conf->ver, CONF_VER_LEN, "%s", value);
         else if (strcmp(key, "artExpr") == 0)
             conf->artExpr = parseInt(value, 0, SE_COUNT - 1, conf->artExpr);
+        else if (strcmp(key, "artSpacing") == 0)
+            conf->artSpacing = parseInt(value, MIN_ART_SPACING,
+                MAX_ART_SPACING, conf->artSpacing);
         else if (strcmp(key, "barSize") == 0)
             conf->barSize = parseInt(value, CONF_BAR_SIZE_MIN,
                 CONF_BAR_SIZE_MAX, conf->barSize);
+        else if (strcmp(key, "captSpacing") == 0)
+            conf->captSpacing = parseInt(value, MIN_CAPT_SPACING,
+                MAX_CAPT_SPACING, conf->captSpacing);
         else if (strcmp(key, "charBar") == 0)
             conf->charBar = parseChar(value, ' ', conf->charBar);
         else if (strcmp(key, "charBullet") == 0)
             conf->charBullet = parseChar(value, '\0', conf->charBullet);
+        else if (strcmp(key, "charCaptDelim") == 0)
+            conf->charCaptDelim = parseChar(value, '\0',
+                conf->charCaptDelim);
         else if (strcmp(key, "charPlhldr") == 0)
             conf->charPlhldr = parseChar(value, ' ', conf->charPlhldr);
         else if (strcmp(key, "charSep") == 0)
@@ -292,6 +301,8 @@ void readConf(Config *conf)
         else if (strcmp(key, "suppVerWarning") == 0)
             conf->suppVerWarning = parseInt(value, 0, 1,
                 conf->suppVerWarning);
+        else if (strcmp(key, "uniformCapts") == 0)
+            conf->uniformCapts = parseInt(value, 0, 1, conf->uniformCapts);
         else if (strcmp(key, "useAMD64Nomen") == 0)
             conf->useAMD64Nomen = parseInt(value, 0, 1,
                 conf->useAMD64Nomen);
@@ -537,17 +548,21 @@ void writeConf(Config conf, int suppVerWarning)
         else if (conf.ver[0] != '\0')
             fprintf(stream, "ver=%s\n", conf.ver);
         fprintf(stream, "artExpr=%d\n", conf.artExpr);
+        fprintf(stream, "artSpacing=%d\n", conf.artSpacing);
         fprintf(stream, "barSize=%d\n", conf.barSize);
+        fprintf(stream, "captSpacing=%d\n", conf.captSpacing);
         if (conf.charBar == '\0')
             fprintf(stream, "charBar=\n");
         else
             fprintf(stream, "charBar=%c\n", conf.charBar);
-        
         if (conf.charBullet == '\0')
             fprintf(stream, "charBullet=\n");
         else
             fprintf(stream, "charBullet=%c\n", conf.charBullet);
-    
+        if (conf.charCaptDelim == '\0')
+            fprintf(stream, "charCaptDelim=\n");
+        else
+            fprintf(stream, "charCaptDelim=%c\n", conf.charCaptDelim);
         if (conf.charPlhldr == '\0')
             fprintf(stream, "charPlhldr=\n");
         else
@@ -582,6 +597,7 @@ void writeConf(Config conf, int suppVerWarning)
         fprintf(stream, "showOSArch=%d\n", conf.showOSArch);
         fprintf(stream, "showRev=%d\n", conf.showRev);
         fprintf(stream, "suppVerWarning=%d\n", suppVerWarning);
+        fprintf(stream, "uniformCapts=%d\n", conf.uniformCapts);
         fprintf(stream, "useAMD64Nomen=%d\n", conf.useAMD64Nomen);
         fprintf(stream, "useBatNums=%d\n", conf.useBatNums);
         

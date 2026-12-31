@@ -48,8 +48,7 @@
 
 
 
-#define FIELD_CAPT_SPACING      2
-#define LONGEST_FIELD_CAPT      9
+#define LONGEST_FIELD_CAPT      10
 
 
 
@@ -153,6 +152,7 @@ char *getFieldCaption(const char *field, const char *colCapt,
     const char *colReset, const int total, const int no)
 {
     char text[LONGEST_FIELD_CAPT + 1] = {0};
+
     if (strcmp(field, "log") == 0)
         snprintf(text, sizeof text, "%s", COMPACT ? "Log" : "Login");
     else if (strcmp(field, "date") == 0)
@@ -185,7 +185,7 @@ char *getFieldCaption(const char *field, const char *colCapt,
     {
         if (COMPACT)
             snprintf(text, sizeof text, "Scn");
-        else if (total == 1)
+        else if (!CONFIG.uniformCapts || total == 1)
             snprintf(text, sizeof text, "%s", "Screen");
         else if (total > 1 && no == 0)
             snprintf(text, sizeof text, "%s", "Screens");
@@ -208,7 +208,7 @@ char *getFieldCaption(const char *field, const char *colCapt,
     {
         if (COMPACT)
             snprintf(text, sizeof text, "GPU");
-        else if (total == 1)
+        else if (!CONFIG.uniformCapts || total == 1)
             snprintf(text, sizeof text, "%s", "GPU");
         else if (total > 1 && no == 0)
             snprintf(text, sizeof text, "%s", "GPUs");
@@ -221,7 +221,7 @@ char *getFieldCaption(const char *field, const char *colCapt,
     {
         if (COMPACT)
             snprintf(text, sizeof text, "Dsk");
-        else if (total == 1)
+        else if (!CONFIG.uniformCapts || total == 1)
             snprintf(text, sizeof text, "%s", "Disk");
         else if (total > 1 && no == 0)
             snprintf(text, sizeof text, "%s", "Disks");
@@ -232,7 +232,7 @@ char *getFieldCaption(const char *field, const char *colCapt,
     {
         if (COMPACT)
             snprintf(text, sizeof text, "Bat");
-        else if (total == 1)
+        else if (!CONFIG.uniformCapts || total == 1)
             snprintf(text, sizeof text, "%s", "Battery");
         else if (total > 1 && no == 0)
             snprintf(text, sizeof text, "%s", "Batteries");
@@ -244,16 +244,15 @@ char *getFieldCaption(const char *field, const char *colCapt,
     else
         return NULL;
 
-    const int visibleWidth = COMPACT ? (3 + FIELD_CAPT_SPACING) :
-        (LONGEST_FIELD_CAPT + FIELD_CAPT_SPACING);
     char formattedText[sizeof text + 1] = {0};
     if (text[0] != '\0')
-    {
-        char *colon = ":";
-        snprintf(formattedText, sizeof formattedText, "%s%s", text, colon);
-    }
+        snprintf(formattedText, sizeof formattedText, "%s%c", text,
+            CONFIG.charCaptDelim);
+    const int captWidth = (CONFIG.uniformCapts == 1) ?
+        (COMPACT ? 4 : LONGEST_FIELD_CAPT) : (int)strlen(formattedText);
+    const int visibleWidth = captWidth + CONFIG.captSpacing;
 
-    static char result[sizeof text + sizeof formattedText + 2] = {0};
+    static char result[LONGEST_FIELD_CAPT + MAX_CAPT_SPACING + 32] = {0};
     snprintf(result, sizeof result, "%s%-*s%s", colCapt, visibleWidth,
         formattedText, colReset);
     return result;
@@ -263,9 +262,8 @@ char *getFieldCaption(const char *field, const char *colCapt,
  * Frees the heap-allocated memory to all colour strings that store an ANSI
  * escape code.
  */
-void freeCols(char *colArt, char *colBullet, char *colCapt,
-    char *colPctLow, char *colPctMed, char *colPctHigh, char *colPlhldr,
-    char *colSep)
+void freeCols(char *colArt, char *colBullet, char *colCapt, char *colPctLow,
+    char *colPctMed, char *colPctHigh, char *colPlhldr, char *colSep)
 {
     free(colArt);
     free(colBullet);
@@ -277,53 +275,29 @@ void freeCols(char *colArt, char *colBullet, char *colCapt,
     free(colSep);
 }
 
-/**
- * Prints a single line of the SHORK ASCII art. It is intended to be used
- * during the "assemble output" loop when in no-escape-codes mode.
- */
-void printShorkLine(void)
-{
-    if (!CONFIG.showArt)
-        return;
-
-    int height = COMPACT ? SHORK_COMP_HEIGHT : SHORK_NORM_HEIGHT;
-    int width = COMPACT ? SHORK_COMP_WIDTH + 1 : SHORK_NORM_WIDTH + 1;
-    SHORK_EXPRESSION expr = CONFIG.artExpr;
-    if (expr < 0 || expr >= SE_COUNT)
-        expr = SE_NORMAL;
-
-    const char *art = COMPACT ? SHORKS_COMP[expr] : SHORKS_NORM[expr];
-
-    if (SHORK_LINE < height - 1)
-        printf("%s", art + SHORK_LINE++ * width);
-    else
-        printf("%*s", width - 1, "");
-    return;
-}
-
 void showHelp(void)
 {
-    WORD_WRAPPED *desc = wordWrap("A cute, shark-themed Linux fetch tool "
+    WordWrapped *desc = wordWrap("A cute, shark-themed Linux fetch tool "
         "that displays system, hardware, and environment information in a "
         "summarised format.\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s\n", desc->str);
     free(desc->str);
     free(desc);
 
-    WORD_WRAPPED *usage = wordWrap("Usage: shorkfetch [OPTIONS]\n\n",
+    WordWrapped *usage = wordWrap("Usage: shorkfetch [OPTIONS]\n\n",
         TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s", usage->str);
     free(usage->str);
     free(usage);
 
-    WORD_WRAPPED *options = wordWrap("Options:\n", TERM_SIZE.ws_col, NULL,
+    WordWrapped *options = wordWrap("Options:\n", TERM_SIZE.ws_col, NULL,
         NULL, 0, 0);
     printf("%s", options->str);
     free(options->str);
     free(options);
 
 #if defined(__x86_64__) || defined(__i386__)
-    WORD_WRAPPED *a64Nomen = wordWrap("    --a64-nomen=0|1 Disable/enable "
+    WordWrapped *a64Nomen = wordWrap("    --a64-nomen=0|1 Disable/enable "
         "AMD64 nomenclature when displaying 64-bit x86 architecture names; "
         "no assignment returns the current setting and exits\n",
         TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
@@ -331,7 +305,7 @@ void showHelp(void)
     free(a64Nomen->str);
     free(a64Nomen);
 
-    WORD_WRAPPED *abd = wordWrap("    --abd=0|1       Disable/enable AMD "
+    WordWrapped *abd = wordWrap("    --abd=0|1       Disable/enable AMD "
         "Bulldozer family-specific core counting; no assignment returns "
         "the current setting and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -340,14 +314,14 @@ void showHelp(void)
     free(abd);
 #endif
 
-    WORD_WRAPPED *art = wordWrap("    --art=0|1       Disable/enable SHORK "
+    WordWrapped *art = wordWrap("    --art=0|1       Disable/enable SHORK "
         "ASCII art; no assignment returns the current setting and exits\n",
         TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", art->str);
     free(art->str);
     free(art);
 
-    WORD_WRAPPED *artCol = wordWrap("    --art-col       Specifies a "
+    WordWrapped *artCol = wordWrap("    --art-col       Specifies a "
         "custom SHORK ASCII art colour; no assignment returns the current "
         "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
@@ -355,7 +329,7 @@ void showHelp(void)
     free(artCol->str);
     free(artCol);
 
-    WORD_WRAPPED *bar = wordWrap("    --bar           Specifies a custom "
+    WordWrapped *bar = wordWrap("    --bar           Specifies a custom "
         "single-byte character to use for filling in percentage bars with; "
         "empty assignment makes blank bars instead; no assignment returns "
         "the current character and exits\n", TERM_SIZE.ws_col,
@@ -364,7 +338,7 @@ void showHelp(void)
     free(bar->str);
     free(bar);
 
-    WORD_WRAPPED *barSize = wordWrap("    --bar-size      Specifies a "
+    WordWrapped *barSize = wordWrap("    --bar-size      Specifies a "
         "custom percentage bar size between 3 and 18; no assignment "
         "returns the current size and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -372,7 +346,7 @@ void showHelp(void)
     free(barSize->str);
     free(barSize);
 
-    WORD_WRAPPED *batNums = wordWrap("    --bat-nums=0|1  Disable/enable "
+    WordWrapped *batNums = wordWrap("    --bat-nums=0|1  Disable/enable "
         "battery numbers instead of brand and model names; no "
         "assignment returns the current setting and exits\n",
         TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
@@ -380,7 +354,7 @@ void showHelp(void)
     free(batNums->str);
     free(batNums);
 
-    WORD_WRAPPED *bullet = wordWrap("    --bullet        Specifies a "
+    WordWrapped *bullet = wordWrap("    --bullet        Specifies a "
         "custom single-byte character to use with bulleted list mode and "
         "sublists; empty assignment allows lists with no bullet; no "
         "assignment returns the current character and exits\n",
@@ -389,7 +363,7 @@ void showHelp(void)
     free(bullet->str);
     free(bullet);
 
-    WORD_WRAPPED *bulletCol = wordWrap("    --bullet-col    Specifies a "
+    WordWrapped *bulletCol = wordWrap("    --bullet-col    Specifies a "
         "custom bullet-point colour; no assignment returns the current "
         "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
@@ -397,7 +371,7 @@ void showHelp(void)
     free(bulletCol->str);
     free(bulletCol);
 
-    WORD_WRAPPED *captCol = wordWrap("    --capt-col      Specifies a "
+    WordWrapped *captCol = wordWrap("    --capt-col      Specifies a "
         "custom field caption colour; no assignment returns the current "
         "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
@@ -405,21 +379,21 @@ void showHelp(void)
     free(captCol->str);
     free(captCol);
 
-    WORD_WRAPPED *compact = wordWrap("    --compact=0|1   Disable/enable "
+    WordWrapped *compact = wordWrap("    --compact=0|1   Disable/enable "
         "compact view; no assignment returns the current setting and "
         "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", compact->str);
     free(compact->str);
     free(compact);
 
-    WORD_WRAPPED *conf = wordWrap("-c, --conf          Launches SHORKFETCH "
+    WordWrapped *conf = wordWrap("-c, --conf          Launches SHORKFETCH "
         "Configurator and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", conf->str);
     free(conf->str);
     free(conf);
 
-    WORD_WRAPPED *conNames = wordWrap("    --con-names=0|1 Disable/enable "
+    WordWrapped *conNames = wordWrap("    --con-names=0|1 Disable/enable "
         "screen connector names; no assignment returns the current setting "
         "and exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0,
         0);
@@ -427,7 +401,7 @@ void showHelp(void)
     free(conNames->str);
     free(conNames);
 
-    WORD_WRAPPED *cpuArch = wordWrap("    --cpu-arch=0|1  Disable/enable "
+    WordWrapped *cpuArch = wordWrap("    --cpu-arch=0|1  Disable/enable "
         "CPU architecture name in the CPU field; no assignment returns the "
         "current setting and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -435,7 +409,7 @@ void showHelp(void)
     free(cpuArch->str);
     free(cpuArch);
 
-    WORD_WRAPPED *dataUnit = wordWrap("    --data-unit     Specifies the "
+    WordWrapped *dataUnit = wordWrap("    --data-unit     Specifies the "
         "largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, "
         "[g]ibi, [t]ebi, [p]ebi (default); no assignment returns the "
         "current unit and exits\n", TERM_SIZE.ws_col,
@@ -444,7 +418,7 @@ void showHelp(void)
     free(dataUnit->str);
     free(dataUnit);
 
-    WORD_WRAPPED *dtCapt = wordWrap("    --dt-capt       Specifies "
+    WordWrapped *dtCapt = wordWrap("    --dt-capt       Specifies "
         "the current date & time field's caption: \"&\" (\"Datetime\", "
         "default), \"d\" (\"Date\"), \"n\" (\"Now\"), \"t\" (\"Time\"); no "
         "assignment returns the current option and exits\n",
@@ -453,7 +427,7 @@ void showHelp(void)
     free(dtCapt->str);
     free(dtCapt);
 
-    WORD_WRAPPED *dtFormat = wordWrap("    --dt-format     Specifies the "
+    WordWrapped *dtFormat = wordWrap("    --dt-format     Specifies the "
         "strftime-style datetime format the current date & time field "
         "should use; no assignment returns the current format and exits\n",
         TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
@@ -461,7 +435,7 @@ void showHelp(void)
     free(dtFormat->str);
     free(dtFormat);
 
-    WORD_WRAPPED *esc = wordWrap("    --esc=0|1       Disable/enable ANSI "
+    WordWrapped *esc = wordWrap("    --esc=0|1       Disable/enable ANSI "
         "escape codes and colour features; no assignment returns the "
         "current setting and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -469,7 +443,7 @@ void showHelp(void)
     free(esc->str);
     free(esc);
 
-    WORD_WRAPPED *expr = wordWrap("    --expr          Specifies a custom "
+    WordWrapped *expr = wordWrap("    --expr          Specifies a custom "
         "SHORK ASCII art expression; no assignment returns the current "
         "expression and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
@@ -477,7 +451,7 @@ void showHelp(void)
     free(expr->str);
     free(expr);
 
-    WORD_WRAPPED *fields = wordWrap("    --fields        Specifies a custom "
+    WordWrapped *fields = wordWrap("    --fields        Specifies a custom "
         "fields list and order; no assignment returns list of current "
         "fields and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
@@ -485,14 +459,14 @@ void showHelp(void)
     free(fields->str);
     free(fields);
 
-    WORD_WRAPPED *help = wordWrap("-h, --help          Displays help "
+    WordWrapped *help = wordWrap("-h, --help          Displays help "
         "information and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", help->str);
     free(help->str);
     free(help);
 
-    WORD_WRAPPED *highCol = wordWrap("    --high-col      Specifies a "
+    WordWrapped *highCol = wordWrap("    --high-col      Specifies a "
         "custom high data/low charge percentage colour; no assignment "
         "returns the current colour and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -501,7 +475,7 @@ void showHelp(void)
     free(highCol);
 
 #if defined(__x86_64__) || defined(__i386__)
-    WORD_WRAPPED *iha = wordWrap("    --iha=0|1       Disable/enable Intel "
+    WordWrapped *iha = wordWrap("    --iha=0|1       Disable/enable Intel "
         "Hybrid Architecture-specific core counting; no assignment returns "
         "the current setting and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -510,14 +484,14 @@ void showHelp(void)
     free(iha);
 #endif
 
-    WORD_WRAPPED *ip = wordWrap("    --ip=0|1        Disable/enable IP "
+    WordWrapped *ip = wordWrap("    --ip=0|1        Disable/enable IP "
         "address fields; no assignment returns the current setting and "
         "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", ip->str);
     free(ip->str);
     free(ip);
 
-    WORD_WRAPPED *lowCol = wordWrap("    --low-col       Specifies a custom "
+    WordWrapped *lowCol = wordWrap("    --low-col       Specifies a custom "
         "low data/high charge percentage colour; no assignment returns the "
         "current colour and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -525,7 +499,7 @@ void showHelp(void)
     free(lowCol->str);
     free(lowCol);
 
-    WORD_WRAPPED *medCol = wordWrap("    --med-col       Specifies a custom "
+    WordWrapped *medCol = wordWrap("    --med-col       Specifies a custom "
         "medium percentage colour; no assignment returns the current "
         "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
         0, 0);
@@ -533,7 +507,7 @@ void showHelp(void)
     free(medCol->str);
     free(medCol);
 
-    WORD_WRAPPED *mode = wordWrap("-m, --mode          Specifies which view "
+    WordWrapped *mode = wordWrap("-m, --mode          Specifies which view "
         "mode to use: [n]ormal (default), [b]ullet list; no assignment "
         "returns the current mode and exits\n",
         TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
@@ -541,7 +515,7 @@ void showHelp(void)
     free(mode->str);
     free(mode);
 
-    WORD_WRAPPED *pct = wordWrap("    --pct           Selects which "
+    WordWrapped *pct = wordWrap("    --pct           Selects which "
         "percentage type to use: [n]umeric (default), [b]ar, n[o]ne; no "
         "assignment returns the current type and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -549,7 +523,7 @@ void showHelp(void)
     free(pct->str);
     free(pct);
 
-    WORD_WRAPPED *plhd = wordWrap("    --plhd          Specifies a custom "
+    WordWrapped *plhd = wordWrap("    --plhd          Specifies a custom "
         "single-byte character to use for placeholders; empty assignment "
         "makes blank placeholders instead; no assignment returns the "
         "current character and exits\n", TERM_SIZE.ws_col,
@@ -558,14 +532,14 @@ void showHelp(void)
     free(plhd->str);
     free(plhd);
 
-    WORD_WRAPPED *plhdCol = wordWrap("    --plhd-col      Specifies a "
+    WordWrapped *plhdCol = wordWrap("    --plhd-col      Specifies a "
         "placeholder colour; no assignment returns the current colour and "
         "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", plhdCol->str);
     free(plhdCol->str);
     free(plhdCol);
 
-    WORD_WRAPPED *osArch = wordWrap("    --os-arch=0|1   Disable/enable OS "
+    WordWrapped *osArch = wordWrap("    --os-arch=0|1   Disable/enable OS "
         "compiled architecture in the OS field; no assignment "
         "returns the current setting and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
@@ -573,7 +547,7 @@ void showHelp(void)
     free(osArch->str);
     free(osArch);
 
-    WORD_WRAPPED *reset = wordWrap("-r, --reset         Resets to default, "
+    WordWrapped *reset = wordWrap("-r, --reset         Resets to default, "
         "deletes configuration file and exits\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
     printf("%s", reset->str);
@@ -581,7 +555,7 @@ void showHelp(void)
     free(reset);
 
 #if defined(__aarch64__) || defined(__arm__)
-    WORD_WRAPPED *rev = wordWrap("    --rev=0|1       Disable/enable "
+    WordWrapped *rev = wordWrap("    --rev=0|1       Disable/enable "
         "showing ARM revision numbers; no assignment returns the current "
         "setting and exits\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
@@ -590,14 +564,14 @@ void showHelp(void)
     free(rev);
 #endif
 
-    WORD_WRAPPED *save = wordWrap("-s, --save          Saves chosen "
+    WordWrapped *save = wordWrap("-s, --save          Saves chosen "
         "options to a configuration file\n", TERM_SIZE.ws_col,
         "                    ", NULL, 0, 0);
     printf("%s", save->str);
     free(save->str);
     free(save);
 
-    WORD_WRAPPED *sep = wordWrap("    --sep           Specifies a custom "
+    WordWrapped *sep = wordWrap("    --sep           Specifies a custom "
         "single-byte character to use for separators; empty assignment "
         "makes blank lines instead; no assignment returns the current "
         "character and exits\n", TERM_SIZE.ws_col, "                    ",
@@ -606,14 +580,14 @@ void showHelp(void)
     free(sep->str);
     free(sep);
 
-    WORD_WRAPPED *sepCol = wordWrap("    --sep-col       Specifies a "
+    WordWrapped *sepCol = wordWrap("    --sep-col       Specifies a "
         "custom separator colour; no assignment returns the current colour "
         "and exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
     printf("%s", sepCol->str);
     free(sepCol->str);
     free(sepCol);
 
-    WORD_WRAPPED *timeUnit = wordWrap("    --time-unit     Specifies the "
+    WordWrapped *timeUnit = wordWrap("    --time-unit     Specifies the "
         "largest time unit that can be displayed: [y]ears (default), "
         "[d]ays, [h]ours, [m]inutes; no assignment returns the current "
         "unit and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
@@ -622,14 +596,14 @@ void showHelp(void)
     free(timeUnit->str);
     free(timeUnit);
 
-    WORD_WRAPPED *version = wordWrap("-v, --version       Displays version "
+    WordWrapped *version = wordWrap("-v, --version       Displays version "
         "number and exits\n\n", TERM_SIZE.ws_col, "                    ",
         NULL, 0, 0);
     printf("%s", version->str);
     free(version->str);
     free(version);
 
-    WORD_WRAPPED *colours = wordWrap("Colours: off, black, blue, "
+    WordWrapped *colours = wordWrap("Colours: off, black, blue, "
         "bright_blue, bright_cyan, bright_green, bright_magenta, "
         "bright_red, bright_white, bright_yellow, cyan, green, grey, "
         "magenta, red, white, yellow\n\n", TERM_SIZE.ws_col, NULL, NULL, 0,
@@ -638,14 +612,14 @@ void showHelp(void)
     free(colours->str);
     free(colours);
 
-    WORD_WRAPPED *expressions = wordWrap("Expressions: normal, alerted, "
+    WordWrapped *expressions = wordWrap("Expressions: normal, alerted, "
         "amazed, angry, crying, drunk, greedy, happy, pensive, tired, "
         "wired\n\n", TERM_SIZE.ws_col, NULL, NULL, 0, 0);
     printf("%s", expressions->str); 
     free(expressions->str);
     free(expressions);
 
-    WORD_WRAPPED *fieldNames = wordWrap("Fields: log, date, host, os, age, "
+    WordWrapped *fieldNames = wordWrap("Fields: log, date, host, os, age, "
         "krn, upt, pkgs, loc, scn, de, wm, trm, sh, cpu, arch, gpu, ram, "
         "swap, dsk, root, bat, lip, xip, clrs, clba, clbr, "
         "--- (separator), single blank space (blank line)\n",
@@ -654,28 +628,6 @@ void showHelp(void)
     printf("%s", fieldNames->str);
     free(fieldNames->str);
     free(fieldNames);
-}
-
-/**
- * A signature-compatible replacement for snprintf that outputs to stdout
- * instead. It used with the writeOutput func* in main() to allow selecting
- * between this and real snprintf depending on no-escape-codes' status.
- */
-int snprintfStdout(char *__restrict __s, size_t __maxlen,
-    const char *__restrict __format, ...)
-{
-    // Discard buffer and size since stdout doesn't need either
-    (void)__s;
-    (void)__maxlen;
-
-    // Mirror how snprintf would gather its trailing arguments
-    va_list ap;
-    va_start(ap, __format);
-
-    // Pass what's needed to vprintf and forward its return val
-    int r = vprintf(__format, ap);
-    va_end(ap);
-    return r;
 }
 
 int shorkfetch(int argc, char *argv[])
@@ -1300,14 +1252,10 @@ int shorkfetch(int argc, char *argv[])
     char *colSep = NULL;
     // General colour reset escape sequence
     char *colReset = NULL;
-    // Func* for selecting which *printf-style output backend to use
-    int (*writeOutput)
-        (char *__restrict, size_t, const char *__restrict, ...);
 
     // Write to stdout and disable & disable colour output
     if (!CONFIG.showEsc)
     {
-        writeOutput = snprintfStdout;
         colArt = strdup("");
         colBullet = strdup("");
         colCapt = strdup("");
@@ -1321,7 +1269,6 @@ int shorkfetch(int argc, char *argv[])
     // Write to output buffer & permit colour output
     else
     {
-        writeOutput = snprintf;
         colArt = validateColour(CONFIG.colArt);
         if (!colArt)
         {
@@ -1440,30 +1387,9 @@ int shorkfetch(int argc, char *argv[])
 
 
 
-    // Print SHORK (if needed)
-    if (CONFIG.showArt && CONFIG.showEsc)
-    {
-        int width = COMPACT ? SHORK_COMP_WIDTH + 1 : SHORK_NORM_WIDTH + 1;
-        int height = COMPACT ? SHORK_COMP_HEIGHT : SHORK_NORM_HEIGHT;
-
-        SHORK_EXPRESSION expr = CONFIG.artExpr;
-        if (expr < 0 || expr >= SE_COUNT)
-            expr = SE_NORMAL;
-
-        const char *art = COMPACT ? SHORKS_COMP[expr] : SHORKS_NORM[expr];
-
-        printf("%s", colArt);
-        for (int i = 0; i < height; i++)
-            printf("%s\n", art + i * width);
-        printf("%s", colReset);
-    }
-
-
-
     // Output buffer
-    char output[OUTPUT_LEN];
-    output[0] = '\0';
-    int outputPos = 0;
+    char output[MAX_LINES][LINE_LEN];
+    int line = 0;
 
     // Preprepared bullet icon
     char icon[16] = {0};
@@ -1498,44 +1424,30 @@ int shorkfetch(int argc, char *argv[])
     for (int i = 0; i < noFields; i++)
     {
         if (strcmp(fieldsProcessed[i], " ") == 0)
-        {
-            if (!CONFIG.showEsc) printShorkLine();
-            outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, "\n");
-        }
+            snprintf(output[line++], LINE_LEN, " ");
         else if (strcmp(fieldsProcessed[i], "---") == 0)
-        {
-            if (!CONFIG.showEsc) printShorkLine();
-            outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, "%s%s%s\n", colSep, separator,
+            snprintf(output[line++], LINE_LEN, "%s%s%s", colSep, separator,
                 colReset);
-        }
         else if (strcmp(fieldsProcessed[i], "log") == 0)
         {
             if (username && hostname && username[0] != '\0' &&
                 hostname[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (i == 0)
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s%s@%s%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s%s@%s%s%s",
                         colCapt, username, colReset, colCapt, hostname,
                         colReset);
-                }
                 else
                 {
                     if (CONFIG.mode == VM_NORMAL)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s@%s\n",
+                        snprintf(output[line++], LINE_LEN, "%s%s@%s",
                             getFieldCaption(fieldsProcessed[i], colCapt,
                                 colReset, 0, 0),
                             username, hostname);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s@%s\n", icon,
+                        snprintf(output[line++], LINE_LEN, "%s%s@%s", icon,
                             username, hostname);
-                    }
+                }
             }
         }
         else if (strcmp(fieldsProcessed[i], "date") == 0)
@@ -1543,16 +1455,13 @@ int shorkfetch(int argc, char *argv[])
             char *dt = getDatetime();
             if (dt && dt[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         dt);
                 else
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, dt);
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, dt);
             }
             free(dt);
         }
@@ -1563,16 +1472,13 @@ int shorkfetch(int argc, char *argv[])
             free(dmiVals);
             if (host && host[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         host);
                 else
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, host);
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, host);
             }
             free(host);
         }
@@ -1580,18 +1486,13 @@ int shorkfetch(int argc, char *argv[])
         {
             if (os && os[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         os);
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, os);
-                }
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, os);
             }
         }
         else if (strcmp(fieldsProcessed[i], "age") == 0)
@@ -1599,16 +1500,13 @@ int shorkfetch(int argc, char *argv[])
             char *age = getOSAge();
             if (age && age[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         age);
                 else
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%sCreated %s\n", icon,
+                    snprintf(output[line++], LINE_LEN, "%sCreated %s", icon,
                         age);
             }
             free(age);
@@ -1618,18 +1516,14 @@ int shorkfetch(int argc, char *argv[])
             char *kernel = getKernel(u, uStatus);
             if (kernel && kernel[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         kernel);
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, kernel);
-                }
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon,
+                        kernel);
             }
             free(kernel);
         }
@@ -1638,19 +1532,14 @@ int shorkfetch(int argc, char *argv[])
             char *uptime = getUptime();
             if (uptime && uptime[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         uptime);
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%sUp for %s\n", icon,
+                    snprintf(output[line++], LINE_LEN, "%sUp for %s", icon,
                         uptime);
-                }
             }
             free(uptime);
         }
@@ -1659,18 +1548,13 @@ int shorkfetch(int argc, char *argv[])
             char *pkgs = getPackages(os);
             if (pkgs && pkgs[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         pkgs);
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, pkgs);
-                }
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, pkgs);
             }
             free(pkgs);
         }
@@ -1679,19 +1563,14 @@ int shorkfetch(int argc, char *argv[])
             Locales *locales = getLocales();
             if (locales && locales->found)
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, locales->count, 0),
                         locales->found);
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon,
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon,
                         locales->found);
-                }
                 free(locales->found);
             }
             free(locales);
@@ -1707,17 +1586,15 @@ int shorkfetch(int argc, char *argv[])
                     char *screen = interpretScreen(&screens[j]);
                     if (screen && screen[0] != '\0')
                     {
-                        if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                            snprintf(output[line++], LINE_LEN, "%s%s%s",
                                 getFieldCaption(fieldsProcessed[i], colCapt,
                                     colReset, noScreens, j),
-                                (COMPACT || noScreens == 1) ? "" : icon,
+                                (COMPACT || !CONFIG.uniformCapts ||
+                                    noScreens == 1) ? "" : icon,
                                 screen);
                         else
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s\n", icon,
+                            snprintf(output[line++], LINE_LEN, "%s%s", icon,
                                 screen);
                     }
                     free(screen);
@@ -1729,50 +1606,32 @@ int shorkfetch(int argc, char *argv[])
         {
             if (de && de != wm && de[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         de);
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, de);
-                }
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, de);
             }
         }
         else if (strcmp(fieldsProcessed[i], "wm") == 0)
         {
             if (wm && wm[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 char server[32] = "";
-                if (!COMPACT)
-                {
-                    if (WAYLAND_PRESENT)
-                        snprintf(server, 32, " (Wayland)");
-                    else if (X11_PRESENT)
-                        snprintf(server, 32, " (X11)");
-                }
+                if (WAYLAND_PRESENT)
+                    snprintf(server, 32, " (Wayland)");
+                else if (X11_PRESENT)
+                    snprintf(server, 32, " (X11)");
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         wm, server);
-                else 
-                {
-                    if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s%s\n",
-                            icon, wm, server);
-                    else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s\n",
-                            icon, wm);
-                }
+                else
+                    snprintf(output[line++], LINE_LEN, "%s%s%s", icon, wm,
+                        server);
             }
         }
         else if (strcmp(fieldsProcessed[i], "trm") == 0)
@@ -1780,36 +1639,30 @@ int shorkfetch(int argc, char *argv[])
             char *trm = getTerminal();
             if (trm)
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         trm);
                 else
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, trm);
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, trm);
             }
             // If we don't have a terminal name, we can at least still show
             // the console size
             else
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
-                        getFieldCaption("con", colCapt, colReset, 0, 0), trm);
+                    snprintf(output[line++], LINE_LEN, "%s%s",
+                        getFieldCaption("con", colCapt, colReset, 0, 0),
+                        trm);
                 else
                 {
                     if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos,
-                            "%s%dx%d console\n", icon, TERM_SIZE.ws_col,
+                        snprintf(output[line++], LINE_LEN,
+                            "%s%dx%d console", icon, TERM_SIZE.ws_col,
                             TERM_SIZE.ws_row);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%dx%dch\n",
+                        snprintf(output[line++], LINE_LEN, "%s%dx%dch",
                             icon, TERM_SIZE.ws_col, TERM_SIZE.ws_row);
                 }
             }
@@ -1820,16 +1673,13 @@ int shorkfetch(int argc, char *argv[])
             char *shell = getShell();
             if (shell && shell[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         shell);
                 else
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, shell);
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, shell);
             }
             free(shell);
         }
@@ -1837,19 +1687,14 @@ int shorkfetch(int argc, char *argv[])
         {
             if (cpuStr && cpuStr[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         cpuStr);
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",  icon,
+                    snprintf(output[line++], LINE_LEN, "%s%s",  icon,
                         cpuStr);
-                }
             }
         }
         else if (strcmp(fieldsProcessed[i], "arch") == 0)
@@ -1857,16 +1702,13 @@ int shorkfetch(int argc, char *argv[])
             char *arch = getCPUArch(cpu, 1);
             if (arch && arch[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         arch);
                 else
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%sCreated %s\n", icon,
+                    snprintf(output[line++], LINE_LEN, "%sCreated %s", icon,
                         arch);
             }
             free(arch);
@@ -1882,17 +1724,15 @@ int shorkfetch(int argc, char *argv[])
                     char *gpuStr = interpretGPU(&gpus[j], cpuStr, os);
                     if (gpuStr && gpuStr[0] != '\0')
                     {
-                        if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                            snprintf(output[line++], LINE_LEN, "%s%s%s",
                                 getFieldCaption(fieldsProcessed[i], colCapt,
                                     colReset, noGPUs, j),
-                                (COMPACT || noGPUs == 1) ? "" : icon,
+                                (COMPACT || !CONFIG.uniformCapts ||
+                                    noGPUs == 1) ? "" : icon,
                                 gpuStr);
                         else
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s\n", icon,
+                            snprintf(output[line++], LINE_LEN, "%s%s", icon,
                                 gpuStr);
                     }
                     free(gpuStr);
@@ -1902,23 +1742,16 @@ int shorkfetch(int argc, char *argv[])
             // we received a fallback found during CPU name processing
             else if (gpuFromCPU && gpuFromCPU[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
                 {
                     if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sGPU:%s       %s\n",
-                            colCapt, colReset, gpuFromCPU);
+                        snprintf(output[line++],  LINE_LEN, "%sGPU:%s       %s", colCapt, colReset, gpuFromCPU);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%sGPU:%s %s\n",
-                            colCapt, colReset, gpuFromCPU);
+                        snprintf(output[line++], LINE_LEN, "%sGPU:%s %s", colCapt, colReset, gpuFromCPU);
                 }
                 else
-                {
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n", icon, gpuFromCPU);
-                }
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon, gpuFromCPU);
+
             }
             free(gpus);
         }
@@ -1928,22 +1761,18 @@ int shorkfetch(int argc, char *argv[])
                 colPlhldr, colReset);
             if (ram)
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         ram);
                 else
                 {
                     if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s RAM\n", icon,
+                        snprintf(output[line++], LINE_LEN, "%s%s RAM", icon,
                             ram);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s (R)\n", icon,
+                        snprintf(output[line++], LINE_LEN, "%s%s (R)", icon,
                             ram);
                 }
             }
@@ -1956,23 +1785,19 @@ int shorkfetch(int argc, char *argv[])
                 colPlhldr, colReset);
             if (swap && swap[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         swap);
                 else
                 {
                     if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s swap\n",
+                        snprintf(output[line++], LINE_LEN, "%s%s swap",
                             icon, swap);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s (S)\n",
-                            icon, swap);
+                        snprintf(output[line++], LINE_LEN, "%s%s (S)", icon,
+                            swap);
                 }
             }
             free(swap);
@@ -1986,20 +1811,16 @@ int shorkfetch(int argc, char *argv[])
                 {
                     if (disks->found[j][0] != '\0')
                     {
-                        if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                            snprintf(output[line++], LINE_LEN, "%s%s%s",
                                 getFieldCaption(fieldsProcessed[i], colCapt,
                                     colReset, disks->count, j),
-                                (COMPACT || disks->count == 1) ? "" : icon,
+                                (COMPACT || !CONFIG.uniformCapts ||
+                                    disks->count == 1) ? "" : icon,
                                 disks->found[j]);
                         else
-                        {
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s\n", icon,
-                                disks->found[i]);
-                        }
+                            snprintf(output[line++], LINE_LEN, "%s%s", icon,
+                                disks->found[j]);
                     }
                 }
             }
@@ -2011,23 +1832,19 @@ int shorkfetch(int argc, char *argv[])
                 colPlhldr, colReset);
             if (root && root[0] != '\0')
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         root);
                 else
                 {
                     if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s root\n",
+                        snprintf(output[line++], LINE_LEN, "%s%s root",
                             icon, root);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s (/)\n",
-                            icon, root);
+                        snprintf(output[line++], LINE_LEN, "%s%s (/)", icon,
+                            root);
                 }
             }
             free(root);
@@ -2046,17 +1863,15 @@ int shorkfetch(int argc, char *argv[])
                         colReset);
                     if (batteryStr && batteryStr[0] != '\0')
                     {
-                        if (!CONFIG.showEsc) printShorkLine();
                         if (CONFIG.mode == VM_NORMAL)
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s%s\n",
+                            snprintf(output[line++], LINE_LEN, "%s%s%s",
                                 getFieldCaption(fieldsProcessed[i], colCapt,
                                     colReset, noBatteries, j),
-                                (COMPACT || noBatteries == 1) ? "" : icon,
+                                (COMPACT || !CONFIG.uniformCapts ||
+                                    noBatteries == 1) ? "" : icon,
                                 batteryStr);
                         else
-                            outputPos += writeOutput(output + outputPos,
-                                OUTPUT_LEN - outputPos, "%s%s\n", icon,
+                            snprintf(output[line++], LINE_LEN, "%s%s", icon,
                                 batteryStr);
                     }
                     free(batteryStr);
@@ -2069,23 +1884,19 @@ int shorkfetch(int argc, char *argv[])
             char *localIP = getLocalIP();
             if (localIP)
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         localIP);
                 else
                 {
                     if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s local\n",
+                        snprintf(output[line++], LINE_LEN, "%s%s local",
                             icon, localIP);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s (L)\n",
-                            icon, localIP);
+                        snprintf(output[line++], LINE_LEN, "%s%s (L)", icon,
+                            localIP);
                 }
                 free(localIP);
             }
@@ -2095,23 +1906,19 @@ int shorkfetch(int argc, char *argv[])
             char *extIP = getExternalIP();
             if (extIP)
             {
-                if (!CONFIG.showEsc) printShorkLine();
                 if (CONFIG.mode == VM_NORMAL)
-                    outputPos += writeOutput(output + outputPos,
-                        OUTPUT_LEN - outputPos, "%s%s\n",
+                    snprintf(output[line++], LINE_LEN, "%s%s",
                         getFieldCaption(fieldsProcessed[i], colCapt,
                             colReset, 0, 0),
                         extIP);
                 else
                 {
                     if (!COMPACT)
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s ext.\n",
+                        snprintf(output[line++], LINE_LEN, "%s%s ext.",
                             icon, extIP);
                     else
-                        outputPos += writeOutput(output + outputPos,
-                            OUTPUT_LEN - outputPos, "%s%s (X)\n",
-                            icon, extIP);
+                        snprintf(output[line++], LINE_LEN, "%s%s (X)", icon,
+                            extIP);
                 }
                 free(extIP);
             }
@@ -2119,102 +1926,87 @@ int shorkfetch(int argc, char *argv[])
         else if (strcmp(fieldsProcessed[i], "clrs") == 0)
         {
             ColourPalette palette = getColourPalette();
-            outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, "%s\n", palette.baseCols);
-            outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, "%s\n", palette.brightCols);
+            snprintf(output[line++], LINE_LEN, "%s", palette.baseCols);
+            snprintf(output[line++], LINE_LEN, "%s", palette.brightCols);
         }
         else if (strcmp(fieldsProcessed[i], "clba") == 0)
         {
             ColourPalette palette = getColourPalette();
-            outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, "%s\n", palette.baseCols);
+            snprintf(output[line++], LINE_LEN, "%s", palette.baseCols);
         }
         else if (strcmp(fieldsProcessed[i], "clbr") == 0)
         {
             ColourPalette palette = getColourPalette();
-            outputPos += writeOutput(output + outputPos,
-                OUTPUT_LEN - outputPos, "%s\n", palette.brightCols);
+            snprintf(output[line++], LINE_LEN, "%s", palette.brightCols);
         }
     }
 
-    // Print buffered output
-    if (CONFIG.showEsc)
+
+
+    int artHeight = COMPACT ? SHORK_COMP_HEIGHT : SHORK_NORM_HEIGHT;
+    int artWidth = (COMPACT ? SHORK_COMP_WIDTH : SHORK_NORM_WIDTH) + 1;
+    const char *art = COMPACT ? SHORKS_COMP[CONFIG.artExpr] :
+        SHORKS_NORM[CONFIG.artExpr];
+    int currArtLine = 0;
+
+    // Indent reference to use with wordWrap() to ensure lines wrap taking
+    // into account possible field captions
+    char captIndent[LONGEST_FIELD_CAPT + MAX_CAPT_SPACING + 4];
+    int captLen = CONFIG.mode == VM_BULLETS ? 0 :
+        (COMPACT ? 4 : LONGEST_FIELD_CAPT) + CONFIG.captSpacing;
+    snprintf(captIndent, sizeof captIndent, "%*s",
+        (COMPACT ? 4 : LONGEST_FIELD_CAPT) + CONFIG.captSpacing, "");
+
+    // Print what's in the output buffer
+    for (int i = 0; i < line; i++)
     {
-        int shorkWidth = SHORK_NORM_WIDTH;
-        int shorkHeight = SHORK_NORM_HEIGHT;
-        if (!CONFIG.showArt)
-            shorkWidth = 0;
-        else if (COMPACT)
-        {
-            shorkWidth = SHORK_COMP_WIDTH;
-            shorkHeight = SHORK_COMP_HEIGHT;
-        }
+        // Indent needs to take into account possible bullet
+        int bulletLen = (CONFIG.charBullet && strstr(output[i], icon)) ? 3 :
+            0;
+        snprintf(captIndent, sizeof captIndent, "%*s",
+            captLen + bulletLen, "");
 
-        WORD_WRAPPED *data = NULL;
-        if (CONFIG.mode == VM_BULLETS)
-            data = wordWrap(output, TERM_SIZE.ws_col - shorkWidth,
-                "   ", NULL, 1, 0);
-        else
-        {
-            if (COMPACT)
-                data = wordWrap(output, TERM_SIZE.ws_col - shorkWidth,
-                    "     ", NULL, 1, 0);
-            else
-            {
-                const int prefixStrLen = 4 + strlen(colBullet) +
-                    strlen(colReset);
-                char *prefixStr = malloc(prefixStrLen);
-                snprintf(prefixStr, prefixStrLen, " %s%c%s ", colBullet,
-                    CONFIG.charBullet, colReset);
-                data = wordWrap(output, TERM_SIZE.ws_col - shorkWidth,
-                    "          ", prefixStr, 1, 0);
-                free(prefixStr);
-            }
-        }
+        WordWrapped *lineWrapped = wordWrap(output[i], TERM_SIZE.ws_col -
+            (CONFIG.showArt ? artWidth - 1 + CONFIG.artSpacing : 0),
+            CONFIG.uniformCapts ? captIndent : NULL, NULL, 1, 0);
 
-        if (data)
+        // The wrapped result needs to be segmented by newlines so a
+        // possible SHORK art line can be added to each
+        char *segment = lineWrapped ? lineWrapped->str : output[i];
+        while (segment)
         {
+            char *next = strchr(segment, '\n');
+            if (next)
+                *next++ = '\0';
+
+            char artLine[100] = {0};
             if (CONFIG.showArt)
             {
-                printf("\033[%dA", shorkHeight);
-                printf("\033[%dC", shorkWidth);
+                if (currArtLine < artHeight - 1)
+                    snprintf(artLine, sizeof artLine, "%s%s%s%*s", colArt,
+                        art + currArtLine++ * artWidth, colReset,
+                        CONFIG.artSpacing, "");
+                else
+                    snprintf(artLine, sizeof artLine, "%*s",
+                        artWidth - 1 + CONFIG.artSpacing, "");
             }
 
-            for (int i = 0; i < data->len; i++)
-            {
-                putchar(data->str[i]);
-                if (CONFIG.showArt)
-                {
-                    if (data->str[i] == '\n')
-                        printf("\033[%dC", shorkWidth);
-                }
-            }
-
-            if (CONFIG.showArt && data->lines < shorkHeight)
-                printf("\033[%dB", shorkHeight - data->lines);
-
-            free(data->str);
-            free(data);
-
-            if (CONFIG.showArt)
-                printf("\r");
+            printf("%s%s\n", artLine, segment);
+            segment = next;
         }
-        else
-            printf("ERROR: could not process output string\n");
+
+        if (lineWrapped)
+        {
+            free(lineWrapped->str);
+            free(lineWrapped);
+        }
     }
+
     // If needed, finish off printing the SHORK
-    else if (CONFIG.showArt)
-    {
-        int target = SHORK_NORM_HEIGHT;
-        if (COMPACT)
-            target = SHORK_COMP_HEIGHT;
-        for (int i = SHORK_LINE; i < target - 1; i++)
-        {
-            printShorkLine();
-            putchar('\n');
-        }
-    }
+    while (CONFIG.showArt && currArtLine < artHeight - 1)
+        printf("%s%s%s\n", colArt, art + currArtLine++ * artWidth, colReset);
+
+
 
     if (saveConf)
         writeConf(CONFIG, 0);
@@ -2241,7 +2033,7 @@ int main(int argc, char *argv[])
     int ret = shorkfetch(argc, argv);
     if (!CONFIG.suppVerWarning && !versionCompatible(CONFIG))
     {
-        WORD_WRAPPED *warning = wordWrap("Warning: SHORKFETCH read a "
+        WordWrapped *warning = wordWrap("Warning: SHORKFETCH read a "
             "configuration file from a different or unknown version. If "
             "you think something is missing or doesn't look quite right, "
             "or experience errors from unrecognised configuration options, "

@@ -23,6 +23,10 @@
 #define CONF_FIELDS_LEN         350
 #define CONF_VER_LEN            10
 #define DTFC_COUNT              4
+#define MAX_ART_SPACING         16
+#define MAX_CAPT_SPACING        16
+#define MIN_ART_SPACING         0
+#define MIN_CAPT_SPACING        0
 #define MAX_FIELDS              50
 #define PT_COUNT                3
 #define SE_COUNT                11
@@ -76,17 +80,23 @@ typedef struct
     char ver[CONF_VER_LEN];
     // SHORK ASCII art expression (default: SE_NORMAL)
     SHORK_EXPRESSION artExpr;
+    // SHORK ASCII art to field caption spacing (default: 1)
+    int artSpacing;
     // Percentage bar size (default: 9)
     int barSize;
+    // Field caption spacing (default: 1)
+    int captSpacing;
     // Percentage bar fill character (default: '#')
     char charBar;
     // Bullet point character (default: '*')
     char charBullet;
+    // Field caption delimiter character (default: ':')
+    char charCaptDelim;
     // Placeholder character (default: '.')
     char charPlhldr;
     // Separator character (default: '-')
     char charSep;
-    // Field caption colour (default: "bright_cyan")
+    // SHORK ASCII art colour (default: "bright_cyan")
     char colArt[CONF_COL_LEN];
     // Bullet point colour (default: "cyan")
     char colBullet[CONF_COL_LEN];
@@ -139,6 +149,8 @@ typedef struct
     int showRev;
     // Suppress version warning (default: 0)
     int suppVerWarning;
+    // Uniform field captions (default: 1)
+    int uniformCapts;
     // Use AMD64 nomenclature for 64-bit x86 architecture (default: 0)
     int useAMD64Nomen;
     // Use battery numbers instead of brand & model names (default: 0)
