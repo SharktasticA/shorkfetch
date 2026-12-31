@@ -448,12 +448,7 @@ char *interpretScreen(Screen *screen)
     free(screen->connector);
 
     // Assemble the string
-    if (!COMPACT)
-        snprintf(result, SCREEN_LEN, "%s%dx%d%s%s", physSize, screen->resX,
-            screen->resY, refresh, connector);
-    else
-        snprintf(result, SCREEN_LEN, "%dx%d%s", screen->resX, screen->resY,
-            refresh);
-
+     snprintf(result, SCREEN_LEN, "%s%dx%d%s%s", physSize, screen->resX,
+        screen->resY, refresh, COMPACT ? "" : connector);
     return result;
 }
