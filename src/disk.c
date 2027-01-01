@@ -45,7 +45,10 @@ Disks *getDisks(void)
 
     Disks *result = malloc(sizeof(Disks));
     if (!result)
+    {
+        closedir(blockDir);
         return NULL;
+    }
     result->count = 0;
 
     // Read possible block devices beforehand
