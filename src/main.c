@@ -48,6 +48,9 @@
 
 
 
+// Marks where uniform field caption padding should be inserted
+#define CAPT_PAD_MARKER         '\x01'
+// Length of the longest known field caption
 #define LONGEST_FIELD_CAPT      10
 
 
@@ -91,9 +94,12 @@ enum {
     OPT_UNI_CAPTS
 };
 
-static const char *shortOpts = "hcm::rsv";
 
-static const struct option longOpts[] = {
+
+// Longest field caption used
+static int LONGEST_CAPT = 0;
+
+static const struct option LONG_OPTS[] = {
     { "a64-nomen",      optional_argument,  0,  OPT_A64_NOMEN },
 #if defined(__x86_64__) || defined(__i386__)
     { "abd",            optional_argument,  0,  OPT_ABD },
@@ -145,15 +151,17 @@ static const struct option longOpts[] = {
     { 0, 0, 0, 0}
 };
 
+static const char *SHORT_OPTS = "hcm::rsv";
+
 
 
 /**
- * Returns the appropriate field caption for the given field ID.
- * @param field Field ID
- * @param colCapt Field captions colour escape code to use
+ * Returns the appropriate field caption for the given field name.
+ * @param field Field name
+ * @param colCapt Field captions' colour escape code to use
  * @param colReset Reset colour escape code to use
- * @param total
- * @param no
+ * @param total Total lines for this field (if field can be itemised)
+ * @param no Current line for this field (if field can be itemised)
  * @return Field caption to use; NULL if field ID could not be matched
  */
 char *getFieldCaption(const char *field, const char *colCapt,
@@ -256,13 +264,20 @@ char *getFieldCaption(const char *field, const char *colCapt,
     if (text[0] != '\0')
         snprintf(formattedText, sizeof formattedText, "%s%c", text,
             CONFIG.charCaptDelim);
-    const int captWidth = (CONFIG.uniformCapts == 1) ?
-        (COMPACT ? 4 : LONGEST_FIELD_CAPT) : (int)strlen(formattedText);
-    const int visibleWidth = captWidth + CONFIG.captSpacing;
+    const int formattedTextLen = strlen(formattedText);
 
     static char result[LONGEST_FIELD_CAPT + CONF_CAPT_SPACING_MAX + 32] = {0};
-    snprintf(result, sizeof result, "%s%-*s%s", colCapt, visibleWidth,
-        formattedText, colReset);
+    if (CONFIG.uniformCapts)
+    {
+        if (formattedTextLen > LONGEST_CAPT)
+            LONGEST_CAPT = formattedTextLen;
+        snprintf(result, sizeof result, "%s%s%c%s", colCapt, formattedText,
+            CAPT_PAD_MARKER, colReset);
+    }
+    else
+        snprintf(result, sizeof result, "%s%-*s%s", colCapt,
+            formattedTextLen + CONFIG.captSpacing, formattedText, colReset);
+
     return result;
 }
 
@@ -281,6 +296,43 @@ void freeCols(char *colArt, char *colBullet, char *colCapt, char *colPctLow,
     free(colPctHigh);
     free(colPlhldr);
     free(colSep);
+}
+
+/**
+ * Replaces the CAPT_PAD_MARKER in an outline line with enough padding to
+ * match the longest used field caption.
+ * @param line Outline line to manipulate
+ * @param size Outline line's buffer size
+ */
+void padFieldCaption(char *line, const int size)
+{
+    char *marker = strchr(line, CAPT_PAD_MARKER);
+    if (!marker)
+        return;
+
+    // Count visible, non-escape-code characters before the marker
+    int visible = 0;
+    for (const char *c = line; c < marker; c++)
+    {
+        if (*c == '\033')
+            while (c < marker - 1 && *c != 'm')
+                c++;
+        else
+            visible++;
+    }
+
+    int padding = LONGEST_CAPT + CONFIG.captSpacing - visible;
+    if (padding < 0)
+        padding = 0;
+
+    // Exit if padding won't fit
+    const int tail = strlen(marker + 1) + 1;
+    if ((marker - line) + padding + tail > size)
+        return;
+
+    // Shift the line along, then fill the gap with spaces
+    memmove(marker + padding, marker + 1, tail);
+    memset(marker, ' ', padding);
 }
 
 void showHelp(void)
@@ -683,7 +735,8 @@ int shorkfetch(int argc, char *argv[])
 
     int opt;
     int optargVal = 0;
-    while ((opt = getopt_long(argc, argv, shortOpts, longOpts, NULL)) != -1)
+    while ((opt = getopt_long(argc, argv, SHORT_OPTS, LONG_OPTS, NULL)) !=
+        -1)
     {
         if ((opt == 'm' || opt >= OPT_ABD) && !optarg && optind < argc &&
             argv[optind][0] != '-')
@@ -2064,13 +2117,16 @@ int shorkfetch(int argc, char *argv[])
     // into account possible field captions
     char captIndent[LONGEST_FIELD_CAPT + CONF_CAPT_SPACING_MAX + 4];
     int captLen = CONFIG.mode == VM_BULLETS ? 0 :
-        (COMPACT ? 4 : LONGEST_FIELD_CAPT) + CONFIG.captSpacing;
+        LONGEST_CAPT + CONFIG.captSpacing;
     snprintf(captIndent, sizeof captIndent, "%*s",
         (COMPACT ? 4 : LONGEST_FIELD_CAPT) + CONFIG.captSpacing, "");
 
     // Print what's in the output buffer
     for (int i = 0; i < line; i++)
     {
+        // Apply the uniform padding
+        padFieldCaption(output[i], LINE_LEN);
+    
         // Indent needs to take into account possible bullet
         int bulletLen = (CONFIG.charBullet && strstr(output[i], icon)) ? 3 :
             0;
