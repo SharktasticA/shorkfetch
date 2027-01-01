@@ -1856,15 +1856,13 @@ int shorkfetch(int argc, char *argv[])
             else if (gpuFromCPU && gpuFromCPU[0] != '\0')
             {
                 if (CONFIG.mode == VM_NORMAL)
-                {
-                    if (!COMPACT)
-                        snprintf(output[line++],  LINE_LEN, "%sGPU:%s       %s", colCapt, colReset, gpuFromCPU);
-                    else
-                        snprintf(output[line++], LINE_LEN, "%sGPU:%s %s", colCapt, colReset, gpuFromCPU);
-                }
+                    snprintf(output[line++], LINE_LEN, "%s%s",
+                        getFieldCaption(fieldsProcessed[i], colCapt,
+                            colReset, 1, 1),
+                        gpuFromCPU);
                 else
-                    snprintf(output[line++], LINE_LEN, "%s%s", icon, gpuFromCPU);
-
+                    snprintf(output[line++], LINE_LEN, "%s%s", icon,
+                        gpuFromCPU);
             }
             free(gpus);
         }
