@@ -178,8 +178,9 @@ static Screen *getScreensViaDRM(int *count)
 
                 if (ioctl(fDesc, DRM_IOCTL_MODE_GETCONNECTOR, &conn) == 0)
                 {
-                    // Prefer kernel's physical size over EDID
-                    if (conn.mm_width && conn.mm_height)
+                    // Use the kernel's physical size if EDID gave none
+                    if ((!pPhysX || !pPhysY) && conn.mm_width &&
+                        conn.mm_height)
                     {
                         pPhysX = conn.mm_width;
                         pPhysY = conn.mm_height;
