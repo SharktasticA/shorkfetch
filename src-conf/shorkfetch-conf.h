@@ -30,19 +30,20 @@ extern int NO_FIELDS;
 void amd64NomenMenu(MenuItem);
 void abdMenu(MenuItem);
 #endif
-int addField(void);
 #if defined(__aarch64__) || defined(__arm__)
 void armRevMenu(MenuItem);
 #endif
+void artSpacingMenu(MenuItem);
 void barCharMenu(MenuItem);
 void barSizeMenu(MenuItem);
 void batNamesMenu(MenuItem);
 void bulletCharMenu(MenuItem);
+void captDelimCharMenu(MenuItem);
+void captSpacingMenu(MenuItem);
 void colArtMenu(MenuItem);
 void colBulMenu(MenuItem);
 void colCaptMenu(MenuItem);
 void cpuArchMenu(MenuItem);
-void colMenu(char*, char*, char*);
 void colPclMenu(MenuItem);
 void colPcmMenu(MenuItem);
 void colPchMenu(MenuItem);
@@ -62,16 +63,13 @@ void ipMenu(MenuItem);
 int mainMenu(void);
 void maxDataUnitMenu(MenuItem);
 void maxTimeUnitMenu(MenuItem);
-int modifyField(MenuItem, const int);
 void osArchMenu(MenuItem);
 void pctTypeMenu(MenuItem);
 void plhldrCharMenu(MenuItem);
 int populateFieldsMenu(MenuItem*, const int);
-void previewShorkArt(MenuItem, const SHORK_EXPRESSION);
-void saveFields(void);
 void shorkArtMenu(MenuItem);
 void sepCharMenu(MenuItem);
-void toggleOptionMenu(char*, char*, int*, int);
+void uniformCaptsMenu(MenuItem);
 void viewModeMenu(MenuItem);
 
 #endif

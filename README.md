@@ -84,12 +84,15 @@ Below are some optional parameters you can include when running `make` or `make 
     * Disabled: (e.g.) `AMD FX-8350 (4C/8T)`
 * `--art=0|1`: Disable/enable SHORK ASCII art; no assignment returns the current setting and exits
 * `--art-col`: Specifies a custom SHORK ASCII art colour; no assignment returns the current colour and exits
+* `--art-space`: Specifies a custom amount of spacing between the SHORK ASCII art and field captions between 0 and 16; no assignment returns the current spacing and exits
 * `--bar`: Specifies a custom single-byte character to use for filling in percentage bars with; empty assignment makes blank bars instead; no assignment returns the current character and exits
 * `--bar-size`: Specifies a custom percentage bar size between 3 and 18; no assignment returns the current size and exits
 * `--bat-nums=0|1`: Disable/enable battery numbers instead of brand and model names; no assignment returns the current setting and exits
-* `--bullet`: Specifies a custom single-byte character to use with bulleted list mode and sublists; empty assignment allows lists with no bullet; no assignment returns the current character and exits
+* `--bullet`: Specifies a custom single-byte character to use with bulleted list mode and sublists; empty assignment allows lists with no bullets; no assignment returns the current character and exits
 * `--bullet-col`: Specifies a custom bullet colour; no assignment returns the current colour and exits
 * `--capt-col`: Specifies a custom field caption colour; no assignment returns the current colour and exits
+* `--capt-delim`: Specifies a custom single-byte character to use for field caption delimiters; empty assignment turns off delimiters; no assignment returns the current character and exits
+* `--capt-space`: Specifies a custom amount of spacing between field captions and their data between 0 and 16; no assignment returns the current spacing and exits
 * `--compact=0|1`: Disable/enable compact view; no assignment returns the current setting and exits
 * `-c`, `--conf`: Launches SHORKFETCH Configurator and exits
 * `--con-names=0|1`: Disable/enable screen connector names; no assignment returns the current setting and exits
@@ -130,6 +133,7 @@ Below are some optional parameters you can include when running `make` or `make 
 * `--sep`: Specifies a custom single-byte character to use for separators; empty assignment makes blank lines instead; no assignment returns the current character and exits
 * `--sep-col`: Specifies a custom separator colour; no assignment returns the current colour and exits
 * `--time-unit`: Specifies the largest time unit that can be displayed: [y]ears (default), [d]ays, [h]ours, [m]inutes; no assignment returns the current unit and exits
+* `--uni-capts=0|1`: Disable/enable uniform field captions; no assignment returns the current setting and exits
 * `-v`, `--version`: Displays version number and exits
 
 ### SHORKFETCH Configurator Options

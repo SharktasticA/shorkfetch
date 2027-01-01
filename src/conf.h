@@ -16,17 +16,17 @@
 #ifndef CONF
 #define CONF
 
+#define CONF_ART_SPACING_MAX    16
+#define CONF_ART_SPACING_MIN    0
 #define CONF_BAR_SIZE_MAX       18
 #define CONF_BAR_SIZE_MIN       3
+#define CONF_CAPT_SPACING_MAX   16
+#define CONF_CAPT_SPACING_MIN   0
 #define CONF_COL_LEN            16
 #define CONF_DT_FORMAT_LEN      51
 #define CONF_FIELDS_LEN         350
 #define CONF_VER_LEN            10
 #define DTFC_COUNT              4
-#define MAX_ART_SPACING         16
-#define MAX_CAPT_SPACING        16
-#define MIN_ART_SPACING         0
-#define MIN_CAPT_SPACING        0
 #define MAX_FIELDS              50
 #define PT_COUNT                3
 #define SE_COUNT                11

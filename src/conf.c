@@ -214,14 +214,14 @@ void readConf(Config *conf)
         else if (strcmp(key, "artExpr") == 0)
             conf->artExpr = parseInt(value, 0, SE_COUNT - 1, conf->artExpr);
         else if (strcmp(key, "artSpacing") == 0)
-            conf->artSpacing = parseInt(value, MIN_ART_SPACING,
-                MAX_ART_SPACING, conf->artSpacing);
+            conf->artSpacing = parseInt(value, CONF_ART_SPACING_MIN,
+                CONF_ART_SPACING_MAX, conf->artSpacing);
         else if (strcmp(key, "barSize") == 0)
             conf->barSize = parseInt(value, CONF_BAR_SIZE_MIN,
                 CONF_BAR_SIZE_MAX, conf->barSize);
         else if (strcmp(key, "captSpacing") == 0)
-            conf->captSpacing = parseInt(value, MIN_CAPT_SPACING,
-                MAX_CAPT_SPACING, conf->captSpacing);
+            conf->captSpacing = parseInt(value, CONF_CAPT_SPACING_MIN,
+                CONF_CAPT_SPACING_MAX, conf->captSpacing);
         else if (strcmp(key, "charBar") == 0)
             conf->charBar = parseChar(value, ' ', conf->charBar);
         else if (strcmp(key, "charBullet") == 0)

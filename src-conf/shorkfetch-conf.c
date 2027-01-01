@@ -31,6 +31,444 @@ int NO_FIELDS = 0;
 
 
 
+/**
+ * Shows a menu of possible field types to select.
+ * @return Index of POSSIBLE_FIELDS that was selected; -1 if quit
+ */
+int addField(void)
+{
+    MenuItem menu[POSSIBLE_FIELDS_LEN];
+    memset(menu, 0, sizeof(menu));
+    for (int i = 0; i < POSSIBLE_FIELDS_LEN; i++)
+    {
+        snprintf(menu[i].id, MENU_ITEM_ID_LEN, "%s",
+            POSSIBLE_FIELDS[i].id);
+        snprintf(menu[i].name, MENU_ITEM_NAME_LEN, "%s",
+            POSSIBLE_FIELDS[i].name);
+        menu[i].isVisible = 1;
+        menu[i].isStatic = 0;
+    }
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            clearScreen();
+            printHeader("Select field to add");
+            printMenu(menu, POSSIBLE_FIELDS_LEN, NULL, 1,
+                TERM_SIZE.ws_col - 6, POSSIBLE_FIELDS_LEN, &cursorX,
+                &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Select [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, POSSIBLE_FIELDS_LEN, NULL, 1,
+                TERM_SIZE.ws_col - 6, POSSIBLE_FIELDS_LEN, &cursorX,
+                &cursorY, &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = POSSIBLE_FIELDS_LEN;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > POSSIBLE_FIELDS_LEN) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                return cursorY - 1;
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * Standardised menu for colour selecting options.
+ * @param title Menu title
+ * @param desc Menu description (can be NULL to skip)
+ * @param val Option of char[CONF_COL_LEN] to change
+ */
+static void colOptionMenu(char *title, char *desc, char *val)
+{
+    MenuItem menu[] = {
+        { "black",
+            "\033["COL_FOR_BLACK"mBlack\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "blue",
+            "\033["COL_FOR_BLUE"mBlue\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "bright_blue",
+            "\033["COL_FOR_BRIGHT_BLUE"mBright blue\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "bright_cyan",
+            "\033["COL_FOR_BRIGHT_CYAN"mBright cyan\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "bright_green",
+            "\033["COL_FOR_BRIGHT_GREEN"mBright green\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "bright_magenta",
+            "\033["COL_FOR_BRIGHT_MAGENTA"mBright magenta\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "bright_red",
+            "\033["COL_FOR_BRIGHT_RED"mBright red\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "bright_white",
+            "\033["COL_FOR_BRIGHT_WHITE"mBright white\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "bright_yellow",
+            "\033["COL_FOR_BRIGHT_YELLOW"mBright yellow\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "cyan",
+            "\033["COL_FOR_CYAN"mCyan\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "green",
+            "\033["COL_FOR_GREEN"mGreen\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "grey",
+            "\033["COL_FOR_GREY"mGrey\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "magenta",
+            "\033["COL_FOR_MAGENTA"mMagenta\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "red",
+            "\033["COL_FOR_RED"mRed\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "white",
+            "\033["COL_FOR_WHITE"mWhite\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "yellow",
+            "\033["COL_FOR_YELLOW"mYellow\033["COL_RESET"m",
+            NULL, NULL, 1, 0 },
+        { "off", 
+            "Off (use terminal's foreground colour)",
+            NULL, NULL, 1, 0 },
+    };
+    int menuSize = sizeof(menu) / sizeof(menu[0]);
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            for (int i = 0; i < menuSize; i++)
+            {
+                if (!strcmp(menu[i].id, val))
+                {
+                    markEntry(menu[i].name, NULL, 0);
+                    cursorY = i + 1;
+                }
+                else
+                    unmarkEntry(menu[i].name);
+            }
+
+            clearScreen();
+            printHeader(title);
+            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Select [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                snprintf(val, CONF_COL_LEN, "%s", menu[cursorY-1].id);
+                writeConf(CONFIG, 0);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
+}
+
+static void saveFields(void);
+
+/**
+ * Performs the desired action to FIELDS the selected field index. Should
+ * only be called by fieldActionsMenu().
+ * @param action Selected action's MenuItem from 
+ * @param int Selected field's current index number
+ * @return Selected field's index number after any changes or previous index
+ *         number if deleted
+ */
+static int modifyField(MenuItem action, const int ind)
+{
+    int returnInd = ind;
+
+    if (!strncmp(action.id, "mov", 3))
+    {
+        // Use returnInd as our "to" and ind as our "from"
+        if (!strcmp(action.id, "movT"))
+            returnInd = 0;
+        else if (!strcmp(action.id, "movB"))
+            returnInd = NO_FIELDS - 1;
+        else if (!strcmp(action.id, "movU"))
+            returnInd = ind - 1;
+        else if (!strcmp(action.id, "movD"))
+            returnInd = ind + 1;
+
+        char tmp[sizeof(FIELDS[0])];
+        memcpy(tmp, FIELDS[ind], sizeof(tmp));
+
+        if (ind < returnInd)
+            memmove(FIELDS[ind], FIELDS[ind + 1],
+                (returnInd - ind) * sizeof(FIELDS[0]));
+        else
+            memmove(FIELDS[returnInd + 1], FIELDS[returnInd],
+                (ind - returnInd) * sizeof(FIELDS[0]));
+
+        memcpy(FIELDS[returnInd], tmp, sizeof(tmp));
+    }
+    else if (!strncmp(action.id, "add", 3))
+    {
+        int selected = addField();
+        // -1 means user selected "Back", so just exit
+        if (selected == -1)
+            return returnInd;
+
+        int pos = !strcmp(action.id, "addA") ? ind : ind + 1;
+
+        memmove(FIELDS[pos + 1], FIELDS[pos],
+            (NO_FIELDS - pos) * sizeof(FIELDS[0]));
+
+        snprintf(FIELDS[pos], sizeof(FIELDS[0]), "%s",
+            POSSIBLE_FIELDS[selected].id);
+        NO_FIELDS++;
+
+        returnInd = pos;
+    }
+    else if (!strncmp(action.id, "rep", 3))
+    {
+        int selected = addField();
+        // -1 means user selected "Back", so just exit
+        if (selected == -1)
+            return returnInd;
+        snprintf(FIELDS[returnInd], sizeof(FIELDS[0]), "%s",
+            POSSIBLE_FIELDS[selected].id);
+    }
+    else if (!strcmp(action.id, "del"))
+    {
+        // Remove the field at ind by shifting everything below it up one
+        // index
+        memmove(FIELDS[ind], FIELDS[ind + 1],
+            (NO_FIELDS - ind - 1) * sizeof(FIELDS[0]));
+
+        // Clear the now-unused last slot and shrink field count
+        NO_FIELDS--;
+        memset(FIELDS[NO_FIELDS], 0, sizeof(FIELDS[0]));
+
+        if (ind == 0)
+            returnInd = 0;
+        else
+            returnInd--;
+    }
+
+    saveFields();
+    return returnInd;
+}
+
+static void previewShorkArt(MenuItem context, const SHORK_EXPRESSION expr)
+{
+    if (expr >= SE_COUNT)
+        return;
+
+    int width = CONFIG.compact ? SHORK_COMP_WIDTH + 1 :
+        SHORK_NORM_WIDTH + 1;
+    int height = CONFIG.compact ? SHORK_COMP_HEIGHT :
+        SHORK_NORM_HEIGHT;
+    const char *art = CONFIG.compact ? SHORKS_COMP[expr] :
+        SHORKS_NORM[expr];
+
+    char buffer[256] = {0};
+    size_t offset = 0;
+    for (int i = 0; i < height; i++)
+        offset += snprintf(buffer + offset, 256 - offset, "%s\n",
+            art + i * width);
+
+    printTextScreen(context.name, buffer, height - 1, 1);
+}
+
+/**
+ * Saves the contents of the FIELDS array into the CONFIG.fields string.
+ */
+static void saveFields(void)
+{
+    char buffer[CONF_FIELDS_LEN];
+    buffer[0] = '\0';
+
+    for (int i = 0; i < NO_FIELDS; i++)
+    {
+        if (i > 0)
+            strncat(buffer, ",", CONF_FIELDS_LEN - strlen(buffer) - 1);
+        strncat(buffer, FIELDS[i], CONF_FIELDS_LEN - strlen(buffer) - 1);
+    }
+
+    snprintf(CONFIG.fields, sizeof(CONFIG.fields), "%s", buffer);
+    writeConf(CONFIG, 0);
+}
+
+/**
+ * Standardised menu for simple toggle (enable/disable) options.
+ * @param title Menu title
+ * @param desc Menu description (can be NULL to skip)
+ * @param val Integer whose value to flip (passed by reference)
+ * @param invert Flags if the toggled value should be inverted (for when
+ *               dealing with a no* variable instead of a is*)
+ */
+static void toggleOptionMenu(char *title, char *desc, int *val, int invert)
+{
+    MenuItem menu[] = {
+        { "enb", "Enable", NULL, NULL, 1, 0 }
+    };
+    int menuSize = sizeof(menu) / sizeof(menu[0]);
+
+    int running = 1;
+    int cursorX = 1;
+    int cursorY = 1;
+    int cursorXPrev = 1;
+    int cursorYPrev = 0;
+    int fullRedraw = 1;
+
+    while (running)
+    {
+        if (fullRedraw)
+        {
+            if (invert ? !*val : *val)
+            {
+                snprintf(menu[0].name, MENU_ITEM_NAME_LEN, "Disable");
+                markEntry(menu[0].name, COL_FOR_RED, 1);
+            }
+            else
+            {
+                snprintf(menu[0].name, MENU_ITEM_NAME_LEN, "Enable");
+                markEntry(menu[0].name, COL_FOR_GREEN, 1);
+            }
+
+            clearScreen();
+            printHeader(title);
+            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
+            printFooter("[jk] Navigate [Enter] Toggle [q] Back");
+        }
+        else
+        {
+            if (COL_ENABLED)
+                printf("\x1b[2;1H");
+            else
+                printf("\x1b[3;1H");
+            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
+                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
+        }
+
+        NavInput input = getNavInput();
+
+        fullRedraw = 1;
+        cursorYPrev = 0;
+        switch (input)
+        {
+            case CURSOR_UP:
+                cursorYPrev = cursorY;
+                cursorY--;
+                if (cursorY < 1) cursorY = menuSize;
+                fullRedraw = 0;
+                break;
+
+            case CURSOR_DOWN:
+                cursorYPrev = cursorY;
+                cursorY++;
+                if (cursorY > menuSize) cursorY = 1;
+                fullRedraw = 0;
+                break;
+
+            case ENTER:
+                *val = !*val;
+                writeConf(CONFIG, 0);
+                break;
+
+            case QUIT:
+                running = 0;
+                break;
+
+            default:
+                fullRedraw = 0;
+                break;
+        }
+    }
+}
+
+
+
 #if defined(__x86_64__) || defined(__i386__)
 void amd64NomenMenu(MenuItem context)
 {
@@ -135,90 +573,6 @@ void abdMenu(MenuItem context)
 }
 #endif
 
-/**
- * Shows a menu of possible field types to select.
- * @return Index of POSSIBLE_FIELDS that was selected; -1 if quit
- */
-int addField(void)
-{
-    MenuItem menu[POSSIBLE_FIELDS_LEN];
-    memset(menu, 0, sizeof(menu));
-    for (int i = 0; i < POSSIBLE_FIELDS_LEN; i++)
-    {
-        snprintf(menu[i].id, MENU_ITEM_ID_LEN, "%s",
-            POSSIBLE_FIELDS[i].id);
-        snprintf(menu[i].name, MENU_ITEM_NAME_LEN, "%s",
-            POSSIBLE_FIELDS[i].name);
-        menu[i].isVisible = 1;
-        menu[i].isStatic = 0;
-    }
-
-    int running = 1;
-    int cursorX = 1;
-    int cursorY = 1;
-    int cursorXPrev = 1;
-    int cursorYPrev = 0;
-    int fullRedraw = 1;
-
-    while (running)
-    {
-        if (fullRedraw)
-        {
-            clearScreen();
-            printHeader("Select field to add");
-            printMenu(menu, POSSIBLE_FIELDS_LEN, NULL, 1,
-                TERM_SIZE.ws_col - 6, POSSIBLE_FIELDS_LEN, &cursorX,
-                &cursorY, &cursorXPrev, &cursorYPrev);
-            printFooter("[jk] Navigate [Enter] Select [q] Back");
-        }
-        else
-        {
-            if (COL_ENABLED)
-                printf("\x1b[2;1H");
-            else
-                printf("\x1b[3;1H");
-            printMenu(menu, POSSIBLE_FIELDS_LEN, NULL, 1,
-                TERM_SIZE.ws_col - 6, POSSIBLE_FIELDS_LEN, &cursorX,
-                &cursorY, &cursorXPrev, &cursorYPrev);
-        }
-
-        NavInput input = getNavInput();
-
-        fullRedraw = 1;
-        cursorYPrev = 0;
-        switch (input)
-        {
-            case CURSOR_UP:
-                cursorYPrev = cursorY;
-                cursorY--;
-                if (cursorY < 1) cursorY = POSSIBLE_FIELDS_LEN;
-                fullRedraw = 0;
-                break;
-
-            case CURSOR_DOWN:
-                cursorYPrev = cursorY;
-                cursorY++;
-                if (cursorY > POSSIBLE_FIELDS_LEN) cursorY = 1;
-                fullRedraw = 0;
-                break;
-
-            case ENTER:
-                return cursorY - 1;
-                break;
-
-            case QUIT:
-                running = 0;
-                break;
-
-            default:
-                fullRedraw = 0;
-                break;
-        }
-    }
-
-    return -1;
-}
-
 #if defined(__aarch64__) || defined(__arm__)
 void armRevMenu(MenuItem context)
 {
@@ -228,6 +582,20 @@ void armRevMenu(MenuItem context)
         &CONFIG.showRev, 0);
 }
 #endif
+
+void artSpacingMenu(MenuItem context)
+{
+    (void)context;
+
+    char msg[150] = {0};
+    snprintf(msg, 150, "Please enter how much spacing should be "
+        "between the SHORK ASCII art and field captions. Current spacing: "
+        "%d", CONFIG.artSpacing);
+    int i = printIntInputScreen("Art to field caption spacing", msg,
+        CONF_ART_SPACING_MIN, CONF_ART_SPACING_MAX, 0);
+    CONFIG.artSpacing = i;
+    writeConf(CONFIG, 0);
+}
 
 void barCharMenu(MenuItem context)
 {
@@ -375,17 +743,54 @@ void bulletCharMenu(MenuItem context)
     }
 }
 
+void captDelimCharMenu(MenuItem context)
+{
+    (void)context;
+
+    char current[10] = {0};
+    if (CONFIG.charCaptDelim == '\0')
+        snprintf(current, 10, "(none)");
+    else
+        snprintf(current, 10, "%c", CONFIG.charCaptDelim);
+
+    char msg[150] = {0};
+    snprintf(msg, 150, "Please type a single-byte character to use for "
+        "field caption delimiters. Current character: '%s'", current);
+    int c = printCharInputScreen("Field caption delimiter character", msg,
+        1);
+
+    if (c != -1)
+    {
+        CONFIG.charCaptDelim = (char)c;
+        writeConf(CONFIG, 0);
+    }
+}
+
+void captSpacingMenu(MenuItem context)
+{
+    (void)context;
+
+    char msg[150] = {0};
+    snprintf(msg, 150, "Please enter how much spacing should be "
+        "between field captions and their data. Current spacing: "
+        "%d", CONFIG.captSpacing);
+    int i = printIntInputScreen("Field caption to data spacing", msg,
+        CONF_CAPT_SPACING_MIN, CONF_CAPT_SPACING_MAX, 0);
+    CONFIG.captSpacing = i;
+    writeConf(CONFIG, 0);
+}
+
 void colArtMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for SHORK ASCII art",
+    colOptionMenu("Colour for SHORK ASCII art",
         "Sets the colour used for SHORK ASCII art", CONFIG.colArt);
 }
 
 void colBulMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for bullets",
+    colOptionMenu("Colour for bullets",
         "Sets the bullet character colour when in bulleted list mode and "
             "for sublists",
         CONFIG.colBullet);
@@ -394,7 +799,7 @@ void colBulMenu(MenuItem context)
 void colCaptMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for field captions",
+    colOptionMenu("Colour for field captions",
         "Sets the colour used for field captions", CONFIG.colCapt);
 }
 
@@ -410,147 +815,10 @@ void cpuArchMenu(MenuItem context)
         &CONFIG.showCPUArch, 0);
 }
 
-/**
- * Standardised menu for colour selecting options.
- * @param title Menu title
- * @param desc Menu description (can be NULL to skip)
- * @param val Option of char[CONF_COL_LEN] to change
- */
-void colMenu(char *title, char *desc, char *val)
-{
-    MenuItem menu[] = {
-        { "black",
-            "\033["COL_FOR_BLACK"mBlack\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "blue",
-            "\033["COL_FOR_BLUE"mBlue\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "bright_blue",
-            "\033["COL_FOR_BRIGHT_BLUE"mBright blue\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "bright_cyan",
-            "\033["COL_FOR_BRIGHT_CYAN"mBright cyan\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "bright_green",
-            "\033["COL_FOR_BRIGHT_GREEN"mBright green\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "bright_magenta",
-            "\033["COL_FOR_BRIGHT_MAGENTA"mBright magenta\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "bright_red",
-            "\033["COL_FOR_BRIGHT_RED"mBright red\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "bright_white",
-            "\033["COL_FOR_BRIGHT_WHITE"mBright white\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "bright_yellow",
-            "\033["COL_FOR_BRIGHT_YELLOW"mBright yellow\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "cyan",
-            "\033["COL_FOR_CYAN"mCyan\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "green",
-            "\033["COL_FOR_GREEN"mGreen\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "grey",
-            "\033["COL_FOR_GREY"mGrey\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "magenta",
-            "\033["COL_FOR_MAGENTA"mMagenta\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "red",
-            "\033["COL_FOR_RED"mRed\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "white",
-            "\033["COL_FOR_WHITE"mWhite\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "yellow",
-            "\033["COL_FOR_YELLOW"mYellow\033["COL_RESET"m",
-            NULL, NULL, 1, 0 },
-        { "off", 
-            "Off (use terminal's foreground colour)",
-            NULL, NULL, 1, 0 },
-    };
-    int menuSize = sizeof(menu) / sizeof(menu[0]);
-
-    int running = 1;
-    int cursorX = 1;
-    int cursorY = 1;
-    int cursorXPrev = 1;
-    int cursorYPrev = 0;
-    int fullRedraw = 1;
-
-    while (running)
-    {
-        if (fullRedraw)
-        {
-            for (int i = 0; i < menuSize; i++)
-            {
-                if (!strcmp(menu[i].id, val))
-                {
-                    markEntry(menu[i].name, NULL, 0);
-                    cursorY = i + 1;
-                }
-                else
-                    unmarkEntry(menu[i].name);
-            }
-
-            clearScreen();
-            printHeader(title);
-            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
-                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
-            printFooter("[jk] Navigate [Enter] Select [q] Back");
-        }
-        else
-        {
-            if (COL_ENABLED)
-                printf("\x1b[2;1H");
-            else
-                printf("\x1b[3;1H");
-            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
-                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
-        }
-
-        NavInput input = getNavInput();
-
-        fullRedraw = 1;
-        cursorYPrev = 0;
-        switch (input)
-        {
-            case CURSOR_UP:
-                cursorYPrev = cursorY;
-                cursorY--;
-                if (cursorY < 1) cursorY = menuSize;
-                fullRedraw = 0;
-                break;
-
-            case CURSOR_DOWN:
-                cursorYPrev = cursorY;
-                cursorY++;
-                if (cursorY > menuSize) cursorY = 1;
-                fullRedraw = 0;
-                break;
-
-            case ENTER:
-                snprintf(val, CONF_COL_LEN, "%s", menu[cursorY-1].id);
-                writeConf(CONFIG, 0);
-                break;
-
-            case QUIT:
-                running = 0;
-                break;
-
-            default:
-                fullRedraw = 0;
-                break;
-        }
-    }
-}
-
 void colPclMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for low data/high charge \%",
+    colOptionMenu("Colour for low data/high charge \%",
         "Sets the colour for a percentage when it is below 30 (data) or 70 "
         "or above (charge)", CONFIG.colPctLow);
 }
@@ -558,7 +826,7 @@ void colPclMenu(MenuItem context)
 void colPcmMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for medium \%",
+    colOptionMenu("Colour for medium \%",
         "Sets the colour for a percentage when it is between 30 and 69",
         CONFIG.colPctMed);
 }
@@ -566,7 +834,7 @@ void colPcmMenu(MenuItem context)
 void colPchMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for high data/low charge \%",
+    colOptionMenu("Colour for high data/low charge \%",
         "Sets the colour for a percentage when it is 70 or above (data) "
         "or below 30 (charge)", CONFIG.colPctHigh);
 }
@@ -574,14 +842,14 @@ void colPchMenu(MenuItem context)
 void colPlhldrMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for placeholders",
+    colOptionMenu("Colour for placeholders",
         "Sets the colour for placeholder characters", CONFIG.colPlhldr);
 }
 
 void colSepMenu(MenuItem context)
 {
     (void)context;
-    colMenu("Colour for separators", "Sets the colour for all separators",
+    colOptionMenu("Colour for separators", "Sets the colour for all separators",
         CONFIG.colSep);
 }
 
@@ -683,11 +951,6 @@ void dtCaptMenu(MenuItem context)
             case ENTER:
                 CONFIG.dtCapt = cursorY - 1;
                 writeConf(CONFIG, 0);
-                break;
-
-            case INSPECT:
-                if (cursorY > 1)
-                    previewShorkArt(menu[cursorY - 1], cursorY - 2);
                 break;
 
             case QUIT:
@@ -980,6 +1243,25 @@ int mainMenu(void)
         { "", "Percentage type", "", pctTypeMenu, 1, 0 },
         { "", "Largest data unit", "", maxDataUnitMenu, 1, 0 },
         { "", "Largest time unit", "", maxTimeUnitMenu, 1, 0 },
+        { "", "Uniform field captions", "", uniformCaptsMenu, 1, 0 },
+        { "", "Characters", "", NULL, 1, 1 },
+        { "", "Bullets", "", bulletCharMenu, 1, 0 },
+        { "", "Field caption delimiters", "", captDelimCharMenu, 1, 0 },
+        { "", "Percentage bar fill", "", barCharMenu, 1, 0 },
+        { "", "Placeholders", "", plhldrCharMenu, 1, 0 },
+        { "", "Separators", "", sepCharMenu, 1, 0 },
+        { "", "Colours", "", NULL, 1, 1 },
+        { "", "Art", "", colArtMenu, 1, 0 },
+        { "", "Bullets", "", colBulMenu, 1, 0 },
+        { "", "Field captions", "", colCaptMenu, 1, 0 },
+        { "", "Low data/high charge \%", "", colPclMenu, 1, 0 },
+        { "", "Medium \%", "", colPcmMenu, 1, 0 },
+        { "", "High data/low charge \%", "", colPchMenu, 1, 0 },
+        { "", "Placeholders", "", colPlhldrMenu, 1, 0 },
+        { "", "Separators", "", colSepMenu, 1, 0 },
+        { "", "Spacing", "", NULL, 1, 1 },
+        { "", "Art to field captions", "", artSpacingMenu, 1, 0 },
+        { "", "Field captions to data", "", captSpacingMenu, 1, 0 },
         { "", "Datetime", "", NULL, 1, 1 },
         { "", "Date & time field caption", "", dtCaptMenu, 1, 0 },
         { "", "Date & time field format", "", dtFieldFormatMenu, 1, 0 },
@@ -1002,21 +1284,7 @@ int mainMenu(void)
         { "", "Battery", "", NULL, 1, 1 },
         { "", "Battery name nomenclature", "", batNamesMenu, 1, 0 },
         { "", "IP", "", NULL, 1, 1 },
-        { "", "IP addresses", "", ipMenu, 1, 0 },
-        { "", "Characters", "", NULL, 1, 1 },
-        { "", "Bullets", "", bulletCharMenu, 1, 0 },
-        { "", "Percentage bar fill", "", barCharMenu, 1, 0 },
-        { "", "Placeholders", "", plhldrCharMenu, 1, 0 },
-        { "", "Separators", "", sepCharMenu, 1, 0 },
-        { "", "Colours", "", NULL, 1, 1 },
-        { "", "Art", "", colArtMenu, 1, 0 },
-        { "", "Bullets", "", colBulMenu, 1, 0 },
-        { "", "Field captions", "", colCaptMenu, 1, 0 },
-        { "", "Low data/high charge \%", "", colPclMenu, 1, 0 },
-        { "", "Medium \%", "", colPcmMenu, 1, 0 },
-        { "", "High data/low charge \%", "", colPchMenu, 1, 0 },
-        { "", "Placeholders", "", colPlhldrMenu, 1, 0 },
-        { "", "Separators", "", colSepMenu, 1, 0 },
+        { "", "IP addresses", "", ipMenu, 1, 0 }
     };
     int menuSize = sizeof(menu) / sizeof(menu[0]);
 
@@ -1267,90 +1535,6 @@ void maxTimeUnitMenu(MenuItem context)
     }
 }
 
-/**
- * Performs the desired action to FIELDS the selected field index. Should
- * only be called by fieldActionsMenu().
- * @param action Selected action's MenuItem from 
- * @param int Selected field's current index number
- * @return Selected field's index number after any changes or previous index
- *         number if deleted
- */
-int modifyField(MenuItem action, const int ind)
-{
-    int returnInd = ind;
-
-    if (!strncmp(action.id, "mov", 3))
-    {
-        // Use returnInd as our "to" and ind as our "from"
-        if (!strcmp(action.id, "movT"))
-            returnInd = 0;
-        else if (!strcmp(action.id, "movB"))
-            returnInd = NO_FIELDS - 1;
-        else if (!strcmp(action.id, "movU"))
-            returnInd = ind - 1;
-        else if (!strcmp(action.id, "movD"))
-            returnInd = ind + 1;
-
-        char tmp[sizeof(FIELDS[0])];
-        memcpy(tmp, FIELDS[ind], sizeof(tmp));
-
-        if (ind < returnInd)
-            memmove(FIELDS[ind], FIELDS[ind + 1],
-                (returnInd - ind) * sizeof(FIELDS[0]));
-        else
-            memmove(FIELDS[returnInd + 1], FIELDS[returnInd],
-                (ind - returnInd) * sizeof(FIELDS[0]));
-
-        memcpy(FIELDS[returnInd], tmp, sizeof(tmp));
-    }
-    else if (!strncmp(action.id, "add", 3))
-    {
-        int selected = addField();
-        // -1 means user selected "Back", so just exit
-        if (selected == -1)
-            return returnInd;
-
-        int pos = !strcmp(action.id, "addA") ? ind : ind + 1;
-
-        memmove(FIELDS[pos + 1], FIELDS[pos],
-            (NO_FIELDS - pos) * sizeof(FIELDS[0]));
-
-        snprintf(FIELDS[pos], sizeof(FIELDS[0]), "%s",
-            POSSIBLE_FIELDS[selected].id);
-        NO_FIELDS++;
-
-        returnInd = pos;
-    }
-    else if (!strncmp(action.id, "rep", 3))
-    {
-        int selected = addField();
-        // -1 means user selected "Back", so just exit
-        if (selected == -1)
-            return returnInd;
-        snprintf(FIELDS[returnInd], sizeof(FIELDS[0]), "%s",
-            POSSIBLE_FIELDS[selected].id);
-    }
-    else if (!strcmp(action.id, "del"))
-    {
-        // Remove the field at ind by shifting everything below it up one
-        // index
-        memmove(FIELDS[ind], FIELDS[ind + 1],
-            (NO_FIELDS - ind - 1) * sizeof(FIELDS[0]));
-
-        // Clear the now-unused last slot and shrink field count
-        NO_FIELDS--;
-        memset(FIELDS[NO_FIELDS], 0, sizeof(FIELDS[0]));
-
-        if (ind == 0)
-            returnInd = 0;
-        else
-            returnInd--;
-    }
-
-    saveFields();
-    return returnInd;
-}
-
 void osArchMenu(MenuItem context)
 {
     (void)context;
@@ -1509,46 +1693,6 @@ int populateFieldsMenu(MenuItem *menu, const int menuSize)
     return 0;
 }
 
-void previewShorkArt(MenuItem context, const SHORK_EXPRESSION expr)
-{
-    if (expr >= SE_COUNT)
-        return;
-
-    int width = CONFIG.compact ? SHORK_COMP_WIDTH + 1 :
-        SHORK_NORM_WIDTH + 1;
-    int height = CONFIG.compact ? SHORK_COMP_HEIGHT :
-        SHORK_NORM_HEIGHT;
-    const char *art = CONFIG.compact ? SHORKS_COMP[expr] :
-        SHORKS_NORM[expr];
-
-    char buffer[256] = {0};
-    size_t offset = 0;
-    for (int i = 0; i < height; i++)
-        offset += snprintf(buffer + offset, 256 - offset, "%s\n",
-            art + i * width);
-
-    printTextScreen(context.name, buffer, height - 1, 1);
-}
-
-/**
- * Saves the contents of the FIELDS array into the CONFIG.fields string.
- */
-void saveFields(void)
-{
-    char buffer[CONF_FIELDS_LEN];
-    buffer[0] = '\0';
-
-    for (int i = 0; i < NO_FIELDS; i++)
-    {
-        if (i > 0)
-            strncat(buffer, ",", CONF_FIELDS_LEN - strlen(buffer) - 1);
-        strncat(buffer, FIELDS[i], CONF_FIELDS_LEN - strlen(buffer) - 1);
-    }
-
-    snprintf(CONFIG.fields, sizeof(CONFIG.fields), "%s", buffer);
-    writeConf(CONFIG, 0);
-}
-
 void sepCharMenu(MenuItem context)
 {
     (void)context;
@@ -1690,93 +1834,14 @@ void shorkArtMenu(MenuItem context)
     }
 }
 
-/**
- * Standardised menu for simple toggle (enable/disable) options.
- * @param title Menu title
- * @param desc Menu description (can be NULL to skip)
- * @param val Integer whose value to flip (passed by reference)
- * @param invert Flags if the toggled value should be inverted (for when
- *               dealing with a no* variable instead of a is*)
- */
-void toggleOptionMenu(char *title, char *desc, int *val, int invert)
+void uniformCaptsMenu(MenuItem context)
 {
-    MenuItem menu[] = {
-        { "enb", "Enable", NULL, NULL, 1, 0 }
-    };
-    int menuSize = sizeof(menu) / sizeof(menu[0]);
-
-    int running = 1;
-    int cursorX = 1;
-    int cursorY = 1;
-    int cursorXPrev = 1;
-    int cursorYPrev = 0;
-    int fullRedraw = 1;
-
-    while (running)
-    {
-        if (fullRedraw)
-        {
-            if (invert ? !*val : *val)
-            {
-                snprintf(menu[0].name, MENU_ITEM_NAME_LEN, "Disable");
-                markEntry(menu[0].name, COL_FOR_RED, 1);
-            }
-            else
-            {
-                snprintf(menu[0].name, MENU_ITEM_NAME_LEN, "Enable");
-                markEntry(menu[0].name, COL_FOR_GREEN, 1);
-            }
-
-            clearScreen();
-            printHeader(title);
-            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
-                menuSize, &cursorX, &cursorY, &cursorXPrev, &cursorYPrev);
-            printFooter("[jk] Navigate [Enter] Toggle [q] Back");
-        }
-        else
-        {
-            if (COL_ENABLED)
-                printf("\x1b[2;1H");
-            else
-                printf("\x1b[3;1H");
-            printMenu(menu, menuSize, desc, 1, TERM_SIZE.ws_col - 6,
-                menuSize, &cursorX, &cursorY,  &cursorXPrev, &cursorYPrev);
-        }
-
-        NavInput input = getNavInput();
-
-        fullRedraw = 1;
-        cursorYPrev = 0;
-        switch (input)
-        {
-            case CURSOR_UP:
-                cursorYPrev = cursorY;
-                cursorY--;
-                if (cursorY < 1) cursorY = menuSize;
-                fullRedraw = 0;
-                break;
-
-            case CURSOR_DOWN:
-                cursorYPrev = cursorY;
-                cursorY++;
-                if (cursorY > menuSize) cursorY = 1;
-                fullRedraw = 0;
-                break;
-
-            case ENTER:
-                *val = !*val;
-                writeConf(CONFIG, 0);
-                break;
-
-            case QUIT:
-                running = 0;
-                break;
-
-            default:
-                fullRedraw = 0;
-                break;
-        }
-    }
+    (void)context;
+    toggleOptionMenu("Uniform field captions",
+        "Controls whether field captions should be one uniform column "
+            "where any data always comes after the longest caption or "
+            "should data always immediately follow the captions",
+        &CONFIG.uniformCapts, 0);
 }
 
 void viewModeMenu(MenuItem context)

@@ -57,12 +57,15 @@ enum {
     OPT_ABD,
     OPT_ART,
     OPT_ART_COL,
+    OPT_ART_SPACE,
     OPT_BAR,
     OPT_BAR_SIZE,
     OPT_BAT_NUMS,
     OPT_BULL,
     OPT_BULL_COL,
     OPT_CAPT_COL,
+    OPT_CAPT_DELIM,
+    OPT_CAPT_SPACE,
     OPT_COMPACT,
     OPT_CON_NAMES,
     OPT_CPU_ARCH,
@@ -84,7 +87,8 @@ enum {
     OPT_REV,
     OPT_SEP,
     OPT_SEP_COL,
-    OPT_TIME_UNIT
+    OPT_TIME_UNIT,
+    OPT_UNI_CAPTS
 };
 
 static const char *shortOpts = "hcm::rsv";
@@ -96,12 +100,15 @@ static const struct option longOpts[] = {
 #endif
     { "art",            optional_argument,  0,  OPT_ART },
     { "art-col",        optional_argument,  0,  OPT_ART_COL },
+    { "art-space",      optional_argument,  0,  OPT_ART_SPACE },
     { "bar",            optional_argument,  0,  OPT_BAR },
     { "bar-size",       optional_argument,  0,  OPT_BAR_SIZE },
     { "bat-nums",       optional_argument,  0,  OPT_BAT_NUMS },
     { "bullet-col",     optional_argument,  0,  OPT_BULL_COL },
     { "bullet",         optional_argument,  0,  OPT_BULL },
     { "capt-col",       optional_argument,  0,  OPT_CAPT_COL },
+    { "capt-delim",     optional_argument,  0,  OPT_CAPT_DELIM },
+    { "capt-space",     optional_argument,  0,  OPT_CAPT_SPACE },
     { "compact",        optional_argument,  0,  OPT_COMPACT },
     { "conf",           no_argument,        0,  'c' },
     { "con-names",      optional_argument,  0,  OPT_CON_NAMES },
@@ -133,6 +140,7 @@ static const struct option longOpts[] = {
     { "sep",            optional_argument,  0,  OPT_SEP },
     { "sep-col",        optional_argument,  0,  OPT_SEP_COL },
     { "time-unit",      optional_argument,  0,  OPT_TIME_UNIT },
+    { "uni-capts",      optional_argument,  0,  OPT_UNI_CAPTS },
     { "version",        no_argument,        0,  'v' },
     { 0, 0, 0, 0}
 };
@@ -252,7 +260,7 @@ char *getFieldCaption(const char *field, const char *colCapt,
         (COMPACT ? 4 : LONGEST_FIELD_CAPT) : (int)strlen(formattedText);
     const int visibleWidth = captWidth + CONFIG.captSpacing;
 
-    static char result[LONGEST_FIELD_CAPT + MAX_CAPT_SPACING + 32] = {0};
+    static char result[LONGEST_FIELD_CAPT + CONF_CAPT_SPACING_MAX + 32] = {0};
     snprintf(result, sizeof result, "%s%-*s%s", colCapt, visibleWidth,
         formattedText, colReset);
     return result;
@@ -296,11 +304,13 @@ void showHelp(void)
     free(options->str);
     free(options);
 
+    char wrapSpacing[21] = "                    ";
+
 #if defined(__x86_64__) || defined(__i386__)
     WordWrapped *a64Nomen = wordWrap("    --a64-nomen=0|1 Disable/enable "
         "AMD64 nomenclature when displaying 64-bit x86 architecture names; "
         "no assignment returns the current setting and exits\n",
-        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", a64Nomen->str);
     free(a64Nomen->str);
     free(a64Nomen);
@@ -308,7 +318,7 @@ void showHelp(void)
     WordWrapped *abd = wordWrap("    --abd=0|1       Disable/enable AMD "
         "Bulldozer family-specific core counting; no assignment returns "
         "the current setting and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", abd->str);
     free(abd->str);
     free(abd);
@@ -316,24 +326,32 @@ void showHelp(void)
 
     WordWrapped *art = wordWrap("    --art=0|1       Disable/enable SHORK "
         "ASCII art; no assignment returns the current setting and exits\n",
-        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", art->str);
     free(art->str);
     free(art);
 
     WordWrapped *artCol = wordWrap("    --art-col       Specifies a "
         "custom SHORK ASCII art colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL,
         0, 0);
     printf("%s", artCol->str);
     free(artCol->str);
     free(artCol);
 
+    WordWrapped *artSpace = wordWrap("    --art-space     Specifies a "
+        "custom amount of spacing between the SHORK ASCII art and field "
+        "captions between 0 and 16; no assignment returns the current "
+        "spacing and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
+    printf("%s", artSpace->str);
+    free(artSpace->str);
+    free(artSpace);
+
     WordWrapped *bar = wordWrap("    --bar           Specifies a custom "
         "single-byte character to use for filling in percentage bars with; "
         "empty assignment makes blank bars instead; no assignment returns "
         "the current character and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", bar->str);
     free(bar->str);
     free(bar);
@@ -341,7 +359,7 @@ void showHelp(void)
     WordWrapped *barSize = wordWrap("    --bar-size      Specifies a "
         "custom percentage bar size between 3 and 18; no assignment "
         "returns the current size and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", barSize->str);
     free(barSize->str);
     free(barSize);
@@ -349,23 +367,23 @@ void showHelp(void)
     WordWrapped *batNums = wordWrap("    --bat-nums=0|1  Disable/enable "
         "battery numbers instead of brand and model names; no "
         "assignment returns the current setting and exits\n",
-        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", batNums->str);
     free(batNums->str);
     free(batNums);
 
     WordWrapped *bullet = wordWrap("    --bullet        Specifies a "
         "custom single-byte character to use with bulleted list mode and "
-        "sublists; empty assignment allows lists with no bullet; no "
+        "sublists; empty assignment allows lists with no bullets; no "
         "assignment returns the current character and exits\n",
-        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", bullet->str);
     free(bullet->str);
     free(bullet);
 
     WordWrapped *bulletCol = wordWrap("    --bullet-col    Specifies a "
         "custom bullet-point colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL,
         0, 0);
     printf("%s", bulletCol->str);
     free(bulletCol->str);
@@ -373,21 +391,38 @@ void showHelp(void)
 
     WordWrapped *captCol = wordWrap("    --capt-col      Specifies a "
         "custom field caption colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL,
         0, 0);
     printf("%s", captCol->str);
     free(captCol->str);
     free(captCol);
 
+    WordWrapped *captDelim = wordWrap("    --capt-delim    Specifies a "
+        "custom single-byte character to use for field caption delimiters; "
+        "empty assignment turns off delimiters; no assignment returns "
+        "the current character and exits\n", TERM_SIZE.ws_col,
+        wrapSpacing, NULL, 0, 0);
+    printf("%s", captDelim->str);
+    free(captDelim->str);
+    free(captDelim);
+
+    WordWrapped *captSpace = wordWrap("    --capt-space    Specifies a "
+        "custom amount of spacing between field captions and their data "
+        "between 0 and 16; no assignment returns the current spacing and "
+        "exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
+    printf("%s", captSpace->str);
+    free(captSpace->str);
+    free(captSpace);
+
     WordWrapped *compact = wordWrap("    --compact=0|1   Disable/enable "
         "compact view; no assignment returns the current setting and "
-        "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        "exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", compact->str);
     free(compact->str);
     free(compact);
 
     WordWrapped *conf = wordWrap("-c, --conf          Launches SHORKFETCH "
-        "Configurator and exits\n", TERM_SIZE.ws_col, "                    ",
+        "Configurator and exits\n", TERM_SIZE.ws_col, wrapSpacing,
         NULL, 0, 0);
     printf("%s", conf->str);
     free(conf->str);
@@ -395,7 +430,7 @@ void showHelp(void)
 
     WordWrapped *conNames = wordWrap("    --con-names=0|1 Disable/enable "
         "screen connector names; no assignment returns the current setting "
-        "and exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0,
+        "and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0,
         0);
     printf("%s", conNames->str);
     free(conNames->str);
@@ -404,7 +439,7 @@ void showHelp(void)
     WordWrapped *cpuArch = wordWrap("    --cpu-arch=0|1  Disable/enable "
         "CPU architecture name in the CPU field; no assignment returns the "
         "current setting and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", cpuArch->str);
     free(cpuArch->str);
     free(cpuArch);
@@ -413,7 +448,7 @@ void showHelp(void)
         "largest data unit that can be displayed: [b]ytes, [k]ibi, [m]ebi, "
         "[g]ibi, [t]ebi, [p]ebi (default); no assignment returns the "
         "current unit and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", dataUnit->str);
     free(dataUnit->str);
     free(dataUnit);
@@ -422,7 +457,7 @@ void showHelp(void)
         "the current date & time field's caption: \"&\" (\"Datetime\", "
         "default), \"d\" (\"Date\"), \"n\" (\"Now\"), \"t\" (\"Time\"); no "
         "assignment returns the current option and exits\n",
-        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", dtCapt->str);
     free(dtCapt->str);
     free(dtCapt);
@@ -430,7 +465,7 @@ void showHelp(void)
     WordWrapped *dtFormat = wordWrap("    --dt-format     Specifies the "
         "strftime-style datetime format the current date & time field "
         "should use; no assignment returns the current format and exits\n",
-        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", dtFormat->str);
     free(dtFormat->str);
     free(dtFormat);
@@ -438,14 +473,14 @@ void showHelp(void)
     WordWrapped *esc = wordWrap("    --esc=0|1       Disable/enable ANSI "
         "escape codes and colour features; no assignment returns the "
         "current setting and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", esc->str);
     free(esc->str);
     free(esc);
 
     WordWrapped *expr = wordWrap("    --expr          Specifies a custom "
         "SHORK ASCII art expression; no assignment returns the current "
-        "expression and exits\n", TERM_SIZE.ws_col, "                    ",
+        "expression and exits\n", TERM_SIZE.ws_col, wrapSpacing,
         NULL, 0, 0);
     printf("%s", expr->str);
     free(expr->str);
@@ -453,14 +488,14 @@ void showHelp(void)
 
     WordWrapped *fields = wordWrap("    --fields        Specifies a custom "
         "fields list and order; no assignment returns list of current "
-        "fields and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
+        "fields and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL,
         0, 0);
     printf("%s", fields->str);
     free(fields->str);
     free(fields);
 
     WordWrapped *help = wordWrap("-h, --help          Displays help "
-        "information and exits\n", TERM_SIZE.ws_col, "                    ",
+        "information and exits\n", TERM_SIZE.ws_col, wrapSpacing,
         NULL, 0, 0);
     printf("%s", help->str);
     free(help->str);
@@ -469,7 +504,7 @@ void showHelp(void)
     WordWrapped *highCol = wordWrap("    --high-col      Specifies a "
         "custom high data/low charge percentage colour; no assignment "
         "returns the current colour and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", highCol->str);
     free(highCol->str);
     free(highCol);
@@ -478,7 +513,7 @@ void showHelp(void)
     WordWrapped *iha = wordWrap("    --iha=0|1       Disable/enable Intel "
         "Hybrid Architecture-specific core counting; no assignment returns "
         "the current setting and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", iha->str);
     free(iha->str);
     free(iha);
@@ -486,7 +521,7 @@ void showHelp(void)
 
     WordWrapped *ip = wordWrap("    --ip=0|1        Disable/enable IP "
         "address fields; no assignment returns the current setting and "
-        "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        "exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", ip->str);
     free(ip->str);
     free(ip);
@@ -494,14 +529,14 @@ void showHelp(void)
     WordWrapped *lowCol = wordWrap("    --low-col       Specifies a custom "
         "low data/high charge percentage colour; no assignment returns the "
         "current colour and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", lowCol->str);
     free(lowCol->str);
     free(lowCol);
 
     WordWrapped *medCol = wordWrap("    --med-col       Specifies a custom "
         "medium percentage colour; no assignment returns the current "
-        "colour and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
+        "colour and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL,
         0, 0);
     printf("%s", medCol->str);
     free(medCol->str);
@@ -510,7 +545,7 @@ void showHelp(void)
     WordWrapped *mode = wordWrap("-m, --mode          Specifies which view "
         "mode to use: [n]ormal (default), [b]ullet list; no assignment "
         "returns the current mode and exits\n",
-        TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", mode->str);
     free(mode->str);
     free(mode);
@@ -518,7 +553,7 @@ void showHelp(void)
     WordWrapped *pct = wordWrap("    --pct           Selects which "
         "percentage type to use: [n]umeric (default), [b]ar, n[o]ne; no "
         "assignment returns the current type and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", pct->str);
     free(pct->str);
     free(pct);
@@ -527,14 +562,14 @@ void showHelp(void)
         "single-byte character to use for placeholders; empty assignment "
         "makes blank placeholders instead; no assignment returns the "
         "current character and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", plhd->str);
     free(plhd->str);
     free(plhd);
 
     WordWrapped *plhdCol = wordWrap("    --plhd-col      Specifies a "
         "placeholder colour; no assignment returns the current colour and "
-        "exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        "exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", plhdCol->str);
     free(plhdCol->str);
     free(plhdCol);
@@ -542,14 +577,14 @@ void showHelp(void)
     WordWrapped *osArch = wordWrap("    --os-arch=0|1   Disable/enable OS "
         "compiled architecture in the OS field; no assignment "
         "returns the current setting and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", osArch->str);
     free(osArch->str);
     free(osArch);
 
     WordWrapped *reset = wordWrap("-r, --reset         Resets to default, "
         "deletes configuration file and exits\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", reset->str);
     free(reset->str);
     free(reset);
@@ -557,7 +592,7 @@ void showHelp(void)
 #if defined(__aarch64__) || defined(__arm__)
     WordWrapped *rev = wordWrap("    --rev=0|1       Disable/enable "
         "showing ARM revision numbers; no assignment returns the current "
-        "setting and exits\n", TERM_SIZE.ws_col, "                    ",
+        "setting and exits\n", TERM_SIZE.ws_col, wrapSpacing,
         NULL, 0, 0);
     printf("%s", rev->str);
     free(rev->str);
@@ -566,7 +601,7 @@ void showHelp(void)
 
     WordWrapped *save = wordWrap("-s, --save          Saves chosen "
         "options to a configuration file\n", TERM_SIZE.ws_col,
-        "                    ", NULL, 0, 0);
+        wrapSpacing, NULL, 0, 0);
     printf("%s", save->str);
     free(save->str);
     free(save);
@@ -574,7 +609,7 @@ void showHelp(void)
     WordWrapped *sep = wordWrap("    --sep           Specifies a custom "
         "single-byte character to use for separators; empty assignment "
         "makes blank lines instead; no assignment returns the current "
-        "character and exits\n", TERM_SIZE.ws_col, "                    ",
+        "character and exits\n", TERM_SIZE.ws_col, wrapSpacing,
         NULL, 0, 0);
     printf("%s", sep->str);
     free(sep->str);
@@ -582,7 +617,7 @@ void showHelp(void)
 
     WordWrapped *sepCol = wordWrap("    --sep-col       Specifies a "
         "custom separator colour; no assignment returns the current colour "
-        "and exits\n", TERM_SIZE.ws_col, "                    ", NULL, 0, 0);
+        "and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
     printf("%s", sepCol->str);
     free(sepCol->str);
     free(sepCol);
@@ -590,14 +625,21 @@ void showHelp(void)
     WordWrapped *timeUnit = wordWrap("    --time-unit     Specifies the "
         "largest time unit that can be displayed: [y]ears (default), "
         "[d]ays, [h]ours, [m]inutes; no assignment returns the current "
-        "unit and exits\n", TERM_SIZE.ws_col, "                    ", NULL,
+        "unit and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL,
         0, 0);
     printf("%s", timeUnit->str);
     free(timeUnit->str);
     free(timeUnit);
 
+    WordWrapped *uniCapts = wordWrap("    --uni-capts=0|1 Disable/enable "
+        "uniform field captions; no assignment returns the current setting "
+        "and exits\n", TERM_SIZE.ws_col, wrapSpacing, NULL, 0, 0);
+    printf("%s", uniCapts->str);
+    free(uniCapts->str);
+    free(uniCapts);
+
     WordWrapped *version = wordWrap("-v, --version       Displays version "
-        "number and exits\n\n", TERM_SIZE.ws_col, "                    ",
+        "number and exits\n\n", TERM_SIZE.ws_col, wrapSpacing,
         NULL, 0, 0);
     printf("%s", version->str);
     free(version->str);
@@ -640,6 +682,7 @@ int shorkfetch(int argc, char *argv[])
     int saveConf = 0;
 
     int opt;
+    int optargVal = 0;
     while ((opt = getopt_long(argc, argv, shortOpts, longOpts, NULL)) != -1)
     {
         if ((opt == 'm' || opt >= OPT_ABD) && !optarg && optind < argc &&
@@ -714,6 +757,24 @@ int shorkfetch(int argc, char *argv[])
             snprintf(CONFIG.colArt, CONF_COL_LEN, "%s", optarg);
             break;
 
+        case OPT_ART_SPACE:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.artSpacing);
+                return 0;
+            }
+            optargVal = atoi(optarg);
+            if (optargVal < CONF_ART_SPACING_MIN ||
+                optargVal > CONF_ART_SPACING_MAX)
+            {
+                printf("ERROR: custom art spacing size must numeric and "
+                    "between %d and %d\n", CONF_ART_SPACING_MIN,
+                    CONF_ART_SPACING_MAX);
+                return 1;
+            }
+            CONFIG.artSpacing = optargVal;
+            break;
+
         case OPT_BAR:
             if (!optarg)
             {
@@ -735,12 +796,13 @@ int shorkfetch(int argc, char *argv[])
                 printf("%d\n", CONFIG.barSize);
                 return 0;
             }
-            int optargVal = atoi(optarg);
+            optargVal = atoi(optarg);
             if (optargVal < CONF_BAR_SIZE_MIN ||
                 optargVal > CONF_BAR_SIZE_MAX)
             {
                 printf("ERROR: custom percentage bar size must numeric and "
-                    "between 3 and 18\n");
+                    "between %d and %d\n", CONF_BAR_SIZE_MIN,
+                    CONF_BAR_SIZE_MAX);
                 return 1;
             }
             CONFIG.barSize = optargVal;
@@ -795,6 +857,39 @@ int shorkfetch(int argc, char *argv[])
                 return 0;
             }
             snprintf(CONFIG.colCapt, CONF_COL_LEN, "%s", optarg);
+            break;
+
+        case OPT_CAPT_DELIM:
+            if (!optarg)
+            {
+                printf("\"%c\"\n", CONFIG.charCaptDelim);
+                return 0;
+            }
+            if (optargLen > 1)
+            {
+                printf("ERROR: custom field caption delimiter can only "
+                    "be a single character or \"\" for no character\n");
+                return 1;
+            }
+            CONFIG.charCaptDelim = optarg[0];
+            break;
+
+        case OPT_CAPT_SPACE:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.captSpacing);
+                return 0;
+            }
+            optargVal = atoi(optarg);
+            if (optargVal < CONF_CAPT_SPACING_MIN ||
+                optargVal > CONF_CAPT_SPACING_MAX)
+            {
+                printf("ERROR: custom field caption spacing size must "
+                    "numeric and between %d and %d\n",
+                    CONF_CAPT_SPACING_MIN, CONF_CAPT_SPACING_MAX);
+                return 1;
+            }
+            CONFIG.captSpacing = optargVal;
             break;
 
         case OPT_COMPACT:
@@ -1217,6 +1312,24 @@ int shorkfetch(int argc, char *argv[])
             }
             else
                 CONFIG.maxTimeUnit = possibleMTU;
+            break;
+
+        case OPT_UNI_CAPTS:
+            if (!optarg)
+            {
+                printf("%d\n", CONFIG.uniformCapts);
+                return 0;
+            }
+            if (strcmp(optarg, "0") == 0)
+                CONFIG.uniformCapts = 0;
+            else if (strcmp(optarg, "1") == 0)
+                CONFIG.uniformCapts = 1;
+            else
+            {
+                printf("ERROR: --uni-capts only accepts 0 (off) or 1 (on) "
+                    "(\"%s\" given)\n", optarg);
+                return 1;
+            }
             break;
 
         case 'v':
@@ -1951,7 +2064,7 @@ int shorkfetch(int argc, char *argv[])
 
     // Indent reference to use with wordWrap() to ensure lines wrap taking
     // into account possible field captions
-    char captIndent[LONGEST_FIELD_CAPT + MAX_CAPT_SPACING + 4];
+    char captIndent[LONGEST_FIELD_CAPT + CONF_CAPT_SPACING_MAX + 4];
     int captLen = CONFIG.mode == VM_BULLETS ? 0 :
         (COMPACT ? 4 : LONGEST_FIELD_CAPT) + CONFIG.captSpacing;
     snprintf(captIndent, sizeof captIndent, "%*s",
